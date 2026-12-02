@@ -9,7 +9,7 @@
    - **Có file:** dùng luôn; người dùng nhắc dự án khác → hỏi xác nhận đổi rồi ghi lại.
    - **Tên người test** (`.nguoi-test` ở gốc repo, một dòng, không commit; script ghi vào Người viết/người chạy): chưa có thì hỏi tên **sau** câu chọn dự án, lần đầu cần ghi tên vào tài liệu; không tự điền tên ai.
    - **Tài khoản test** (`.env`): chọn/tạo dự án xong, dự án chưa có tài khoản → hỏi trong chat rồi lưu; cách hỏi và lệnh ghi ở `memories/conventions/nhieu-du-an.md` mục "Tài khoản test".
-' '<mk>' | python -X utf8 scripts/nhap-tai-khoan.py --url … --ma … --user … --mat-khau-tu-stdin` (script tự tạo `.env`). Người dùng chọn terminal → mở tab (`run_in_terminal`) chạy `... --ma <MÃ> --go-mat-khau`. Không nhắc lại mật khẩu trong câu trả lời, không ghi vào file nào khác.
+   - **Ghi mật khẩu người dùng gửi trong chat:** dùng heredoc như `memories/conventions/nhieu-du-an.md` (`python -X utf8 scripts/nhap-tai-khoan.py --url … --ma … --user … --mat-khau-tu-stdin <<'EOF'`), không dùng `printf`; script tự tạo `.env`. Người dùng chọn terminal → mở tab (`run_in_terminal`) chạy `... --ma <MÃ> --go-mat-khau`. Không nhắc lại mật khẩu trong câu trả lời, không ghi vào file nào khác.
    - **Không dùng kiến thức dự án khác** (nghiệp vụ, tài khoản, dữ liệu test, từ ngữ, thông báo, **con số ngưỡng**): chỉ đọc `memories/modules/<slug>/`, `srs/<slug>/`, `testing/<slug>/`, `evidence/<slug>/` của dự án hiện tại. Skill và script dùng chung không chứa thông tin dự án nào; `scripts/kiem-tra-lan-du-an.py` (nằm trong `kiem-tra-bo-nho.py`) bắt chỗ lẫn.
 1. Đọc `CLAUDE.md` (file này).
 2. Đọc `memories/MEMORY.md` — **bảng** `File | Khi | Chứa` cho AI. Chỉ 2 file ★ luôn đọc (`user/working-preferences.md`, `project/overview.md`).
