@@ -34,6 +34,7 @@ Làm trang tổng/trang con cho dự án nào cũng **dùng đúng bộ có sẵ
 
 ## Giảm token khi đọc file (MarkItDown)
 Word, PowerPoint, HTML, PDF chữ hoặc nhiều file → đổi sang Markdown trước: `python -X utf8 scripts/doi-sang-markdown.py <file> -o <thư-mục-tạm>/<tên>.md` (ra thư mục tạm, chỉ file/URL đã biết nguồn). Không dùng cho `.txt`/`.md`, Excel lớn (pandas), PDF scan/nhiều hình, việc sửa file giữ định dạng. Máy khác: `memories/project/cong-cu-markitdown.md`.
+**Requirement Excel** (`.xlsx`/`.xlsm`): MarkItDown chỉ lấy chữ trong ô, bỏ mất ảnh, text box, hình flow, ghi chú ô. Chạy **cả hai**: `doi-sang-markdown.py` (chữ, bảng) và `python -X utf8 scripts/tach-excel.py <file> -o <thư-mục-tạm>/<tên>` (ra `hinh-va-chu.md` + `anh/`: ảnh, text box, hình flow, mũi tên nối hình, ghi chú ô, mỗi thứ kèm ô neo); mở ảnh flow bằng công cụ đọc ảnh. Mục "Cần xem thêm bằng PDF" (ảnh EMF, SmartArt, biểu đồ, mũi tên không gắn hình) → nhờ người dùng xuất sheet đó ra PDF.
 
 ## Memory (`memories/`) chỉ cho AI đọc
 - Viết **ngắn, bảng/gạch đầu dòng**; một file một chủ đề; chỉ điều **không suy ra nhanh từ code/SRS** (lý do, ràng buộc, quyết định, bẫy, sở thích người dùng). Không chép lại code hay nội dung đã có ở `srs/`, `testing/`, `evidence/`.
