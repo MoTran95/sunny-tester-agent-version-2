@@ -6,7 +6,8 @@ Chạy từ thư mục repo:
     macOS/Linux:  python3 scripts/cai-dat-may-moi.py
 
 Việc làm:
-- tạo venv `.venv` trong repo (không commit, không đụng Python hệ thống);
+- tạo venv `.venv` trong repo (không commit, không đụng Python hệ thống) bằng Python 3.10–3.14
+  (MarkItDown chưa hỗ trợ 3.15 trở lên: máy chỉ có bản mới hơn thì script tự tìm bản cũ hơn qua `py` hoặc `python3.1x`);
 - cài thư viện trong scripts/requirements-tu-dong.txt (Playwright, MarkItDown, Pillow, fonttools, brotli; cần mạng, vài phút);
 - bật hook git sinh lại trang HTML (`core.hooksPath .githooks`) và `core.longpaths` cho repo này, đặt quyền chạy cho hook.
 KHÔNG tải ffmpeg hay trình duyệt, KHÔNG sửa cấu hình git toàn máy. Chạy lại nhiều lần được (không làm hỏng gì).
@@ -26,6 +27,46 @@ PYTHON_CMD = "python" if IS_WINDOWS else "python3"
 
 def venv_python():
     return ROOT / ".venv" / ("Scripts/python.exe" if IS_WINDOWS else "bin/python")
+
+
+PY_MIN, PY_MAX = (3, 10), (3, 14)   # MarkItDown 0.1.9 yêu cầu Python >=3.10,<3.15
+
+
+def phien_ban(cmd):
+    """(major, minor) của một lệnh Python, hoặc None nếu không chạy được."""
+    try:
+        out = subprocess.run(cmd + ["-c", "import sys; print(sys.version_info[0], sys.version_info[1])"],
+                             capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if out.returncode != 0:
+        return None
+    try:
+        major, minor = out.stdout.split()[:2]
+        return int(major), int(minor)
+    except ValueError:
+        return None
+
+
+def hop_le(ver):
+    return ver is not None and PY_MIN <= ver <= PY_MAX
+
+
+def tim_python_hop_le():
+    """Lệnh Python 3.10–3.14 để tạo venv: Python đang chạy nếu hợp lệ, không thì tìm bản khác trên máy."""
+    if hop_le(sys.version_info[:2]):
+        return [sys.executable]
+    ung_vien = []
+    for minor in range(PY_MAX[1], PY_MIN[1] - 1, -1):
+        if IS_WINDOWS and shutil.which("py"):
+            ung_vien.append(["py", f"-3.{minor}"])
+        exe = shutil.which(f"python3.{minor}")
+        if exe:
+            ung_vien.append([exe])
+    for cmd in ung_vien:
+        if hop_le(phien_ban(cmd)):
+            return cmd
+    return None
 
 
 def run(args, **kwargs):
@@ -49,19 +90,29 @@ def main():
     if any(a in ("-h", "--help") for a in sys.argv[1:]):
         print(__doc__)
         return 0
-    if sys.version_info < (3, 10):
-        print(f"Python hiện tại là {sys.version.split()[0]}, cần 3.10 trở lên. Cài bản mới hơn (python.org) rồi chạy lại.")
+    py_tao = tim_python_hop_le()
+    if py_tao is None:
+        print(f"Python đang chạy là {sys.version.split()[0]}. Thư viện đọc file Office/PDF (MarkItDown) cần Python 3.10 đến 3.14,"
+              " và script không tìm thấy bản nào như vậy trên máy.")
+        print("Cách sửa: cài thêm Python 3.14 (hoặc 3.13) từ python.org, KHÔNG cần gỡ bản đang có,"
+              " rồi chạy lại lệnh này. Windows: khi cài, tick \"Add python.exe to PATH\" và giữ \"py launcher\".")
         return 1
-    print(f"1. Tạo venv .venv ({platform.system()}, Python {sys.version.split()[0]})")
+    ver_tao = phien_ban(py_tao)
+    ten_tao = " ".join(py_tao) if py_tao != [sys.executable] else f"Python {sys.version.split()[0]}"
+    print(f"1. Tạo venv .venv ({platform.system()}, {ten_tao}, bản {ver_tao[0]}.{ver_tao[1]})")
+    if venv_python().exists() and not hop_le(phien_ban([str(venv_python())])):
+        print("  .venv cũ dùng Python không hợp (cần 3.10–3.14): xóa để tạo lại")
+        shutil.rmtree(ROOT / ".venv")
     if not venv_python().exists():
-        if run([sys.executable, "-m", "venv", ".venv"]).returncode != 0:
+        if run(py_tao + ["-m", "venv", ".venv"]).returncode != 0:
             print("Không tạo được venv. Linux có thể cần: sudo apt install python3-venv")
             return 1
     print("2. Cài thư viện (cần mạng, vài phút)")
     for args in ([venv_python(), "-m", "pip", "install", "--upgrade", "pip"],
                  [venv_python(), "-m", "pip", "install", "-r", "scripts/requirements-tu-dong.txt"]):
         if run(args).returncode != 0:
-            print("Cài thư viện lỗi (thường do mất mạng). Chạy lại lệnh này khi có mạng.")
+            print("Cài thư viện lỗi. Đọc dòng ERROR phía trên: \"No matching distribution\" hay \"Requires-Python\" là do phiên bản,"
+                  " gửi nguyên đoạn lỗi cho người hỗ trợ; lỗi kết nối (timeout, connection) thì chạy lại khi có mạng.")
             return 1
     print("3. Cấu hình git cho repo này")
     if (ROOT / ".git").exists() and shutil.which("git"):

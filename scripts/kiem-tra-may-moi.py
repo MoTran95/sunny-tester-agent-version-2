@@ -51,7 +51,10 @@ def read_env(path):
 
 
 print("1. Python")
-if sys.version_info >= (3, 8):
+if sys.version_info >= (3, 15):
+    warn(f"Python {sys.version.split()[0]}: chạy script được, nhưng thư viện MarkItDown chưa hỗ trợ bản này",
+         "cài thêm Python 3.14 từ python.org (không cần gỡ bản đang có); scripts/cai-dat-may-moi.py sẽ tự dùng bản 3.14 cho .venv")
+elif sys.version_info >= (3, 8):
     ok(f"Python {sys.version.split()[0]}")
 else:
     miss(f"Python {sys.version.split()[0]} quá cũ", "cài Python 3.10 trở lên từ python.org")

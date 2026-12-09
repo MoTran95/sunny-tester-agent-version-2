@@ -8,7 +8,7 @@ Lệnh trong tài liệu này viết cho cả hai hệ điều hành. Chỗ khá
 | Cần | Để làm gì | Windows | Mac |
 |---|---|---|---|
 | Git | Lấy repo, commit, push | git-scm.com → Git for Windows | gõ `git --version` trong Terminal, máy tự đề nghị cài công cụ dòng lệnh |
-| Python 3.10 trở lên | Chạy các script | python.org (tick "Add python.exe to PATH") hoặc Microsoft Store | python.org hoặc `brew install python` |
+| Python 3.10 đến 3.14 (3.15 chưa được: MarkItDown chưa hỗ trợ; máy đã có 3.15 thì cài thêm 3.14, không cần gỡ) | Chạy các script | python.org (tick "Add python.exe to PATH") hoặc Microsoft Store | python.org hoặc `brew install python` |
 | Chrome hoặc Edge | Playwright dùng lại trình duyệt có sẵn, không tải thêm | thường đã có | cài Google Chrome |
 | App Claude (desktop) | Làm việc với Claude | claude.ai/download | claude.ai/download |
 
