@@ -4,6 +4,33 @@ Mục tiêu: lần đầu mở repo trên máy khác, Claude bắt tay làm vi�
 
 Lệnh trong tài liệu này viết cho cả hai hệ điều hành. Chỗ khác nhau được ghi riêng **Windows (PowerShell)** và **Mac (Terminal)**. Trên Mac, lệnh `python` thường là `python3`; mọi chỗ trong repo viết `python` thì Mac gõ `python3`.
 
+## 0. Cách nhanh: nhờ Claude cài qua chat
+Chỉ cần tự cài **app Claude** (desktop, claude.ai/download). Phần còn lại Claude làm, bạn chỉ bấm cho phép từng lệnh và bấm Yes nếu Windows hỏi quyền quản trị.
+
+1. Tạo một thư mục trống có đường dẫn ngắn (ví dụ `D:\AI`), mở thư mục đó trong tab Code của app Claude.
+2. Dán vào khung chat (giữ nguyên):
+
+```text
+Giúp mình cài bộ Sunny Testing Toolkit trên máy này. Lấy repo bằng lệnh:
+git clone https://github.com/sunny-nhan-ra/sunny-testing-toolkit.git sunny-testing-toolkit
+Lấy xong thì đọc file sunny-testing-toolkit/docs/cai-dat-may-moi.md, làm đúng mục "Việc của AI khi cài qua chat", đến khi kiểm tra máy báo 0 mục THIẾU. Lệnh nào cài phần mềm thì hỏi mình trước.
+```
+
+3. Claude báo xong thì mở thư mục `sunny-testing-toolkit` (thư mục có `CLAUDE.md`) trong tab Code, chọn tin cậy thư mục khi app hỏi (mục 5). Từ đây làm việc trong thư mục này; Claude sẽ hỏi bạn đang làm dự án nào.
+
+Repo riêng tư nên lần đầu clone có thể hiện cửa sổ đăng nhập GitHub: bạn tự đăng nhập, Claude không nhập mật khẩu.
+
+### Việc của AI khi cài qua chat
+Claude đọc mục này và làm theo thứ tự. Mỗi lệnh chạy riêng, đọc kết quả rồi mới sang lệnh sau; lỗi thì đọc dòng ERROR, sửa đúng nguyên nhân, không đoán "do mạng".
+1. **Git:** chạy `git --version`. Không có thì xin phép cài: Windows `winget install --id Git.Git -e --source winget`; Mac `xcode-select --install`. Cài xong terminal cũ chưa thấy lệnh mới: mở terminal mới (Windows có thể gọi thẳng `"C:\Program Files\Git\cmd\git.exe"`).
+2. **Lấy repo:** chạy lệnh clone người dùng đưa. Windows: trước đó chạy `git config --global core.longpaths true`.
+3. **Python 3.10–3.14** (MarkItDown chưa hỗ trợ 3.15): Windows chạy `py -0`, Mac chạy `python3 --version` và `ls /opt/homebrew/bin/python3.1* /usr/local/bin/python3.1*`. Chưa có bản 3.10–3.14 thì xin phép cài 3.14: Windows `winget install --id Python.Python.3.14 -e --source winget`; Mac `brew install python@3.14` (không có brew thì gửi link python.org, người dùng tự cài). Không gỡ bản Python đang có. Mã gói không đúng thì tìm bằng `winget search Python.Python`.
+4. **Thư viện:** trong thư mục `sunny-testing-toolkit` chạy `python scripts/cai-dat-may-moi.py` (Windows chưa có lệnh `python` thì `py -3.14 scripts/cai-dat-may-moi.py`; Mac `python3`). Script tự chọn Python 3.10–3.14 cho `.venv`.
+5. **Kiểm tra:** `python -X utf8 scripts/kiem-tra-may-moi.py`. Còn mục THIẾU thì làm theo "cách sửa" script in ra, rồi chạy lại. Mục LƯU Ý về dự án, tên người test, `.env` thì bỏ qua: làm sau khi mở repo.
+6. **Báo người dùng:** kết quả kiểm tra (số mục THIẾU), những gì đã cài, và nhắc mở thư mục `sunny-testing-toolkit` trong tab Code. Không tự commit, push, không sửa `.claude/settings.json`.
+
+Muốn tự làm bằng tay thì theo mục 1 đến 7 dưới đây.
+
 ## 1. Cài phần mềm (một lần cho mỗi máy)
 | Cần | Để làm gì | Windows | Mac |
 |---|---|---|---|

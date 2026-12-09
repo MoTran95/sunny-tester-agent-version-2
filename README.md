@@ -4,6 +4,49 @@ Repo này giúp tester làm trọn một vòng kiểm thử cùng Claude: phân 
 
 Một repo chứa **nhiều dự án** (mỗi dự án là một hệ thống đang test). Thông tin của dự án này không dùng cho dự án khác.
 
+## Chưa học khóa? Dán prompt này là chạy
+
+Khóa học đi kèm bộ kit dẫn từng bước kèm prompt cho từng bài. Chưa xem khóa mà muốn dùng thử ngay thì làm theo mục này: chỉ cần dán prompt vào chat, AI tự làm và hỏi bạn khi cần.
+
+**1. Cài máy** (một lần). Tự cài app Claude (tab Code), tạo một thư mục trống có đường dẫn ngắn (ví dụ `D:\AI`), mở thư mục đó trong app Claude (tab Code), rồi dán:
+
+```text
+Giúp mình cài bộ Sunny Testing Toolkit trên máy này. Lấy repo bằng lệnh:
+git clone https://github.com/sunny-nhan-ra/sunny-testing-toolkit.git sunny-testing-toolkit
+Lấy xong thì đọc file sunny-testing-toolkit/docs/cai-dat-may-moi.md, làm đúng mục "Việc của AI khi cài qua chat", đến khi kiểm tra máy báo 0 mục THIẾU. Lệnh nào cài phần mềm thì hỏi mình trước.
+```
+
+Xong thì mở thư mục `sunny-testing-toolkit` (thư mục có file `CLAUDE.md`) trong app Claude (tab Code) và làm tiếp trong thư mục đó.
+
+**2. Thử một vòng với ví dụ màn Đăng nhập tự viết.** Dán lần lượt, đợi AI làm xong câu trước rồi mới dán câu sau:
+
+```text
+Bắt đầu. Mình muốn tạo dự án mới tên "Thử Đăng nhập" để tập dùng bộ kit, chưa có địa chỉ web. Tên mình là <tên của bạn>.
+```
+→ AI tạo thư mục dự án và gửi link **trang tổng**. Từ giờ mọi kết quả đều xem ở trang này.
+
+```text
+Lưu requirement dưới đây thành file requirement của tính năng Đăng nhập trong dự án này, rồi phân tích requirement đó:
+Màn Đăng nhập có ô Tên đăng nhập, ô Mật khẩu và nút Đăng nhập. Nhập đúng tên và mật khẩu thì vào Trang chủ. Nhập sai thì báo lỗi dưới ô Mật khẩu. Nhập sai nhiều lần thì tài khoản bị khóa tạm thời.
+```
+→ Bảng phân tích requirement và danh sách câu hỏi cho BA (ví dụ: sai mấy lần thì khóa, khóa bao lâu). Tự trả lời thay BA cũng được: "BA trả lời: sai 5 lần thì khóa 15 phút".
+
+```text
+Viết test case cho tính năng Đăng nhập
+```
+→ AI đưa danh sách tình huống để bạn duyệt, rồi viết test case chi tiết.
+
+```text
+Đề xuất bộ smoke test cho tính năng Đăng nhập
+```
+
+```text
+Test case đăng nhập thành công không đạt: nhập đúng tên và mật khẩu nhưng màn hình báo "Sai mật khẩu". Tạo bug.
+```
+→ Bug report có các bước tái hiện; thiếu thông tin thì AI hỏi tối đa 3 câu.
+
+Prompt mẫu giúp chạy được ngay nhưng không thay bài học: vì sao làm theo thứ tự này, khi nào dùng skill nào, đọc kết quả thế nào thì xem các bài trong khóa. Dùng cho dự án thật thì đưa tài liệu thật của dự án và chạy test trên môi trường thử (xem mục Quy tắc an toàn).
+
 ## Bắt đầu trong 3 bước
 
 1. **Cài máy** theo [docs/cai-dat-may-moi.md](docs/cai-dat-may-moi.md) (Windows hoặc Mac, khoảng 15 phút), rồi kiểm:
