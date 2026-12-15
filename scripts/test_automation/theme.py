@@ -51,7 +51,7 @@ ul.ev{margin:0;padding-left:16px}
 .note{font:400 18px/1.6 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;color:var(--text);text-align:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 8px;margin:36px 0 0}
 main.rong{max-width:1840px}
 .thumb.kiem{border-color:#1B8F3A}.cap-ok{color:var(--green);font-size:13px;font-weight:700;line-height:1.45;margin:6px 0 2px;max-width:230px}.vid{display:block;margin-top:6px;max-width:250px;border-radius:8px;background:#000}
-.kl h3{font:700 16px/1.3 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;color:var(--text);margin:18px 0 6px}.kl p{margin:6px 0}.kl ul{margin:6px 0;padding-left:22px}.kl li{margin:5px 0}.kl-dau{font-size:17px;color:var(--text);font-weight:500}.kl-bang{min-width:0;width:100%}.kl-bang td{font-size:14.5px}
+.kl h3{font:700 16px/1.3 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;color:var(--text);margin:18px 0 6px}.kl p{margin:6px 0}.kl ul{margin:6px 0;padding-left:22px}.kl li{margin:5px 0}.kl-dau{font-size:17px;color:var(--text);font-weight:500}.kl-bang{min-width:0;width:100%}.kl-bang td{font-size:14.5px}.kl-bang td:nth-child(1){width:34%}.kl-bang td:nth-child(2){white-space:nowrap;width:1%}.kl-bang td:nth-child(3){min-width:200px}.kl-cuon{overflow-x:auto}
 .lon table{min-width:1280px;border-collapse:separate;border-spacing:0}.lon td:nth-child(2){min-width:230px}
 .khu-bang{position:relative}.lon{scrollbar-width:none;cursor:grab}.lon::-webkit-scrollbar{display:none}.lon.keo{cursor:grabbing;user-select:none}
 .thanh-keo{position:sticky;bottom:0;z-index:6;overflow-x:auto;overflow-y:hidden;height:18px;background:var(--bg);border:1px solid var(--line);border-radius:10px;margin-top:6px}

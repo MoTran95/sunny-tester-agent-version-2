@@ -495,8 +495,8 @@ def _conclusion_html(run_record):
     if k.get("passed"):
         parts.append("<h3>Đã kiểm và đạt</h3><ul>" + "".join(f"<li>{e(x)}</li>" for x in k["passed"]) + "</ul>")
     if k.get("not_tested"):
-        parts.append('<h3>Chưa có kết quả và vì sao</h3><table class="kl-bang"><thead><tr><th>Case</th><th>Trạng thái</th><th>Lý do</th></tr></thead><tbody>'
-                     + "".join(f"<tr><td class='nw'>{e(x['cases'])}</td><td>{_badge(x['status'])}</td><td>{e(x['reason'])}</td></tr>" for x in k["not_tested"]) + "</tbody></table>")
+        parts.append('<h3>Chưa có kết quả và vì sao</h3><div class="kl-cuon"><table class="kl-bang"><thead><tr><th>Case</th><th>Trạng thái</th><th>Lý do</th></tr></thead><tbody>'
+                     + "".join(f"<tr><td>{e(x['cases'])}</td><td>{_badge(x['status'])}</td><td>{e(x['reason'])}</td></tr>" for x in k["not_tested"]) + "</tbody></table></div>")
     if k.get("risks"):
         parts.append("<h3>Rủi ro để người kiểm thử đánh giá</h3><ul>" + "".join(f"<li><strong>{e(x['title'])}.</strong> {e(x['detail'])}</li>" for x in k["risks"]) + "</ul>")
     if k.get("suggestion"):
