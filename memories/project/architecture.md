@@ -9,6 +9,7 @@
 | `srs/` `testing/` `evidence/` | SRS; bảng soát/câu hỏi/checklist/test case/truy vết; khám phá + ảnh + báo cáo HTML (mỗi dự án có thư mục con `<slug>`) |
 | `docs/cai-dat-may-moi.md` | Cài máy mới |
 | `scripts/xuat-bo-loi.py`, `scripts/bo-loi.json` | Xuất bộ lõi dùng chung (không dữ liệu dự án, không thông tin cá nhân) ra repo riêng; `bo-loi.json` là ranh giới chung/riêng, `kiem-tra-lan-du-an.py` đọc cùng file |
+| `scripts/tra-ten-cu.py`, `scripts/ten-cu.json` | Tra tên hàm/biến tiếng Việt cũ → tên tiếng Anh (đổi 12/2026); `--kiem` chạy trong hook pre-commit, chặn code gọi lại tên hàm/hằng cũ |
 | `testing/_template-test-plan.md` | Khuôn test plan dùng chung (người dùng chọn bản đầy đủ 2026-11-19, bản gọn 1–2 trang sẽ lược từ đây khi cần); `build_docs.py` tự sinh `.html` cạnh file |
 | `scripts/kiem-tra-may-moi.py` | Kiểm máy mới (Python, Pillow, Git, dự án, `.env`, skill, quyền, chạy thử script soát) |
 | `scripts/do-toc-do-phien.py` | Đo phiên gần nhất từ nhật ký: ngữ cảnh đầu, file đọc, phút tới lúc làm, mở dự án khác |

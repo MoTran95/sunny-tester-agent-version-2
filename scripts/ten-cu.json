@@ -1,0 +1,802 @@
+{
+ "_": "Tên hàm, hằng, biến đổi sang tiếng Anh tháng 12/2026 (commit 15c2f4a, a456d98, 02c8c31). Tra bằng scripts/tra-ten-cu.py.",
+ "ham_hang": {
+  "BIEN_THE": [
+   "VARIANTS"
+  ],
+  "CAI": [
+   "INSTALL_CMD"
+  ],
+  "CANH_BAO": [
+   "WARNINGS"
+  ],
+  "CHAN": [
+   "LOCKOUT"
+  ],
+  "CK_HEAD": [
+   "CHECKLIST_HEAD"
+  ],
+  "CỐT_LOI": [
+   "CORE_RULES"
+  ],
+  "DEFAULT_TU_CAM": [
+   "DEFAULT_BANNED_WORDS"
+  ],
+  "DOC_ANH_DUOC": [
+   "READABLE_IMAGE_EXTS"
+  ],
+  "GON_SECTIONS": [
+   "SHORT_SECTIONS"
+  ],
+  "GOOGLE_GHI_CHU": [
+   "GOOGLE_NOTE_PREFIX"
+  ],
+  "GOP_HEAD": [
+   "MERGED_HEAD"
+  ],
+  "HANG_LS": [
+   "HISTORY_ROW"
+  ],
+  "KHOA_FILE": [
+   "KEYS_FILE"
+  ],
+  "KIEU_DUONG": [
+   "LINE_SHAPES"
+  ],
+  "KIEU_TT": [
+   "STATE_STYLES"
+  ],
+  "KT": [
+   "TECHNIQUES"
+  ],
+  "LAP_TOI_DA": [
+   "MAX_REPEATS"
+  ],
+  "MA_CAM": [
+   "BANNED_CODES"
+  ],
+  "MOC": [
+   "BASELINE"
+  ],
+  "NHOM": [
+   "GROUPS"
+  ],
+  "PHAN": [
+   "SECTION_KINDS"
+  ],
+  "PHU": [
+   "SIDE_EFFECT"
+  ],
+  "REMOTE_TRONG": [
+   "REMOTE_PLACEHOLDER"
+  ],
+  "SAI_SO": [
+   "TOLERANCE"
+  ],
+  "TANG": [
+   "TIERS"
+  ],
+  "TEN_HINH": [
+   "SHAPE_NAMES"
+  ],
+  "TRANG_THAI": [
+   "STATUSES"
+  ],
+  "TT_LUOT": [
+   "RUN_STATUSES"
+  ],
+  "VAI_TRO": [
+   "ROLES"
+  ],
+  "VE": [
+   "DRAWERS"
+  ],
+  "VIET": [
+   "VIETNAMESE_CHARS"
+  ],
+  "_bo_gio": [
+   "_strip_times"
+  ],
+  "_doc_title": [
+   "_md_title"
+  ],
+  "_khop_nhan": [
+   "_label_matches"
+  ],
+  "bien_nhom": [
+   "group_transform"
+  ],
+  "cho": [
+   "ch_off",
+   "places",
+   "position_key"
+  ],
+  "chu_trong": [
+   "shape_text"
+  ],
+  "cot_chu": [
+   "column_letter"
+  ],
+  "cxn": [
+   "connector"
+  ],
+  "dem_tong_ket": [
+   "count_summary"
+  ],
+  "diem": [
+   "point"
+  ],
+  "do_phu": [
+   "coverage_section"
+  ],
+  "doc": [
+   "parse_file",
+   "read_doc",
+   "read_file"
+  ],
+  "doc_ghi_chu": [
+   "read_notes"
+  ],
+  "doc_ghi_chu_moi": [
+   "read_threaded_comments"
+  ],
+  "doc_rels": [
+   "read_rels"
+  ],
+  "doc_xml": [
+   "read_xml"
+  ],
+  "doi_toa_do": [
+   "to_sheet_coords"
+  ],
+  "dung_file": [
+   "build_file"
+  ],
+  "duoi_that": [
+   "real_extension"
+  ],
+  "duyet_hinh": [
+   "walk_shape"
+  ],
+  "gan_hinh": [
+   "nearest_shape"
+  ],
+  "ghi_duong": [
+   "record_connector"
+  ],
+  "ghi_file": [
+   "write_regression_file",
+   "write_smoke_file"
+  ],
+  "ghi_luot": [
+   "record_run"
+  ],
+  "gom_anh": [
+   "collect_images"
+  ],
+  "gon": [
+   "short_version"
+  ],
+  "hop_le": [
+   "is_supported"
+  ],
+  "khoi_tao": [
+   "init_feature"
+  ],
+  "khung": [
+   "shape_frame"
+  ],
+  "kiem_checklist": [
+   "check_checklist"
+  ],
+  "kiem_test_case": [
+   "check_test_case"
+  ],
+  "lam_sach_ghi_chu": [
+   "clean_note"
+  ],
+  "lenh_checklist": [
+   "cmd_checklist"
+  ],
+  "lenh_gop": [
+   "cmd_merge"
+  ],
+  "lenh_test_case": [
+   "cmd_test_case"
+  ],
+  "link_ma": [
+   "link_code"
+  ],
+  "lk_ma": [
+   "link_requirement"
+  ],
+  "lk_tc": [
+   "link_case"
+  ],
+  "luot_gan_nhat": [
+   "latest_run"
+  ],
+  "neo": [
+   "anchor_cell"
+  ],
+  "noi_duong": [
+   "connect_lines"
+  ],
+  "phien_ban": [
+   "python_version"
+  ],
+  "phieu": [
+   "question_form"
+  ],
+  "so_trong_tong_ket": [
+   "summary_numbers"
+  ],
+  "srs_nhap": [
+   "srs_is_draft"
+  ],
+  "st_ma": [
+   "code_status"
+  ],
+  "st_tc": [
+   "case_status"
+  ],
+  "tach": [
+   "split_workbook"
+  ],
+  "tao_bang_tl": [
+   "create_answer_table"
+  ],
+  "ten_ngan": [
+   "short_name"
+  ],
+  "ten_o": [
+   "cell_position"
+  ],
+  "tim_goi": [
+   "find_package"
+  ],
+  "tim_python_hop_le": [
+   "find_supported_python"
+  ],
+  "tong_ket": [
+   "update_summary"
+  ],
+  "tra": [
+   "lookup_codes"
+  ],
+  "trang_xem_thu": [
+   "preview_page"
+  ],
+  "truy_vet": [
+   "traceability_section"
+  ],
+  "tu_hien_thi": [
+   "display_path"
+  ],
+  "ve": [
+   "draw"
+  ],
+  "ve_tong_quan": [
+   "draw_overview"
+  ],
+  "ve_trang_thai": [
+   "draw_state"
+  ],
+  "ve_tuan_tu": [
+   "draw_sequence"
+  ],
+  "vi_tri": [
+   "anchor_position"
+  ]
+ },
+ "theo_file": {
+  ".claude/skills/feature-exploration-report/scripts/build-embed.py": {
+   "CANH_BAO": "WARNINGS",
+   "ve": "draw"
+  },
+  ".claude/skills/feature-exploration-report/scripts/ve-so-do.py": {
+   "CANH_BAO": "WARNINGS",
+   "KIEU_TT": "STATE_STYLES",
+   "VAI_TRO": "ROLES",
+   "VE": "DRAWERS",
+   "cthich": "caption_lines",
+   "dong": "sub_lines",
+   "he": "system",
+   "loai": "kind",
+   "nd": "n_desc",
+   "noh": "no_halo",
+   "tot": "ext_total_h",
+   "trang_xem_thu": "preview_page",
+   "tt": "status",
+   "ve": "draw",
+   "ve_tong_quan": "draw_overview",
+   "ve_trang_thai": "draw_state",
+   "ve_tuan_tu": "draw_sequence"
+  },
+  ".claude/skills/lap-ke-hoach-retest/assets/mau-retest-bug.py": {
+   "BIEN_THE": "VARIANTS"
+  },
+  ".claude/skills/phan-tich-requirement/scripts/ghi-tl.py": {
+   "_khop_nhan": "_label_matches",
+   "apd": "applies_to_text",
+   "bs": "analysis",
+   "ch": "question_lines",
+   "ch_text": "questions_text",
+   "dem_tong_ket": "count_summary",
+   "khac": "differs",
+   "n_doi": "n_changed",
+   "new_bs": "new_analysis",
+   "nguon": "source",
+   "so_trong_tong_ket": "summary_numbers",
+   "stt": "status_text",
+   "sv": "system_comparison",
+   "tao_bang_tl": "create_answer_table",
+   "tong_ket": "update_summary"
+  },
+  ".claude/skills/phan-tich-requirement/scripts/kiem-tra.py": {
+   "DEFAULT_TU_CAM": "DEFAULT_BANNED_WORDS",
+   "NHOM": "GROUPS",
+   "_khop_nhan": "_label_matches",
+   "bs": "analysis",
+   "bs_lines": "analysis_lines",
+   "ch_text": "questions_text",
+   "dem_tong_ket": "count_summary",
+   "n_tk": "n_summary",
+   "nhom": "group",
+   "so_trong_tong_ket": "summary_numbers",
+   "tu_cam": "banned_words"
+  },
+  ".claude/skills/tao-bug-report/scripts/luu-bang-chung.py": {
+   "cap": "caption"
+  },
+  ".claude/skills/tao-bug-report/scripts/tim-bug-lien-quan.py": {
+   "mo": "is_open"
+  },
+  ".claude/skills/tao-checklist-test-case/scripts/kiem-tra-tc.py": {
+   "CK_HEAD": "CHECKLIST_HEAD",
+   "GOP_HEAD": "MERGED_HEAD",
+   "KT": "TECHNIQUES",
+   "L": "add_error",
+   "MA_CAM": "BANNED_CODES",
+   "TRANG_THAI": "STATUSES",
+   "W": "add_warning",
+   "canh_bao": "warnings",
+   "cau_hoi": "questions",
+   "ck_order": "checklist_order",
+   "ck_rows": "checklist_rows",
+   "cxn": "needs_confirmation",
+   "dau": "header",
+   "dem": "counts",
+   "doc": "read_doc",
+   "doi": "show",
+   "duong": "file_path",
+   "gop": "merged",
+   "gop_order": "merged_order",
+   "ket": "expected",
+   "kiem_checklist": "check_checklist",
+   "kiem_test_case": "check_test_case",
+   "loi": "errors",
+   "ma_re": "code_re",
+   "ng": "source_cell",
+   "nguon": "source",
+   "them_sau": "added_later",
+   "thieu": "missing",
+   "tien_to": "prefix",
+   "tieng_anh": "english_words"
+  },
+  ".claude/skills/tao-checklist-test-case/scripts/sinh-bang.py": {
+   "CK_HEAD": "CHECKLIST_HEAD",
+   "GOP_HEAD": "MERGED_HEAD",
+   "KT": "TECHNIQUES",
+   "au": "auto",
+   "bang": "table_md",
+   "bang_lines": "table_lines",
+   "ca": "cases",
+   "chua": "unnumbered",
+   "ck": "checklist_table",
+   "ck_text": "checklist_text",
+   "co_ma": "with_code",
+   "dem": "counts",
+   "dong": "lines",
+   "ghi_de": "overwrite",
+   "lenh_checklist": "cmd_checklist",
+   "lenh_gop": "cmd_merge",
+   "lenh_test_case": "cmd_test_case",
+   "ma": "code",
+   "ma_list": "codes",
+   "neo": "anchor_cell",
+   "ngay": "date",
+   "nv": "writer",
+   "tt": "done_mark",
+   "tv": "status"
+  },
+  ".claude/skills/tao-smoke-test/scripts/liet-ke-tc.py": {
+   "PHU": "SIDE_EFFECT",
+   "chay": "ran",
+   "co": "present",
+   "doc": "parse_file",
+   "nhap": "draft",
+   "ph": "minutes",
+   "srs_nhap": "srs_is_draft",
+   "th": "scenario"
+  },
+  ".claude/skills/tao-test-plan/scripts/kiem-tra-test-plan.py": {
+   "gon": "short",
+   "nguon": "source"
+  },
+  ".claude/skills/tao-test-plan/scripts/sinh-test-plan.py": {
+   "GON_SECTIONS": "SHORT_SECTIONS",
+   "KHOA_FILE": "KEYS_FILE",
+   "do_phu": "coverage_section",
+   "gon": "short_version",
+   "nguon": "source",
+   "phieu": "question_form",
+   "ten": "doc_name",
+   "truy_vet": "traceability_section",
+   "tv": "trace_path"
+  },
+  "scripts/cai-dat-may-moi.py": {
+   "hop_le": "is_supported",
+   "phien_ban": "python_version",
+   "py_tao": "python_for_venv",
+   "ten_tao": "venv_python_name",
+   "tim_python_hop_le": "find_supported_python",
+   "ung_vien": "python_candidates",
+   "ver_tao": "venv_version"
+  },
+  "scripts/kiem-tra-bo-nho.py": {
+   "CỐT_LOI": "CORE_RULES",
+   "chi_tiet": "details",
+   "cum": "phrase",
+   "doc": "read_file",
+   "loi": "errors",
+   "luon": "always_read",
+   "luon_kb": "always_kb",
+   "nhac": "reminder",
+   "tong": "total",
+   "viec": "todo",
+   "y": "rule_summary"
+  },
+  "scripts/kiem-tra-lan-du-an.py": {
+   "ten": "display_name",
+   "ten_tn": "feature_names",
+   "tv": "trace_cfg_path"
+  },
+  "scripts/kiem-tra-may-moi.py": {
+   "CAI": "INSTALL_CMD",
+   "bs": "analysis",
+   "cach_sua": "fix",
+   "canh_bao": "warnings",
+   "ch": "questions_path",
+   "co": "present",
+   "mau": "example",
+   "mau_path": "example_path",
+   "nt": "tester_file",
+   "ten_goi": "package",
+   "thieu": "missing",
+   "thieu_khoa": "missing_keys",
+   "thu_muc_venv": "venv_dirs",
+   "tim_goi": "find_package",
+   "trong": "empty",
+   "tu_hien_thi": "display_path"
+  },
+  "scripts/selftest/run_selftest.py": {
+   "kq": "result"
+  },
+  "scripts/selftest/test_tach_excel.py": {
+   "anh": "images",
+   "chu": "texts",
+   "cxn": "connector",
+   "doan": "paragraphs",
+   "dung_file": "build_file",
+   "duong": "path_in_zip",
+   "hong": "broken_xlsx",
+   "mo_ta": "description",
+   "nd": "content",
+   "noi": "connection",
+   "ra": "out_dir",
+   "ra3": "out_dir3",
+   "ten": "shape_name",
+   "vt": "positions"
+  },
+  "scripts/so-ban-tieng-anh.py": {
+   "VIET": "VIETNAMESE_CHARS",
+   "et": "en_tables",
+   "vt": "vn_tables"
+  },
+  "scripts/tach-excel.py": {
+   "DOC_ANH_DUOC": "READABLE_IMAGE_EXTS",
+   "GOOGLE_GHI_CHU": "GOOGLE_NOTE_PREFIX",
+   "KIEU_DUONG": "LINE_SHAPES",
+   "LAP_TOI_DA": "MAX_REPEATS",
+   "SAI_SO": "TOLERANCE",
+   "TEN_HINH": "SHAPE_NAMES",
+   "ai": "author",
+   "an": "hidden",
+   "anh": "images",
+   "bien": "transforms",
+   "bien_con": "child_transforms",
+   "bien_nhom": "group_transform",
+   "bo_qua": "skip",
+   "cac_con": "children",
+   "cac_sheet": "sheets",
+   "canh_bao": "warnings",
+   "che": "ch_ext",
+   "cho": [
+    "ch_off",
+    "position_key",
+    "places"
+   ],
+   "chong": "overlap_note",
+   "chu": "text",
+   "chu_trong": "shape_text",
+   "co_mui": "has_arrow",
+   "con": "child",
+   "cot": "column",
+   "cot_chu": "column_letter",
+   "cuoi": "tail",
+   "dat": "placed",
+   "dau": "head",
+   "dem": "counts",
+   "dich": "target",
+   "diem": "point",
+   "doc_ghi_chu": "read_notes",
+   "doc_ghi_chu_moi": "read_threaded_comments",
+   "doc_rels": "read_rels",
+   "doc_xml": "read_xml",
+   "doi_toa_do": "to_sheet_coords",
+   "dong": "lines",
+   "du_lieu": "data",
+   "duoi": "given_ext",
+   "duoi_that": "real_extension",
+   "duong": [
+    "file_path",
+    "connectors"
+   ],
+   "duyet_hinh": "walk_shape",
+   "gan_hinh": "nearest_shape",
+   "ghi": "note",
+   "ghi_chu": "notes",
+   "ghi_duong": "record_connector",
+   "goc": [
+    "root",
+    "angle"
+   ],
+   "goc4": "corners",
+   "gom_anh": "collect_images",
+   "hang": "row",
+   "hinh": "shapes",
+   "hop": "bbox",
+   "kc": "dist",
+   "kc_tot": "best_dist",
+   "kho_anh": "image_store",
+   "khoi": "block",
+   "khung": "shape_frame",
+   "kieu": "shape_type",
+   "kq": "result",
+   "la_textbox": "is_textbox",
+   "lam_sach_ghi_chu": "clean_note",
+   "lien_ket": "link_note",
+   "loai": "kind",
+   "lui": "indent",
+   "ly_do": "reason",
+   "mac_dinh": "default",
+   "mo": "desc",
+   "mo_ta": "alt_text",
+   "mot": "one_end",
+   "muc": "entries",
+   "nguoi": "who",
+   "nguon": "source",
+   "nhan": "label",
+   "nhan_an": "hidden_labels",
+   "nhom": "group",
+   "noi": "connections",
+   "noi_duong": "connect_lines",
+   "nv": "nv_pr",
+   "o_rieng": "distinct_cells",
+   "ra": "out_dir",
+   "ra_anh": "images_dir",
+   "so": "index",
+   "so_cho": "placements",
+   "tac_gia": "authors",
+   "tach": "split_workbook",
+   "ten": "name",
+   "ten_anh": "image_name",
+   "ten_file": "file_name",
+   "ten_goc": "orig_name",
+   "ten_ngan": "short_name",
+   "ten_o": "cell_position",
+   "ten_sheet": "sheet_slug",
+   "them": "extra",
+   "thu_muc": "folder",
+   "thu_tu": "order",
+   "tieu_de": "title",
+   "tong": "total",
+   "tot": "best",
+   "trang_thai": "state",
+   "trong_nhom": "in_group",
+   "tt": [
+    "status",
+    "seq"
+   ],
+   "vi_du": "examples",
+   "vi_tri": "anchor_position",
+   "vt": "pos"
+  },
+  "scripts/tao-du-an.py": {
+   "khoi": "block",
+   "mau": "example",
+   "noi_dung": "glossary_text",
+   "ten": "display_name",
+   "tn": "glossary_path"
+  },
+  "scripts/test_automation/docs_pages.py": {
+   "_doc_title": "_md_title",
+   "bs": "analysis",
+   "ch": "questions_md"
+  },
+  "scripts/test_automation/report.py": {
+   "goc": "original",
+   "kq": "result",
+   "m_ca": "m_case",
+   "m_so": "m_number",
+   "tang": "tier",
+   "vung": "area"
+  },
+  "scripts/test_automation/results.py": {
+   "kq": "result"
+  },
+  "scripts/test_automation/runner.py": {
+   "kq": "result",
+   "m_ca": "m_case",
+   "m_so": "m_number"
+  },
+  "scripts/truy-vet-regression.py": {
+   "CHAN": "LOCKOUT",
+   "HANG_LS": "HISTORY_ROW",
+   "MOC": "BASELINE",
+   "PHU": "SIDE_EFFECT",
+   "TANG": "TIERS",
+   "TT_LUOT": "RUN_STATUSES",
+   "cap": "updated_line",
+   "chua": [
+    "unfinished",
+    "not_run"
+   ],
+   "cot": "row_cells",
+   "cu": [
+    "current",
+    "old_rows"
+   ],
+   "dem": "counts",
+   "doi_ma": "code_hits",
+   "du_an_dir": "project_dir",
+   "ghi": "change_notes",
+   "ghi_file": "write_regression_file",
+   "ghi_luot": "record_run",
+   "gom": "grouped",
+   "hang": "row",
+   "hang_moi": "new_row",
+   "kq": "result",
+   "lg": "last_run",
+   "link_ma": "link_code",
+   "loai": "kind",
+   "luot_gan_nhat": "latest_run",
+   "luu_y": "notes",
+   "ma": "code",
+   "moc": "baseline",
+   "moc_moi": "new_baseline",
+   "moi": "added",
+   "muc_tieu": "targets",
+   "nd": "history_text",
+   "nhom": "group",
+   "phan": "part",
+   "qd": "decision",
+   "sai": "wrong_input_match",
+   "sua": "edited",
+   "tang": "tier",
+   "ten_tn": "feature_names",
+   "thieu": "missing",
+   "tong": "total",
+   "viec": "todo",
+   "vung": "area",
+   "vung_chay": "run_areas",
+   "xau": "bad",
+   "xem": "review"
+  },
+  "scripts/truy-vet-smoke.py": {
+   "HANG_LS": "HISTORY_ROW",
+   "MOC": "BASELINE",
+   "PHAN": "SECTION_KINDS",
+   "PHU": "SIDE_EFFECT",
+   "TT_LUOT": "RUN_STATUSES",
+   "bo": "removed",
+   "bs_t": "analysis_text",
+   "canh": "warnings",
+   "cap": "updated_line",
+   "chan": "blocked",
+   "chua": "not_run",
+   "ck_t": "checklist_text",
+   "cot": "row_cells",
+   "cu": [
+    "old_section",
+    "old_part",
+    "current"
+   ],
+   "cu_dong": "old_rows",
+   "doi": "changed",
+   "du_an_dir": "project_dir",
+   "ghi": "change_notes",
+   "ghi_chu": "note",
+   "ghi_file": "write_smoke_file",
+   "ghi_luot": "record_run",
+   "hang": "row",
+   "hang_moi": "new_row",
+   "khong": "failed",
+   "kq": "result",
+   "lg": "last_run",
+   "link_ma": "link_code",
+   "loai": "kind",
+   "luot_gan_nhat": "latest_run",
+   "luu_y": "notes",
+   "ma": "code",
+   "ma_h": "code_hashes",
+   "moc": "baseline",
+   "moc_moi": "new_baseline",
+   "moi": "added",
+   "nd": "history_text",
+   "ngoai": "outside",
+   "nhom": "group",
+   "phan": "part",
+   "qd": "decision",
+   "sai": "wrong_input_match",
+   "sua": "edited",
+   "tat_ca": "all_cases",
+   "ten": "with_name",
+   "tong": "total",
+   "viec": "todo",
+   "xem": "review"
+  },
+  "scripts/truy-vet.py": {
+   "_bo_gio": "_strip_times",
+   "ap_": "applied_codes",
+   "bs_t": "analysis_text",
+   "can_xem": "need_review",
+   "chua_co_tc": "uncovered",
+   "ck": "checklist_table",
+   "ck_t": "checklist_text",
+   "doi": "changed",
+   "dt": "entry_basis",
+   "dua_tren": "based_on",
+   "gop": "merged",
+   "ht": "current_cell",
+   "khac": "differs",
+   "khoi_tao": "init_feature",
+   "lk_ma": "link_requirement",
+   "lk_tc": "link_case",
+   "ma_doi": "changed_codes",
+   "ma_moi": "new_codes",
+   "ma_st": "code_states",
+   "ms": "code_links",
+   "nc": "baseline_sources",
+   "ngay": "date",
+   "nv": "verbatim_col",
+   "qua_tl": "via_answers",
+   "st_ma": "code_status",
+   "st_tc": "case_status",
+   "stt": "status_text",
+   "sua": "edited",
+   "tb": "ba_cell",
+   "tc_bo": "tc_removed",
+   "tc_moi": "tc_new",
+   "tc_neo": "tc_anchors",
+   "tc_sua": "tc_edited",
+   "tra": "lookup_codes"
+  },
+  "scripts/xuat-bo-loi.py": {
+   "REMOTE_TRONG": "REMOTE_PLACEHOLDER",
+   "lan": "leak_checker",
+   "rieng": "private_parts"
+  }
+ }
+}

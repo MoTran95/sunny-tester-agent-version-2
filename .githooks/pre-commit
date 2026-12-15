@@ -6,3 +6,6 @@ cd "$(git rev-parse --show-toplevel)" || exit 1
 PY=python
 command -v python >/dev/null 2>&1 || PY=python3
 "$PY" -X utf8 scripts/build_docs.py --all --stage || { echo "pre-commit: build_docs.py lỗi, commit bị hủy"; exit 1; }
+# Chặn code gọi lại tên hàm/hằng tiếng Việt cũ (đã đổi sang tiếng Anh 12/2026; tra: scripts/tra-ten-cu.py <tên>)
+PYS=$(git diff --cached --name-only --diff-filter=ACM -- '*.py')
+[ -z "$PYS" ] || "$PY" -X utf8 scripts/tra-ten-cu.py --kiem $PYS || { echo "pre-commit: còn tên cũ, commit bị hủy"; exit 1; }
