@@ -14,6 +14,13 @@ import re
 from . import ngon_ngu
 
 REGEX = [
+    # bộ smoke/regression: tiêu đề trang kết quả, thẻ điều hướng, trang tổng (thêm 15/12 khi chạy demo bản tiếng Anh)
+    (r"Regression Tầng (\d+)", r"Regression Tier \1"), (r"regression tầng (\d+)", r"regression tier \1"), (r"Tầng (\d+)", r"Tier \1"),
+    (r"Kết quả chạy (smoke test|regression tier \d+)", r"Run results: \1"),
+    (r"Kết quả (Smoke test|Regression Tier \d+) ", r"\1 results: "), (r"Kết quả (Test case) ", r"Results of \1: "),
+    (r"Kết quả regression tier (\d+)", r"Regression tier \1 results"), (r"Kết quả Tier (\d+)", r"Tier \1 results"),
+    (r"(\d+) case chọn từ các test case", r"\1 cases chosen from the test cases"),
+    (r"Chưa có lượt nào ở build này: ", "No runs in this build yet: "),
     (r"Số liệu lượt này: (\d+) trên (\d+) case đã có kết quả \((\d+%)\)", r"This run: \1 of \2 cases have a result (\3)"),
     (r"(\d+) / (\d+) \(lượt mới nhất\)", r"\1 / \2 (latest run)"),
     (r"(\d+) / (\d+) \(mới nhất\)", r"\1 / \2 (latest)"),
@@ -49,6 +56,9 @@ REGEX = [
 ]
 
 PHRASES = [
+    ("Bộ smoke test", "Smoke suite"), ("Bộ regression test", "Regression suite"), ("Kết quả smoke", "Smoke results"),
+    ("Chưa có lượt chạy ghi lại", "No recorded run yet"), ("Chưa có lượt chạy nào để tổng hợp.", "No runs to summarise yet."),
+    ("Chưa có lượt chạy nào.", "No runs yet."), ("Chưa có bug nào được ghi.", "No bugs recorded."), ("Chưa có bug", "No bugs yet"),
     # khung chung (theme, điều hướng)
     ("Chế độ sáng", "Light mode"), ("Chế độ tối", "Dark mode"), ("↑ Lên đầu", "↑ Back to top"),
     ("← Trang tổng", "← Overview"), ("Trang tổng ·", "Overview ·"), ("Trang tổng", "Overview"),

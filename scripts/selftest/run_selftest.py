@@ -324,6 +324,10 @@ def main():
         check("en frame: labels, values and counted sentences become English", 'lang="en"' in en_page and "2. Conclusion" in en_page and "<td>Passed</td><td>High</td>" in en_page
               and "In total 3 test cases" in en_page, en_page)
         check("en frame: short words inside requirement text are not translated word by word", "Mở trang khi chưa đăng nhập" in en_page, en_page)
+        suite_page = khung_en.english_text('<html lang="vi"><title>Kết quả Smoke test demo</title><p class="eyebrow">Kết quả chạy smoke test</p>'
+                                           '<a>Bộ smoke test</a><b>Kết quả smoke</b><a>Kết quả regression tầng 2</a><div>5 case chọn từ các test case</div>'
+                                           '<div>Chưa có lượt chạy ghi lại</div><li>Chưa có bug</li><h1>Kết quả Regression Tầng 1 demo</h1>')
+        check("en frame: smoke and regression page labels become English", khung_en.leftover(suite_page) == [], str(khung_en.leftover(suite_page)))
         check("en frame: leftover() finds Vietnamese left on a page", khung_en.leftover("ok <b>Chưa dịch</b>") != [] and khung_en.leftover("all English") == [])
         print("9. New project and other machines")
         (project / "ten-tinh-nang.json").write_text('{"feature": "Tính năng mẫu"}', encoding="utf-8")
