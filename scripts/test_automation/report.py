@@ -13,7 +13,7 @@ import re
 import time
 from pathlib import Path
 
-from . import config
+from . import config, ngon_ngu
 from . import theme as theme_mod
 from .theme import CSS_BASE as _CSS, JS_DRAG_SCROLL as _JS_DRAG_SCROLL, JS_THEME as _JS_THEME, LOGO_PATH, logo_data_uri as _logo_data_uri  # noqa: F401
 
@@ -61,14 +61,14 @@ def read_feature_table(cfg, feature):
         raise config.ConfigError(f"Không có {f.relative_to(config.ROOT)}")
     names, entries = None, []
     for line in f.read_text(encoding="utf-8").splitlines():
-        if names is None and line.startswith("| Mã |"):
-            names = [c.strip() for c in _CELL_SPLIT.split(line)[1:-1]]
+        if names is None and ngon_ngu.tc_header(line):  # nhận cả bảng tiếng Anh (hướng 2); tên cột đổi về tiếng Việt
+            names = ngon_ngu.tc_header(line)
         elif names:
             m = re.match(r'^\|\s*<a id="(tc-\d+)"></a>(TC-\d+)', line)
             if m:
                 d = dict(zip(names, [c.strip() for c in _CELL_SPLIT.split(line)[1:-1]]))
                 entries.append({"number": str(int(m.group(1)[3:])), "id": m.group(2), "title": d.get("Tình huống", "").replace("**", ""),
-                                "source_ref": "Ưu tiên " + d.get("Ưu tiên", "?"), "feature": feature, "tc": m.group(1)})
+                                "source_ref": "Ưu tiên " + ngon_ngu.value_vi(d.get("Ưu tiên", "?")), "feature": feature, "tc": m.group(1)})
     return sorted(entries, key=lambda x: int(x["number"]))
 
 
@@ -320,8 +320,8 @@ def read_test_case(cfg, feature, tc):
         return {"steps": "", "expected": ""}
     column_names = None
     for line in f.read_text(encoding="utf-8").splitlines():
-        if column_names is None and line.startswith("| Mã |"):
-            column_names = [c.strip() for c in _CELL_SPLIT.split(line)[1:-1]]
+        if column_names is None and ngon_ngu.tc_header(line):
+            column_names = ngon_ngu.tc_header(line)
         elif column_names and f'id="{tc}"' in line:
             o = [c.strip() for c in _CELL_SPLIT.split(line)[1:-1]]
             d = dict(zip(column_names, o))
@@ -468,7 +468,7 @@ def _bug_severity(cfg, code):
     if not path:
         return ""
     text = (config.ROOT / path).read_text(encoding="utf-8")
-    m = re.search(r"## Mức độ nghiêm trọng\s*\n+\*\*([^*]+?)\.?\*\*", text)
+    m = re.search(r"## (?:Mức độ nghiêm trọng|Severity)\s*\n+\*\*([^*]+?)\.?\*\*", text)
     return m.group(1).strip() if m else ""
 
 

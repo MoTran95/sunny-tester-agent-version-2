@@ -2,7 +2,10 @@
 """Tạo thư mục cho một dự án mới (hệ thống đang test) theo cấu trúc chung của repo.
 
 Chạy từ gốc repo:
-    python -X utf8 scripts/tao-du-an.py <slug> "<Tên dự án>" [<URL>]
+    python -X utf8 scripts/tao-du-an.py <slug> "<Tên dự án>" [<URL>] [--tieng-anh]
+
+--tieng-anh: tài liệu của dự án (bug, test case) viết thẳng bằng tiếng Anh, trò chuyện vẫn tiếng Việt; ghi testing/<slug>/ngon-ngu.json.
+Quy tắc và bảng thuật ngữ: memories/conventions/xuat-ban-tieng-anh.md (mục "Dự án viết tài liệu tiếng Anh").
 
 Tạo:  memories/modules/<slug>/overview.md, srs/<slug>/, testing/<slug>/, evidence/<slug>/ (kèm .gitkeep),
       testing/<slug>/auto-config.json, auto-data.json, ten-tinh-nang.json (khuôn cho bộ chạy test tự động, còn chỗ `<…>` phải điền),
@@ -21,11 +24,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def main():
-    if len(sys.argv) < 3:
+    english = "--tieng-anh" in sys.argv
+    argv = [a for a in sys.argv if a != "--tieng-anh"]
+    if len(argv) < 3:
         print(__doc__)
         return 2
-    slug, ten = sys.argv[1].strip(), sys.argv[2].strip()
-    url = sys.argv[3].strip() if len(sys.argv) > 3 else ""
+    slug, ten = argv[1].strip(), argv[2].strip()
+    url = argv[3].strip() if len(argv) > 3 else ""
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
         print("LỖI: slug phải là kebab-case, chữ thường không dấu, ví dụ shop-online")
         return 2
@@ -59,6 +64,8 @@ def main():
         "auto-data.json": {"version": "", "ghi_chu": "version: số bản ở chân trang cần test, đổi khi có build mới. Thêm id dữ liệu test của dự án vào đây."},
         "ten-tinh-nang.json": {},
     }
+    if english:
+        auto_files["ngon-ngu.json"] = {"tai_lieu": "en", "ghi_chu": "Tài liệu viết tiếng Anh theo memories/conventions/xuat-ban-tieng-anh.md; trò chuyện vẫn tiếng Việt."}
     for name, content in auto_files.items():
         target = os.path.join(test_dir, name)
         if os.path.exists(target):

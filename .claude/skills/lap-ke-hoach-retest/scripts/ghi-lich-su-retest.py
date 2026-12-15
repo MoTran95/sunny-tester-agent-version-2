@@ -18,6 +18,8 @@ import json
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
+from test_automation import ngon_ngu  # noqa: E402  bug viết tiếng Anh (hướng 2)
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -29,7 +31,9 @@ def norm(path):
     return str(path).replace("\\", "/")
 
 
-def build_entry(bug_text, results_files, version, note, n):
+def build_entry(bug_text, results_files, version, note, n, english=False):
+    if english:
+        return build_entry_en(bug_text, results_files, version, note, n)
     runs = []
     for f in results_files:
         data = json.loads(Path(f).read_text(encoding="utf-8"))
@@ -81,6 +85,52 @@ def build_entry(bug_text, results_files, version, note, n):
     return "\n".join(lines)
 
 
+def build_entry_en(bug_text, results_files, version, note, n):
+    """Như build_entry, nhãn tiếng Anh (bug viết tiếng Anh, hướng 2). Nhãn khớp INLINE/RUN của ngon_ngu để script đọc lại được."""
+    runs = [(f, json.loads(Path(f).read_text(encoding="utf-8"))) for f in results_files]
+    stamp = runs[0][1].get("timestamp", "")
+    m = re.match(r"(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})", stamp)
+    when = f"{m.group(1)} at {m.group(2)}" if m else stamp or "(time unknown)"
+    main_checks, minor_checks, images, errors, verdicts = [], [], [], [], []
+    for _, data in runs:
+        for r in data.get("results", []):
+            verdicts.append(r.get("verdict", ""))
+            main_checks += [c for c in r.get("checks", []) if c.get("kind") == "main"]
+            minor_checks += [c for c in r.get("checks", []) if c.get("kind") != "main"]
+            images += r.get("images", [])
+            errors += r.get("error_images", [])
+    main_fail = [c for c in main_checks if not c["passed"]]
+    if any(v in ("Không kết luận", "Chưa có script") for v in verdicts):
+        head = "INCONCLUSIVE (script error, session expired or wrong precondition), no suggestion to Close or Reopen yet"
+    elif main_fail:
+        head = "FAILED, suggest Reopen"
+    else:
+        head = "PASSED, suggest Close"
+    lines = [f"**Run {n}: {when}: {head}.** Automated run"
+             + (f"; the system version read was {version}" if version else "; the system version could not be read") + "."]
+    bug_build = re.search(r"Build:\s*([^\r\n]+)", bug_text)
+    if version and bug_build and version.strip() == bug_build.group(1).strip():
+        lines.append(f"The version is the SAME as when the bug was created ({version}): the build number does not show whether the fix is deployed "
+                     "at this address, so this result is not enough to say the fix works or not.")
+    if note:
+        lines.append(note)
+    if main_checks:
+        lines.append(f"- Condition to close the bug: {len(main_checks) - len(main_fail)}/{len(main_checks)} checks passed.")
+        for c in main_fail:
+            lines.append(f"  - Failed: {c['title']}" + (f" ({c['note']})" if c.get("note") else ""))
+    if minor_checks:
+        lines.append("- Variants and side checks (not counted in the closing condition):")
+        for c in minor_checks:
+            lines.append(f"  - {'Passed' if c['passed'] else 'Failed'}: {c['title']}" + (f" ({c['note']})" if c.get("note") else ""))
+    for f, _ in runs:
+        lines.append(f"- Run result: `{norm(f)}`")
+    if errors:
+        lines.append("- Screenshots with the error marked in red: " + ", ".join(f"`{norm(p)}`" for p in dict.fromkeys(errors)))
+    if images:
+        lines.append("- Screenshots: " + ", ".join(f"`{norm(p)}`" for p in dict.fromkeys(images)))
+    return "\n".join(lines)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Soạn đoạn Lịch sử re-test từ file kết quả")
     ap.add_argument("bug", help="file BUG-nnn.md")
@@ -99,10 +149,12 @@ def main():
     nl = "\r\n" if "\r\n" in raw else "\n"
     text = raw.replace("\r\n", "\n")
 
-    has_section = SECTION in text
-    numbers = [int(x) for x in re.findall(r"^\*\*Lần (\d+)", text, re.M)]
+    english = ngon_ngu.is_english(text)
+    section = "## Re-test history" if english else SECTION
+    has_section = section in text
+    numbers = [int(x) for x in re.findall(r"^\*\*(?:Lần|Run) (\d+)", text, re.M)]
     n = (max(numbers) + 1) if numbers else 1
-    entry = build_entry(text, args.ket_qua, args.phien_ban, args.ghi_chu, n)
+    entry = build_entry(text, args.ket_qua, args.phien_ban, args.ghi_chu, n, english)
 
     if not args.ghi:
         print("(xem trước, chưa ghi; thêm --ghi để ghi vào " + bug.name + ")\n")
@@ -112,10 +164,11 @@ def main():
     plan = bug.parent.parent / "retest" / f"{bug.stem}-ke-hoach.md"
     addition = ""
     if not has_section:
-        addition += f"\n{SECTION}\n"
+        addition += f"\n{section}\n"
         if plan.exists():
-            addition += f"Kế hoạch: [{plan.name}](../retest/{plan.name}).\n"
-        addition += "Trạng thái chính thức của bug do công cụ của team giữ; mục này chỉ là lịch sử các lần re-test.\n"
+            addition += (f"Plan: [{plan.name}](../retest/{plan.name}).\n" if english else f"Kế hoạch: [{plan.name}](../retest/{plan.name}).\n")
+        addition += ("The official status of the bug is kept in the team's tool; this section only records the re-test runs.\n" if english
+                     else "Trạng thái chính thức của bug do công cụ của team giữ; mục này chỉ là lịch sử các lần re-test.\n")
     addition += "\n" + entry + "\n"
     new = text.rstrip("\n") + "\n" + addition
     bug.write_text(new.replace("\n", nl), encoding="utf-8", newline="")

@@ -1,6 +1,6 @@
 ---
 name: tao-test-summary-report
-description: Tạo báo cáo tổng kết kiểm thử cho một build từ các lượt chạy (smoke, regression, tính năng), bug và độ phủ requirement; trang HTML có form duyệt build và nút In / Lưu PDF. Dùng khi nghe "test summary report", "báo cáo tổng kết kiểm thử", "báo cáo tổng kết build", "ghi quyết định duyệt build". Không dùng để chạy test, viết bug hay chọn smoke/regression.
+description: Tạo báo cáo tổng kết kiểm thử cho một build từ các lượt chạy (smoke, regression, tính năng), bug và độ phủ requirement; trang HTML có form duyệt build và nút In / Lưu PDF. Dùng khi nghe "test summary report", "báo cáo tổng kết kiểm thử", "báo cáo tổng kết build", "ghi quyết định duyệt build", "báo cáo tổng kết tiếng Anh". Không dùng để chạy test, viết bug hay chọn smoke/regression.
 ---
 
 # Tạo báo cáo tổng kết kiểm thử (test summary report)
@@ -31,6 +31,8 @@ Mục 2 là **đề xuất của người test**; mục 9 là **quyết định 
 
 ## Gửi người khác
 Nút **In / Lưu PDF** trên trang (hộp thoại in của trình duyệt, chọn "Lưu dưới dạng PDF"): bản in nền sáng, ẩn nút, câu hướng dẫn thao tác, cột link tới trang khác và Phụ lục; giữ nội dung đã điền. Link tương đối trong PDF không bấm được ở máy khác (chữ vẫn đọc được). Chưa có lệnh sinh PDF bằng script; người dùng cần thì nói rõ là chưa có (có thể làm bằng Playwright sau).
+
+Bản tiếng Anh để gửi người đọc tiếng Anh: chạy `build_docs.py --all` trước (báo cáo là file tự sinh), rồi xuất theo `memories/conventions/xuat-ban-tieng-anh.md` vào `testing/<slug>/xuat-ban-en/chung/test-summary-report.en.md`; `python -X utf8 scripts/so-ban-tieng-anh.py <bản gốc>` tới 0 lỗi. Không có trang HTML cho bản Anh (không có form duyệt, nút In): người dùng mở file md. Số liệu đổi thì sinh lại báo cáo rồi xuất lại. Trả lời: link `.en.md` + nhắc đọc lại mục 2 Kết luận và 7 Rủi ro còn lại.
 
 ## Quy tắc người dùng đã chốt (2026-11-19)
 - **Không logo**, không dòng "build" hay "trang tự sinh" dưới tiêu đề: báo cáo gửi công ty. Tiêu đề chữ lớn **Báo cáo tổng kết kiểm thử**; tên dự án và build nằm ở mục 1.

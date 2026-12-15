@@ -18,6 +18,8 @@ import argparse
 import re
 import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
+from test_automation import ngon_ngu  # noqa: E402  bug viết tiếng Anh (hướng 2)
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -70,15 +72,16 @@ def main():
         print(f"Không tìm thấy file bug ({bug_path}); dùng --bug <file>.")
         return 1
 
-    plan_text = plan.read_text(encoding="utf-8")
-    bug_text = bug_path.read_text(encoding="utf-8")
+    plan_text = ngon_ngu.to_vi(plan.read_text(encoding="utf-8"))
+    bug_text = ngon_ngu.to_vi(bug_path.read_text(encoding="utf-8"))
 
     rows = [l for l in plan_text.splitlines() if l.startswith("|")]
     if len(rows) < 3:
         problems.append("chưa có bảng 5 cột (cần dòng tiêu đề, dòng ngăn và ít nhất một dòng bug)")
     else:
         head = split_row(rows[0])
-        if [h.replace("*", "").strip() for h in head] != HEADER_COLS:
+        cols = ngon_ngu._maps()[1]  # kế hoạch viết tiếng Anh (hướng 2): tên cột theo bảng thuật ngữ
+        if [cols.get(h.replace("*", "").strip(), h.replace("*", "").strip()) for h in head] != HEADER_COLS:
             problems.append("hàng tiêu đề bảng không đúng 5 cột: " + " | ".join(HEADER_COLS))
         data = [split_row(r) for r in rows[2:]]
         for cells in data:
@@ -94,14 +97,14 @@ def main():
                     problems.append(f"chỗ trong Phạm vi ảnh hưởng chưa có trong cột 'Bước tái hiện cần làm lại': {key}")
                 if key.lower() not in cells[4].lower():
                     problems.append(f"chỗ trong Phạm vi ảnh hưởng chưa nêu trong cột 'Đạt thì / Không đạt thì': {key}")
-            if re.search(r"đóng", cells[4], re.I) is None or re.search(r"mở lại", cells[4], re.I) is None:
+            if re.search(r"đóng|\bclose", cells[4], re.I) is None or re.search(r"mở lại|reopen", cells[4], re.I) is None:
                 problems.append("cột cuối phải nói rõ Đóng (đạt) và Mở lại (không đạt)")
         elif len(data) != 1:
             problems.append("mỗi file kế hoạch một bug: bảng cần đúng một dòng bug")
 
     if not scope_keys(bug_text):
         problems.append("bug không có mục 'Phạm vi ảnh hưởng' (hoặc không có gạch đầu dòng): hỏi người dùng phạm vi, không tự đoán")
-    if not re.search(r"Build có bản sửa:", plan_text):
+    if not re.search(r"Build có bản sửa:|Build with the fix:", plan_text):
         problems.append("thiếu dòng 'Build có bản sửa:' (nếu chưa có thì ghi [chưa có số build])")
     if not section(bug_text, "Các bước tái hiện"):
         problems.append("bug thiếu mục 'Các bước tái hiện': đánh dấu và hỏi người dùng")

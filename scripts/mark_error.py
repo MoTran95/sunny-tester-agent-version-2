@@ -2,7 +2,7 @@
 """Tô khung đỏ lên ảnh bằng chứng để chỉ chỗ lỗi (ảnh gốc giữ nguyên, ra file mới có đuôi `-loi`).
 
     python -X utf8 scripts/mark_error.py <ảnh.png> --box 1067,14,1122,30
-    python -X utf8 scripts/mark_error.py <ảnh.png> --box 100,200,300,240 --box 500,60,640,90 --nhan "LỖI"
+    python -X utf8 scripts/mark_error.py <ảnh.png> --box 100,200,300,240 --box 500,60,640,90 --label "LỖI"
 
 --box x1,y1,x2,y2 là góc trên-trái và dưới-phải của chữ cần khoanh (điểm ảnh); khung được nới thêm vài điểm.
 Với test tự động, không cần dùng công cụ này: khai `mark_text="chữ lỗi"` trong check_main/check_minor thì lúc chạy

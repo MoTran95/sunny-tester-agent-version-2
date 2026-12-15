@@ -14,6 +14,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from test_automation import ngon_ngu  # noqa: E402  bug viết tiếng Anh (hướng 2)
 
 
 def read(p):
@@ -22,7 +24,7 @@ def read(p):
 
 
 def status_of(text):
-    m = re.search(r"^## Trạng thái\s*\n+\s*\*\*([^*]+?)\.?\*\*", text, re.M)
+    m = re.search(r"^## Trạng thái\s*\n+\s*\*\*([^*]+?)\.?\*\*", ngon_ngu.to_vi(text), re.M)
     return m.group(1).strip() if m else "Chưa ghi"
 
 

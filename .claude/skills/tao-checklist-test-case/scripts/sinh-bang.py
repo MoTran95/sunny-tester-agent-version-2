@@ -17,6 +17,10 @@
 - File đã có: nếu có cặp dấu <!-- BANG-TC:BAT-DAU --> ... <!-- BANG-TC:KET-THUC --> thì chỉ thay bảng giữa hai dấu;
   nếu không có dấu thì dừng, trừ khi có --ghi-de (ghi lại cả file; vẫn giữ ba cột ghi khi chạy).
 Dấu `|` trong nội dung ô được đổi thành `¦` (escape từng ô, không escape cả dòng).
+Dự án viết tài liệu tiếng Anh (testing/<dự-án>/ngon-ngu.json, hướng 2): lệnh gop ghi tên cột, giá trị (High, Not run, None…),
+tên mục và bảng đầu file bằng tiếng Anh theo bảng thuật ngữ memories/conventions/xuat-ban-tieng-anh.md. Nội dung các ca
+trong JSON viết thẳng tiếng Anh; "uu_tien", "ky_thuat" nhận cả nhãn tiếng Việt lẫn tiếng Anh; "nguon" bắt đầu bằng
+"In the documents:" hoặc "Inferred:".
 """
 import argparse
 import datetime
@@ -24,6 +28,9 @@ import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
+from test_automation import ngon_ngu  # noqa: E402
 
 PRI = ["Cao", "Trung bình", "Thấp"]
 KT = ["EP", "BVA", "Bảng quyết định", "Chuyển trạng thái", "Use case", "Đoán lỗi"]
@@ -60,8 +67,7 @@ def read_table(text):
     names, rows = None, {}
     for line in text.splitlines():
         if names is None:
-            if line.startswith("| Mã |"):
-                names = cells(line)
+            names = ngon_ngu.tc_header(line)  # nhận cả '| ID |' (bảng tiếng Anh); tên cột đổi về tiếng Việt, ô giữ nguyên
             continue
         m = re.match(r'^\| (?:<a id="[^"]*"></a>)?(TC-\d+) \|', line)
         if m:
@@ -171,13 +177,21 @@ def lenh_test_case(a):
 def lenh_gop(a):
     d = json.loads(Path(a.du_lieu).read_text(encoding="utf-8"))
     ca = d["ca"]
+    en = ngon_ngu.path_english(a.ra)
+
+    def T(vi):  # nhãn ghi ra file theo ngôn ngữ dự án
+        return ngon_ngu.label(vi, en)
+
+    for r in ca:
+        r["uu_tien"], r["ky_thuat"] = ngon_ngu.value_vi(r["uu_tien"]), ngon_ngu.value_vi(r["ky_thuat"])
     for i, r in enumerate(ca, 1):
+        if not ngon_ngu.cell_vi(r["nguon"]).startswith(("Có trong tài liệu", "Suy luận")):
+            sys.exit(f"ca {i}: nguồn phải bắt đầu bằng " + ("'In the documents:' hoặc 'Inferred:'" if en else "'Có trong tài liệu' hoặc 'Suy luận'")
+                     + " (Giả định không vào bảng chính)")
         if r["uu_tien"] not in PRI:
             sys.exit(f"ca {i}: ưu tiên '{r['uu_tien']}' không thuộc {PRI}")
         if r["ky_thuat"] not in KT:
             sys.exit(f"ca {i}: kỹ thuật '{r['ky_thuat']}' không thuộc {KT}")
-        if not r["nguon"].startswith(("Có trong tài liệu", "Suy luận")):
-            sys.exit(f"ca {i}: nguồn phải bắt đầu bằng 'Có trong tài liệu' hoặc 'Suy luận' (Giả định không vào bảng chính)")
         for k in ("dieu_kien", "buoc", "du_lieu", "ket_qua"):
             if not r.get(k):
                 sys.exit(f"ca {i}: thiếu '{k}'")
@@ -198,25 +212,33 @@ def lenh_gop(a):
         keep = {m: (r.get("Kết quả thực tế", " "), r.get("Trạng thái", "Chưa chạy"), r.get("Người viết", a.nguoi_viet), r.get("Tự động hóa", "Chưa có")) for m, r in old.items()}
     rows = []
     for c in ca:
-        tt, tv, nv, au = keep.get(c["ma"], (" ", "Chưa chạy", a.nguoi_viet, "Chưa có"))
-        rows.append([neo(c["ma"]), esc(c["tinh_huong"]), c["uu_tien"], c["ky_thuat"], "<br>".join(esc(x) for x in c["dieu_kien"]),
+        tt, tv, nv, au = keep.get(c["ma"], (" ", T("Chưa chạy"), a.nguoi_viet, T("Chưa có")))
+        rows.append([neo(c["ma"]), esc(c["tinh_huong"]), T(c["uu_tien"]), T(c["ky_thuat"]), "<br>".join(esc(x) for x in c["dieu_kien"]),
                      "<br>".join(f"{i}. {esc(x)}" for i, x in enumerate(c["buoc"], 1)),
                      "<br>".join(esc(x) for x in c["du_lieu"]), "<br>".join(esc(x) for x in c["ket_qua"]),
-                     esc(c["nguon"]), tt or " ", tv, nv, au or "Chưa có"])
-    bang = table(GOP_HEAD, rows)
-    dem = {pr: sum(1 for r in rows if r[2] == pr) for pr in PRI}
-    L = [f"# Test case (gồm checklist) — {d['tieu_de']}", "", "| | |", "|---|---|",
-         f"| Ngày lập | {d.get('ngay') or datetime.date.today().isoformat()} |",
-         f"| Hệ thống | {esc(d['he_thong'])} |", f"| Nguồn | {esc(d['nguon_doc'])} |",
-         f"| Tình trạng | {esc(d.get('tinh_trang', 'Chưa chạy thử trên hệ thống'))} |", ""]
+                     esc(c["nguon"]), tt or " ", tv, nv, au or T("Chưa có")])
+    bang = table([T(h) for h in GOP_HEAD], rows)
+    dem = {pr: sum(1 for c in ca if c["uu_tien"] == pr) for pr in PRI}
+    ngay = d.get('ngay') or datetime.date.today().isoformat()
+    if en:  # nhãn đầu file và tên mục: bảng thuật ngữ, mục "Cụm hay gặp" và "Tên mục"
+        L = [f"# Test cases (with checklist) — {d['tieu_de']}", "", "| | |", "|---|---|", f"| Created on | {ngay} |",
+             f"| System | {esc(d['he_thong'])} |", f"| Source | {esc(d['nguon_doc'])} |",
+             f"| Status | {esc(d.get('tinh_trang', 'Not run on the system yet'))} |", ""]
+    else:
+        L = [f"# Test case (gồm checklist) — {d['tieu_de']}", "", "| | |", "|---|---|", f"| Ngày lập | {ngay} |",
+             f"| Hệ thống | {esc(d['he_thong'])} |", f"| Nguồn | {esc(d['nguon_doc'])} |",
+             f"| Tình trạng | {esc(d.get('tinh_trang', 'Chưa chạy thử trên hệ thống'))} |", ""]
     L += paragraphs(d.get("ghi_chu_dau"))
     L += [START] + bang + [END, ""]
-    L += ["## Câu hỏi cho BA"] + ([f"{i}. {c}" for i, c in enumerate(d.get("cau_hoi", []), 1)] or ["Không có."]) + [""]
+    L += ["## " + T("Câu hỏi cho BA")] + ([f"{i}. {c}" for i, c in enumerate(d.get("cau_hoi", []), 1)] or ["None." if en else "Không có."]) + [""]
     if d.get("chua_dua_vao"):
-        L += ["## Chưa đưa vào (phần chưa chốt, không viết theo yêu cầu)"] + [f"- {c}" for c in d["chua_dua_vao"]] + [""]
+        L += ["## " + T("Chưa đưa vào (phần chưa chốt, không viết theo yêu cầu)")] + [f"- {c}" for c in d["chua_dua_vao"]] + [""]
     if d.get("ghi_nhan_rieng"):
-        L += ["## Ghi nhận riêng (không tự gộp, xóa hay thêm test case)"] + [f"- {c}" for c in d["ghi_nhan_rieng"]] + [""]
-    L += ["## Tự kiểm", f"- {len(rows)} test case: Cao {dem['Cao']}, Trung bình {dem['Trung bình']}, Thấp {dem['Thấp']}. Chạy `kiem-tra-tc.py` để kiểm đầy đủ.", ""]
+        L += ["## " + T("Ghi nhận riêng (không tự gộp, xóa hay thêm test case)")] + [f"- {c}" for c in d["ghi_nhan_rieng"]] + [""]
+    if en:
+        L += ["## Self-check", f"- {len(rows)} test cases: High {dem['Cao']}, Medium {dem['Trung bình']}, Low {dem['Thấp']}. Run `kiem-tra-tc.py` for the full check.", ""]
+    else:
+        L += ["## Tự kiểm", f"- {len(rows)} test case: Cao {dem['Cao']}, Trung bình {dem['Trung bình']}, Thấp {dem['Thấp']}. Chạy `kiem-tra-tc.py` để kiểm đầy đủ.", ""]
     print(write_file(a.ra, "\n".join(L), a.ghi_de, bang), f"({len(rows)} test case, giữ {len(keep)} bộ cột ghi khi chạy) → {a.ra}")
 
 

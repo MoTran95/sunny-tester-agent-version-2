@@ -40,6 +40,10 @@ flowchart TD
 | 7 | Re-test bug đã sửa | `lap-ke-hoach-retest` | `retest/BUG-nnn-ke-hoach.md`, lịch sử trong bug | Cho số build có bản sửa, **chốt Đóng/Mở lại** |
 | 8 | Báo cáo tổng kết, duyệt build | `tao-test-summary-report` | `test-summary-report.md` + HTML | **Người duyệt chọn Nhận / Không nhận** trên trang |
 
+**Cần bản tiếng Anh để gửi sếp, khách hoặc đưa lên Jira** (bug, test case, báo cáo tổng kết): duyệt xong bản tiếng Việt rồi nói "Xuất bản tiếng Anh cho BUG-003", "Test case Đăng nhập bản tiếng Anh" hoặc "Báo cáo tổng kết bản tiếng Anh". Claude lưu bản Anh ở `testing/<dự-án>/xuat-ban-en/`, giữ nguyên mã, con số và chữ trên giao diện; bạn đọc lại ba mục Kết quả mong đợi, Kết quả thực tế, Mức độ nghiêm trọng trước khi gửi. Muốn sửa thì sửa bản tiếng Việt rồi nhờ xuất lại.
+
+**Team làm toàn bộ bằng tiếng Anh:** khi tạo dự án, nói "dự án này viết tài liệu bằng tiếng Anh". Claude vẫn trò chuyện với bạn bằng tiếng Việt, nhưng bug và test case viết thẳng bằng tiếng Anh, không qua bản tiếng Việt. Hiện làm cho bug và test case; các tài liệu khác vẫn viết tiếng Việt rồi xuất tiếng Anh như trên.
+
 Mọi file nằm trong `testing/<dự-án>/` (trừ SRS ở `srs/`, ảnh và nhật ký khám phá ở `evidence/`). **Chỉ cần mở một file: trang tổng `testing/<dự-án>/index.html`.** Trang này có link tới mọi trang của dự án (tài liệu, test case, kết quả chạy, bug, smoke, regression, test plan, báo cáo tổng kết, hướng dẫn). Mỗi lần Claude làm xong, câu trả lời chỉ đưa một link tới đúng phần của trang tổng.
 
 ---

@@ -9,10 +9,13 @@ mức độ nghiêm trọng bằng tiếng Việt (Nghiêm trọng, Lớn/Nặng
 tần suất đúng một trong các dạng; có ít nhất hai bước tái hiện đánh số; Kết quả thực tế không có câu chung chung;
 số nhãn `[Giả định: …]` trong thân bằng số mục ở cuối file; đường dẫn ảnh/video nêu trong file có thật (trừ video, vì video không vào git);
 không chứa giá trị mật khẩu nào trong `.env` (chỉ báo tên khóa, không in giá trị).
+Dự án ghi tài liệu tiếng Anh (`testing/<dự-án>/ngon-ngu.json` = {"tai_lieu": "en"}): bug viết tiếng Anh theo bảng thuật ngữ
+memories/conventions/xuat-ban-tieng-anh.md (Severity: **Major.** …); script đổi nhãn về tiếng Việt rồi kiểm như trên; bug lệch ngôn ngữ dự án thì báo lỗi.
 Thang mức độ: mặc định như dưới; dự án có thang riêng của team thì khai ở `testing/<dự-án>/thang-muc-do-bug.json`
 ({"severity": [...], "priority": [...]}, tên mức bằng tiếng Việt), script dùng thang đó.
 Thoát mã 1 nếu có lỗi.
 """
+import json
 import os
 import re
 import sys
@@ -20,6 +23,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(SKILL)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from test_automation import ngon_ngu  # noqa: E402  tài liệu tiếng Anh (hướng 2): đọc nhãn Anh như nhãn Việt
 OPTIONAL_SECTIONS = {"Test case liên quan"}
 SEVERITY = ("Nghiêm trọng", "Lớn", "Nặng", "Nhỏ", "Rất nhỏ")
 PRIORITY = ("Cao", "Trung bình", "Thấp")
@@ -27,7 +32,8 @@ STATUS = ("Mở", "Chờ re-test", "Mở lại", "Đóng")
 FREQUENCY = re.compile(r"^(Luôn xảy ra|Thỉnh thoảng|Một lần|1/1|Chưa rõ)", re.I)
 VAGUE_ACTUAL = ["không hoạt động", "bị lỗi", "lỗi hệ thống", "không như mong đợi", "hoạt động sai", "chạy sai", "hiển thị sai"]
 ENGLISH_SEVERITY = re.compile(r"\b(Critical|Major|Minor|Trivial|Severity|Priority)\b")
-REASON_IN_TITLE = re.compile(r"\b(dù|theo BA|vì|bởi vì|do BA)\b", re.I)
+REASON_IN_TITLE = re.compile(r"\b(dù|theo BA|vì|bởi vì|do BA|because|per BA|due to|although)\b", re.I)
+VAGUE_ACTUAL_EN = ["does not work", "doesn't work", "not working", "an error occurs", "is wrong", "not as expected", "works incorrectly", "displays incorrectly"]
 
 
 def project_scale(path):
@@ -86,7 +92,13 @@ def env_password_keys():
 
 def check(path, passwords, required):
     problems = []
-    text = read(path)
+    raw = read(path)
+    english = ngon_ngu.is_english(raw)
+    slug = project_slug(path)
+    if slug and (ngon_ngu.project_lang(slug) == "en") != english:
+        problems.append("dự án ghi tài liệu bằng " + ("tiếng Anh (testing/<dự-án>/ngon-ngu.json) mà bug viết tiếng Việt" if not english
+                        else "tiếng Việt mà bug viết tiếng Anh: muốn bản tiếng Anh để gửi đi thì xuất vào xuat-ban-en/ (memories/conventions/xuat-ban-tieng-anh.md)"))
+    text = ngon_ngu.to_vi(raw, team_english(path)) if english else raw
     name = os.path.basename(path)
     if not re.fullmatch(r"BUG-\d{3,}\.md", name):
         problems.append("tên file phải dạng BUG-nnn.md")
@@ -105,7 +117,7 @@ def check(path, passwords, required):
         m = re.match(r"\*\*([^*]+?)\.?\*\*", sev)
         if not m or m.group(1).strip().rstrip(".") not in severity:
             problems.append(f"`Mức độ nghiêm trọng` phải bắt đầu bằng **{'/'.join(severity)}** (in đậm, tiếng Việt)")
-    if ENGLISH_SEVERITY.search(sev + secs.get("Mức độ ưu tiên đề xuất", "")):
+    if not english and ENGLISH_SEVERITY.search(sev + secs.get("Mức độ ưu tiên đề xuất", "")):
         problems.append("mức độ phải viết tiếng Việt, không dùng Severity/Priority/Critical/Major/Minor")
     pri = secs.get("Mức độ ưu tiên đề xuất", "").strip()
     if pri:
@@ -126,7 +138,7 @@ def check(path, passwords, required):
     if secs.get("Các bước tái hiện") is not None and len(steps) < 2:
         problems.append("`Các bước tái hiện` cần ít nhất 2 bước đánh số")
     actual = secs.get("Kết quả thực tế", "")
-    for phrase in VAGUE_ACTUAL:
+    for phrase in (VAGUE_ACTUAL_EN if english else VAGUE_ACTUAL):
         if phrase in actual.lower():
             problems.append(f"`Kết quả thực tế` có câu chung chung `{phrase}`: nói rõ màn hình nào, thấy chính xác gì")
             break
@@ -146,9 +158,30 @@ def check(path, passwords, required):
         problems.append(f"video nằm trong thư mục không vào git, máy khác sẽ không có: {m.group(1)}. "
                         "Chép vào thư mục của bug: python -X utf8 .claude/skills/tao-bug-report/scripts/luu-bang-chung.py <file bug> --ghi")
     for key, value in passwords.items():
-        if value in text:
+        if value in raw:
             problems.append(f"file chứa giá trị mật khẩu của khóa `{key}` trong .env: xóa ngay (không in giá trị ở đây)")
-    return problems
+    return [english_hint(p) for p in problems] if english else problems
+
+
+def english_hint(problem):
+    """Bug tiếng Anh: thông báo nêu đúng từ tiếng Anh cần viết (tên mục, mức độ, nhãn)."""
+    g = ngon_ngu.glossary()
+    terms = {**g.get("Giá trị", {}), **g.get("Tên mục", {}), "Giả định": "Assumption", "Đề xuất; team hoặc PO sẽ chốt.": "Suggestion; the team or PO decides."}
+    problem = problem.replace(" (in đậm, tiếng Việt)", " (in đậm)")
+    for vi in sorted(terms, key=len, reverse=True):
+        problem = re.sub(rf"(?<![\wÀ-ỹ]){re.escape(vi)}(?![\wÀ-ỹ])", terms[vi], problem)
+    return problem
+
+
+def project_slug(path):
+    parts = os.path.relpath(os.path.abspath(path), ROOT).replace("\\", "/").split("/")
+    return parts[1] if len(parts) > 2 and parts[0] == "testing" else None
+
+
+def team_english(path):
+    slug = project_slug(path)
+    f = os.path.join(ROOT, "testing", slug or "_", "thang-muc-do-bug.json")
+    return (json.loads(read(f)).get("tieng_anh") or {}) if os.path.exists(f) else {}
 
 
 def project_bugs():

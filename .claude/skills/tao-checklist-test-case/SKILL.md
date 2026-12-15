@@ -1,6 +1,6 @@
 ---
 name: tao-checklist-test-case
-description: Viết checklist và test case chi tiết (một file test-case.md) từ SRS hoặc requirement và câu trả lời BA — chọn tình huống theo kỹ thuật thiết kế, in danh sách cho người dùng duyệt rồi viết chi tiết; cập nhật khi requirement đổi. Dùng khi nghe "viết test case", "tạo checklist", "thiết kế test case", "cập nhật test case vì requirement đổi". Không dùng để phân tích requirement, viết SRS hay bug.
+description: Viết checklist và test case chi tiết (một file test-case.md) từ SRS hoặc requirement và câu trả lời BA — chọn tình huống theo kỹ thuật thiết kế, in danh sách cho người dùng duyệt rồi viết chi tiết; cập nhật khi requirement đổi. Dùng khi nghe "viết test case", "tạo checklist", "thiết kế test case", "cập nhật test case vì requirement đổi", "test case tiếng Anh". Không dùng để phân tích requirement, viết SRS hay bug.
 ---
 
 # Tạo checklist và test case
@@ -38,6 +38,8 @@ Luôn đọc (sau `CLAUDE.md` và `memories/MEMORY.md`): `memories/user/working-
 |---|---|---|
 | Tạo checklist / test case (một file gộp) | Requirement (cả file), bảng soát nếu có (mục câu trả lời và các dòng ✅/❓), `memories/modules/<slug>/feature-<tên>.md`. Skill: `references/ky-thuat-thiet-ke.md`, `quy-tac-checklist.md` (cho các cột Tình huống, Ưu tiên, Kỹ thuật, Nguồn), `quy-tac-test-case.md` (cho các cột chi tiết), `bai-hoc.md`, `assets/mau-du-lieu-gop.json` (dữ liệu đầu vào), `assets/mau-test-case.md` (hình dạng chi tiết) | `scripts/*.py` (chỉ chạy) |
 | Cập nhật vì requirement đổi | `truy-vet.md` của feature (mục 1, 5, 6), các dòng test case được báo Cần xem lại, phần requirement đã đổi (chỉ mã được báo). `references/quy-tac-test-case.md` mục "Cập nhật" | Cả requirement, các test case còn đúng |
+| Dự án viết tiếng Anh (`ngon-ngu.json`) | `memories/conventions/xuat-ban-tieng-anh.md` (mục hướng 2 và bảng thuật ngữ) | khuôn tiếng Việt `assets/mau-test-case.md` (chỉ để biết cấu trúc) |
+| Xuất bản tiếng Anh (khi được nhờ) | `memories/conventions/xuat-ban-tieng-anh.md`, `test-case.md` đã duyệt | `references/`, `assets/` |
 | Sửa chính skill này | `memories/project/skills.md`, file cần sửa | Sản phẩm trong `testing/` |
 
 File trên ~30 KB mà chỉ cần một phần: Grep rồi đọc đoạn đó (`offset`/`limit`).
@@ -66,6 +68,11 @@ File trên ~30 KB mà chỉ cần một phần: Grep rồi đọc đoạn đó (
 8. **Cập nhật bộ nhớ**: `memories/modules/<slug>/feature-<tên>.md` (điều học được, bẫy, trạng thái), một dòng trong `MEMORY.md`.
 9. **Trả lời** bằng tóm tắt ngắn và link file (không dán bảng): số dòng/số case, chỗ `CẦN XÁC NHẬN`, câu hỏi cho BA, giá trị do mình chọn, việc ghi nhận riêng; nói rõ **chưa chạy test** và chế độ vừa làm. Commit chỉ khi người dùng nhờ.
 
+## Dự án viết tài liệu tiếng Anh (hướng 2)
+Dự án có `testing/<slug>/ngon-ngu.json` = `{"tai_lieu": "en"}` thì test case viết **thẳng bằng tiếng Anh**: JSON cho `sinh-bang.py gop` viết tiếng Anh (giữ tên khóa JSON), script tự ghi tên cột và nhãn tiếng Anh. Nhãn trong ô theo `memories/conventions/xuat-ban-tieng-anh.md` (mục "Dự án viết tài liệu tiếng Anh"): `In the documents:` / `Inferred:` / `See also:`, `Step N:`, `TO BE CONFIRMED`, `None` / `Yes: <file>` / `Cannot be automated: <lý do>`, trạng thái `Not run` / `Passed` / `Failed` / `Blocked` / `Skipped`. `kiem-tra-tc.py`, truy vết, `liet-ke-tc.py` và trang HTML đọc được. Danh sách tình huống trình người dùng duyệt (bước 4) vẫn bằng tiếng Việt cho dễ duyệt, rồi viết vào file bằng tiếng Anh.
+
+## Xuất bản tiếng Anh (chỉ khi người dùng nhờ; người dùng chốt 2026-12-10)
+Trò chuyện và `test-case.md` vẫn tiếng Việt. Người dùng nhờ "test case bản tiếng Anh" thì làm theo `memories/conventions/xuat-ban-tieng-anh.md`: `kiem-tra-tc.py` 0 lỗi và người dùng đã duyệt trước; bản Anh ở `testing/<slug>/xuat-ban-en/<tính-năng>/test-case.en.md`, đủ số dòng, giữ mã, thẻ neo, chữ giao diện; link sửa lại đường dẫn; `python -X utf8 scripts/so-ban-tieng-anh.py <bản gốc>` tới 0 lỗi. Bảng dài nên một tính năng mỗi lượt, giao cho subagent model nhẹ nếu được. Sửa test case thì sửa bản gốc rồi xuất lại. Trả lời: link `.en.md` + nhắc đọc lại cột Các bước và Kết quả mong đợi.
 
 ## Tệp trong skill
 - `references/ky-thuat-thiet-ke.md` — dấu hiệu chọn kỹ thuật, cách làm từng kỹ thuật, bốn góc gợi ý, cách xếp ưu tiên.

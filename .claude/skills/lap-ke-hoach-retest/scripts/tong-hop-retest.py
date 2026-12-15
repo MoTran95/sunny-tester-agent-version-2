@@ -19,16 +19,20 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
+from test_automation import ngon_ngu  # noqa: E402  bug viết tiếng Anh (hướng 2)
 RANK = {"nghiêm trọng": 0, "lớn": 1, "nặng": 1, "nhỏ": 2, "rất nhỏ": 3}
 
 
 def severity(text):
+    text = ngon_ngu.to_vi(text)
     m = re.search(r"^## Mức độ nghiêm trọng\s*\n+\s*\*\*([^*]+?)\.?\*\*", text, re.M)
     word = m.group(1).strip() if m else "chưa rõ"
     return word, RANK.get(word.lower(), 4)
 
 
 def last_retest(text):
+    text = ngon_ngu.to_vi(text)
     found = re.findall(r"^\*\*Lần (\d+): ([^*]+?)\.\*\*", text, re.M)
     if not found:
         return "Chưa re-test"
@@ -40,8 +44,8 @@ def plan_build(plan_file):
     """Số build ghi ở dòng 'Build có bản sửa:' của kế hoạch; None nếu chưa có số (còn [chưa có số build])."""
     if not plan_file.exists():
         return None
-    m = re.search(r"Build có bản sửa:\s*(.+)", plan_file.read_text(encoding="utf-8"))
-    if not m or "chưa có số build" in m.group(1).lower():
+    m = re.search(r"(?:Build có bản sửa|Build with the fix):\s*(.+)", plan_file.read_text(encoding="utf-8"))
+    if not m or "chưa có số build" in m.group(1).lower() or "no build number" in m.group(1).lower():
         return None
     nums = re.findall(r"\d+(?:\.\d+)+", m.group(1))
     return nums[0] if nums else m.group(1).strip()[:20]
@@ -49,7 +53,7 @@ def plan_build(plan_file):
 
 def bug_status(text):
     """Trạng thái người dùng đã chốt ở mục `## Trạng thái` của file bug (ghi bằng dat-trang-thai-bug.py); chưa có thì 'Chưa ghi'."""
-    m = re.search(r"^## Trạng thái\s*\n+\s*\*\*([^*]+?)\.?\*\*", text, re.M)
+    m = re.search(r"^## Trạng thái\s*\n+\s*\*\*([^*]+?)\.?\*\*", ngon_ngu.to_vi(text), re.M)
     return m.group(1).strip() if m else "Chưa ghi"
 
 

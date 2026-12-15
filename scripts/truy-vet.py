@@ -37,6 +37,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from test_automation import ngon_ngu  # noqa: E402  (hướng 2: test case tiếng Anh)
 CODE = r"(?:S\d\d-AC\d\d|R\d\d|M\d\d|TL-\d\d)"
 TOKEN = re.compile(r"(?<![\w-])(" + CODE + r")(?!\w)")
 START = "<!-- LICH-SU:BAT-DAU (tự sinh bởi scripts/truy-vet.py, không sửa tay) -->"
@@ -149,8 +151,7 @@ def parse_tc(text):
     out, names = {}, None
     for line in text.splitlines():
         if names is None:
-            if line.startswith("| Mã |"):
-                names = cells(line)
+            names = ngon_ngu.tc_header(line)  # nhận cả '| ID |'; tên cột đổi về tiếng Việt, ô giữ nguyên (băm theo nội dung gốc)
             continue
         m = re.match(r'^\| (?:<a id="[^"]*"></a>)?(TC-\d+) \|', line)
         if not m:
@@ -159,6 +160,9 @@ def parse_tc(text):
         if len(c) != len(names):
             sys.exit(f"{m.group(1)}: có {len(c)} ô, tiêu đề bảng có {len(names)} cột")
         d = dict(zip(names, c))
+        for k in ("Ưu tiên", "Trạng thái"):
+            if k in d:
+                d[k] = ngon_ngu.value_vi(d[k])
         if "Nguồn" not in d:
             sys.exit("Bảng không có cột Nguồn")
         design = [v for k, v in d.items() if k not in EXEC_COLS]
@@ -569,16 +573,32 @@ def main():
             continue
         p = ROOT / cfg[key]
         t = read(p)
-        B = [START, "## Lịch sử thay đổi",
-             f"Dựa trên: SRS cập nhật {dua_tren['srs']}; bảng soát cập nhật {dua_tren['bang_soat']}; câu trả lời của BA đến {dua_tren['tl_cuoi']}. "
-             f"Trạng thái truy vết (chạy {fmt_dt(now_iso, today)}): " + (", ".join(f"{k} {v}" for k, v in sorted(cnt.items())) or "chưa có") +
-             ". Chi tiết từng test case và bảng tra mã: [truy-vet.md](truy-vet.md).", "",
-             "| Thời điểm chốt (giờ máy) | Commit gốc | Nội dung | Test case mới / sửa / bỏ |", "|---|---|---|---|"]
+        en = ngon_ngu.is_english(t)  # test case viết tiếng Anh (hướng 2): khối lịch sử cũng viết tiếng Anh
         rows = [e for e in state["lich_su"] if kind in e["doi"] or "requirement" in e["doi"]]
-        for e in rows:
-            B.append(f"| {fmt_dt(e.get('thoi_diem'), e['ngay'])} | {fmt_commit(e)} | {cut(e['noi_dung'], 300)} | mới {len(e.get('tc_moi', []))}; sửa {', '.join(e.get('tc_sua', [])) or 0}; bỏ {', '.join(e.get('tc_bo', [])) or 0} |")
-        if not rows:
-            B.append("| (chưa có) | | | |")
+        if en:
+            def st_en(k):
+                base, _, tail = k.partition(" (")
+                return ngon_ngu.label(base, True) + (" (changed, not committed)" if tail else "")
+            B = [START, "## Change history",
+                 f"Based on: SRS updated {dua_tren['srs']}; requirement analysis table updated {dua_tren['bang_soat']}; BA answers up to {dua_tren['tl_cuoi']}. "
+                 f"Traceability status (run {fmt_dt(now_iso, today).replace('không rõ giờ', 'time unknown')}): "
+                 + (", ".join(f"{st_en(k)} {v}" for k, v in sorted(cnt.items())) or "none yet") +
+                 ". Details of each test case and the code lookup table: [truy-vet.md](truy-vet.md) (Vietnamese working file).", "",
+                 "| Committed at (local time) | Base commit | Content | Test cases added / changed / removed |", "|---|---|---|---|"]
+            for e in rows:
+                B.append(f"| {fmt_dt(e.get('thoi_diem'), e['ngay']).replace('không rõ giờ', 'time unknown')} | {fmt_commit(e).replace(' + sửa chưa commit', ' + uncommitted changes')} | {cut(e['noi_dung'], 300)} | added {len(e.get('tc_moi', []))}; changed {', '.join(e.get('tc_sua', [])) or 0}; removed {', '.join(e.get('tc_bo', [])) or 0} |")
+            if not rows:
+                B.append("| (none yet) | | | |")
+        else:
+            B = [START, "## Lịch sử thay đổi",
+                 f"Dựa trên: SRS cập nhật {dua_tren['srs']}; bảng soát cập nhật {dua_tren['bang_soat']}; câu trả lời của BA đến {dua_tren['tl_cuoi']}. "
+                 f"Trạng thái truy vết (chạy {fmt_dt(now_iso, today)}): " + (", ".join(f"{k} {v}" for k, v in sorted(cnt.items())) or "chưa có") +
+                 ". Chi tiết từng test case và bảng tra mã: [truy-vet.md](truy-vet.md).", "",
+                 "| Thời điểm chốt (giờ máy) | Commit gốc | Nội dung | Test case mới / sửa / bỏ |", "|---|---|---|---|"]
+            for e in rows:
+                B.append(f"| {fmt_dt(e.get('thoi_diem'), e['ngay'])} | {fmt_commit(e)} | {cut(e['noi_dung'], 300)} | mới {len(e.get('tc_moi', []))}; sửa {', '.join(e.get('tc_sua', [])) or 0}; bỏ {', '.join(e.get('tc_bo', [])) or 0} |")
+            if not rows:
+                B.append("| (chưa có) | | | |")
         B.append(END)
         blk = "\n".join(B)
         if START in t and END in t:

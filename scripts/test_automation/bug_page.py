@@ -13,6 +13,7 @@ from pathlib import Path
 from . import report as report_mod
 from . import theme as theme_mod
 from . import config
+from . import ngon_ngu
 
 _CSS_BUG = """
 .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 22px}
@@ -64,7 +65,7 @@ def _md_to_html(url, bug_dir):
 
 def _inline(line, bug_dir):
     e = html.escape(line, quote=False)
-    e = re.sub(r"\[Giả định: (.+?)\]", lambda m: f'<span class="gd">Giả định: {m.group(1)}</span>', e)
+    e = re.sub(r"\[(Giả định|Assumption): (.+?)\]", lambda m: f'<span class="gd">{m.group(1)}: {m.group(2)}</span>', e)
     e = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", e)
     e = re.sub(r"`([^`]+)`", r"<code>\1</code>", e)
     e = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", lambda m: f'<a href="{html.escape(_md_to_html(m.group(2), bug_dir))}">{m.group(1)}</a>', e)
@@ -143,15 +144,15 @@ STATUS_UNSET = "Chưa ghi"
 
 def read_status(md_text):
     """(trạng thái, chi tiết) từ mục `## Trạng thái` của file bug; không có mục thì (STATUS_UNSET, '')."""
-    m = re.search(r"^## Trạng thái\s*\n+\s*\*\*([^*]+?)\.?\*\*[ \t]*([^\n]*)", md_text, re.M)
+    m = re.search(r"^## Trạng thái\s*\n+\s*\*\*([^*]+?)\.?\*\*[ \t]*([^\n]*)", ngon_ngu.to_vi(md_text), re.M)
     if not m:
         return STATUS_UNSET, ""
     return m.group(1).strip(), m.group(2).strip()
 
 
-def status_badge(status):
+def status_badge(status, english=False):
     cls = BUG_STATUSES.get(status, "gray")
-    return f'<span class="badge {cls}">{html.escape(status)}</span>'
+    return f'<span class="badge {cls}">{html.escape(ngon_ngu.label(status, english))}</span>'
 
 
 def _section_badge(title, content):
@@ -160,7 +161,7 @@ def _section_badge(title, content):
     if not m:
         return ""
     v = m.group(1).strip()
-    cls = "bad" if v.lower() in ("critical", "major", "cao", "nghiêm trọng", "lớn", "nặng") else "warn" if v.lower() in ("minor", "trung bình", "nhỏ") else "gray"
+    cls = "bad" if v.lower() in ("critical", "major", "high", "cao", "nghiêm trọng", "lớn", "nặng") else "warn" if v.lower() in ("minor", "medium", "trung bình", "nhỏ") else "gray"
     return f'<span class="chip">{html.escape(title)}: <span class="badge {cls}">{html.escape(v)}</span></span>'
 
 
@@ -185,14 +186,16 @@ def render_one(md_path):
     parts = md.resolve().parts
     project = parts[parts.index("testing") + 1] if "testing" in parts else None
     chips = []
+    english = ngon_ngu.is_english(md.read_text(encoding="utf-8"))
     for title, content in section:
+        title = ngon_ngu.heading_vi(title)
         if title in ("Mức độ nghiêm trọng", "Severity"):
             chips.append(_section_badge("Mức độ nghiêm trọng", "\n".join(content)))
         elif title in ("Mức độ ưu tiên đề xuất", "Priority đề xuất"):
             chips.append(_section_badge("Mức độ ưu tiên", "\n".join(content)))
         elif title == "Trạng thái":
             st = read_status(md.read_text(encoding="utf-8"))[0]
-            chips.insert(0, f'<span class="chip">Trạng thái: {status_badge(st)}</span>')
+            chips.insert(0, f'<span class="chip">Trạng thái: {status_badge(st, english)}</span>')
         elif title == "Tần suất":
             chips.append(f'<span class="chip">Tần suất: <b>{e(_plain_text(" ".join(x for x in content if x.strip())).rstrip("."))}</b></span>')
     p = ['<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',

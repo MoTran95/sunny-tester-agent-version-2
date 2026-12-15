@@ -13,11 +13,16 @@ Thoát mã 1 nếu có LỖI (cảnh báo thì không). Kiểm:
              Dữ liệu test, Kết quả mong đợi không trống; Các bước đánh số 1,2,3 liên tục; không "như TC-xxx" hay nhắc mã TC khác;
              không có mã requirement (R, TL, S..-AC.., M..) trong Kết quả mong đợi; "Bước N" nằm trong số bước; Trạng thái thuộc
              danh sách; Tự động hóa là Chưa có / Có: <đường dẫn> / Không tự động được: <lý do>; ô có CẦN XÁC NHẬN phải có trong mục "Câu hỏi cho BA"; cảnh báo email thật, thiếu "Bước N".
+ Dự án viết tài liệu tiếng Anh (testing/<dự-án>/ngon-ngu.json, hướng 2): bảng viết tiếng Anh (ID, Scenario, High, In the documents:,
+             Step N…); script đổi nhãn về tiếng Việt rồi kiểm như trên (ngon_ngu.to_vi), và báo lỗi khi ngôn ngữ file lệch ngôn ngữ dự án.
 """
 import argparse
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
+from test_automation import ngon_ngu  # noqa: E402  (hướng 2: test case viết tiếng Anh, đọc qua to_vi)
 
 PRI = ["Cao", "Trung bình", "Thấp"]
 KT = ["EP", "BVA", "Bảng quyết định", "Chuyển trạng thái", "Use case", "Đoán lỗi"]
@@ -31,6 +36,18 @@ TRANG_THAI = ["Chưa chạy", "Đạt", "Không đạt", "Bị chặn", "Bỏ qu
 MA_CAM = re.compile(r"(?<![\w-])(?:TL-?\d+|R\d{1,3}|M\d{1,3}|S\d\d-AC\d\d|[A-Z]{2,8}-(?:S\d\d-AC\d\d|R\d\d|M\d\d|AC\d\d))(?![\w])")
 
 loi, canh_bao = [], []
+tieng_anh = []  # có file tiếng Anh → thông báo nêu từ tiếng Anh
+
+
+def english_hint(msg):
+    """File tiếng Anh: thông báo nêu đúng tên cột, giá trị, nhãn tiếng Anh cần viết."""
+    g = ngon_ngu.glossary()
+    terms = {**g.get("Giá trị", {}), **g.get("Tên cột bảng", {}), **dict(ngon_ngu.CELL),
+             **{a.rstrip(":"): b.rstrip(":") for a, b in ngon_ngu.CELL}, "Câu hỏi cho BA": "Questions for BA",
+             "CẦN XÁC NHẬN": "TO BE CONFIRMED", "Bước": "Step", "Giả định": "Assumption"}
+    for vi in sorted(terms, key=len, reverse=True):
+        msg = re.sub(rf"(?<![\wÀ-ỹ]){re.escape(vi)}(?![\wÀ-ỹ])", terms[vi], msg)
+    return msg
 
 
 def L(msg):
@@ -68,8 +85,20 @@ def read_table(text, where):
     return names, rows, order
 
 
+def doc(path):
+    """Đọc file; file tiếng Anh đổi nhãn về tiếng Việt. Ngôn ngữ file phải khớp ngôn ngữ dự án."""
+    raw = Path(path).read_text(encoding="utf-8")
+    en_file, en_project = ngon_ngu.is_english(raw), ngon_ngu.path_english(path)
+    if en_file != en_project:
+        L(f"{Path(path).name}: dự án {'viết tài liệu tiếng Anh (ngon-ngu.json)' if en_project else 'viết tiếng Việt'} nhưng file này viết "
+          f"{'tiếng Anh' if en_file else 'tiếng Việt'}")
+    if en_file:
+        tieng_anh.append(path)
+    return ngon_ngu.to_vi(raw)
+
+
 def kiem_checklist(path, nguon, ma_re, tien_to, gop=False):
-    t = Path(path).read_text(encoding="utf-8")
+    t = doc(path)
     names, rows, order = read_table(t, "Test case (gộp)" if gop else "Checklist")
     dau = GOP_HEAD if gop else CK_HEAD
     if names is not None and names != dau:
@@ -114,8 +143,8 @@ def kiem_checklist(path, nguon, ma_re, tien_to, gop=False):
     return rows, order
 
 
-def kiem_test_case(path, ck_rows, ck_order):
-    t = Path(path).read_text(encoding="utf-8")
+def kiem_test_case(path, ck_rows, ck_order, t=None):
+    t = t if t is not None else doc(path)
     names, rows, order = read_table(t, "Test case")
     if names is not None:
         thieu = [c for c in TC_HEAD if c not in names]
@@ -202,15 +231,16 @@ def main():
         if not a.test_case:
             sys.exit("Cần --test-case (file gộp) hoặc --checklist")
         _, gop_order = kiem_checklist(a.test_case, a.nguon, a.ma, a.tien_to, gop=True)
-        kiem_test_case(a.test_case, None, gop_order)
+        kiem_test_case(a.test_case, None, gop_order, ngon_ngu.to_vi(Path(a.test_case).read_text(encoding="utf-8")))
     else:
         ck_rows, ck_order = kiem_checklist(a.checklist, a.nguon, a.ma, a.tien_to)
         if a.test_case:
             kiem_test_case(a.test_case, ck_rows, ck_order)
+    doi = english_hint if tieng_anh else (lambda x: x)
     for w in canh_bao:
-        print("  CẢNH BÁO:", w)
+        print("  CẢNH BÁO:", doi(w))
     for e in loi:
-        print("  LỖI:", e)
+        print("  LỖI:", doi(e))
     print(f"Kết quả: {len(loi)} lỗi, {len(canh_bao)} cảnh báo")
     sys.exit(1 if loi else 0)
 

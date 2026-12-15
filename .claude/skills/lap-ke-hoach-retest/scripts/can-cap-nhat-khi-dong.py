@@ -44,9 +44,13 @@ def main():
     skip = {bug, bug.parent.parent / "retest" / f"{code}-ke-hoach.md"}
 
     files = sorted(list((ROOT / "testing" / slug).rglob("*.md")) + list((ROOT / "memories" / "modules" / slug).rglob("*.md")))
-    total = 0
+    total, exports = 0, []
     for f in files:
         if f.resolve() in skip:
+            continue
+        if "xuat-ban-en" in f.parts:  # bản tiếng Anh: không sửa tay, xuất lại sau khi sửa bản gốc
+            if pattern.search(f.read_text(encoding="utf-8")):
+                exports.append(f.relative_to(ROOT).as_posix())
             continue
         hits = []
         for number, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
@@ -59,6 +63,8 @@ def main():
                 print(f"  dòng {number}: {snippet}" + (f"\n      → {hint}" if hint else ""))
             total += len(hits)
     print(f"\n{total} chỗ nhắc {code} trong tài liệu của dự án {slug}." if total else f"\nKhông có chỗ nào nhắc {code} ngoài file bug.")
+    if exports:
+        print("Bản tiếng Anh nhắc mã này (sửa bản gốc xong thì xuất lại, chạy scripts/so-ban-tieng-anh.py): " + ", ".join(exports))
     print("Việc đổi trạng thái do người dùng chốt. Sửa md nguồn rồi chạy: build_docs.py --all, kiem-tra-bo-nho.py. "
           "Nhớ ghi trạng thái Đóng ở công cụ của team (không nằm trong kho này).")
     return 0

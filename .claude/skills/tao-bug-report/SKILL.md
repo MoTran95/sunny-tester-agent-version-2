@@ -1,6 +1,6 @@
 ---
 name: tao-bug-report
-description: Viết bug report (file md + trang HTML có nút sao chép, ảnh lỗi tô đỏ, video) từ ghi chú lỗi hoặc ca test Không đạt; tự tạo khi lượt chạy có ca Không đạt (tra bug trùng trước); tạo trên Jira khi được nhờ. Không bịa, thiếu bước hoặc môi trường thì hỏi tối đa 3 câu. Dùng khi nghe "tạo bug", "viết bug", "báo lỗi", "TC-xxx fail", "tạo bug trên Jira". Không dùng để viết test case hay hỏi BA.
+description: Viết bug report (file md + trang HTML có nút sao chép, ảnh lỗi tô đỏ, video) từ ghi chú lỗi hoặc ca test Không đạt; tự tạo khi lượt chạy có ca Không đạt (tra bug trùng trước); tạo trên Jira khi được nhờ; xuất bản tiếng Anh từ bản gốc đã duyệt khi được nhờ. Không bịa, thiếu bước hoặc môi trường thì hỏi tối đa 3 câu. Dùng khi nghe "tạo bug", "viết bug", "báo lỗi", "TC-xxx fail", "tạo bug trên Jira", "bug tiếng Anh", "xuất bản tiếng Anh". Không dùng để viết test case hay hỏi BA.
 ---
 
 # Tạo bug report
@@ -43,6 +43,7 @@ Sau `CLAUDE.md` và `memories/MEMORY.md` (đọc `.du-an-hien-tai`): luôn đọ
 | Chấm mức độ nghiêm trọng/ưu tiên | `references/thang-muc-do.md`; dự án có `testing/<slug>/thang-muc-do-bug.json` thì dùng thang của team trong file đó |
 | Có ảnh/video, dựng trang HTML, nối bảng kết quả | `references/bang-chung-va-trang-html.md` |
 | Viết câu hỏi cho BA | `memories/conventions/ba-question-wording.md`, `memories/modules/<slug>/tu-ngu-cau-hoi-ba.md` |
+| Xuất bản tiếng Anh, Jira tiếng Anh | `memories/conventions/xuat-ban-tieng-anh.md`; `assets/mau-bug-report.en.md` |
 | Cần hiểu nghiệp vụ để chấm ảnh hưởng | `memories/modules/<slug>/feature-<tên>.md` |
 
 ## Quy trình
@@ -55,13 +56,19 @@ Sau `CLAUDE.md` và `memories/MEMORY.md` (đọc `.du-an-hien-tai`): luôn đọ
 7. **Cập nhật bộ nhớ** nếu có quy ước mới đáng ghi: `memories/modules/<slug>/feature-<tên>.md` hoặc `memories/project/skills.md`.
 8. **Trả lời** ngắn: **một link trang tổng** `testing/<slug>/index.html` (kèm điểm nhảy tới đúng phần, xem CLAUDE.md mục "Trả kết quả HTML"), không liệt kê nhiều file HTML; tiêu đề; mức độ nghiêm trọng + ưu tiên đề xuất; **danh sách Giả định** (in nguyên); **câu hỏi còn mở** cho BA/Dev; đính kèm còn thiếu. Nói rõ **chưa tái hiện lại** (chỉ viết theo ghi chú). Test case Không đạt do mình chạy: kết quả đã ghi vào test case theo `chay-test-tu-dong`, không hỏi lại; test case Không đạt do người dùng tự chạy: hỏi có điền `Kết quả thực tế` và `Trạng thái` vào dòng test case không. Bug từ smoke/lượt chạy: hỏi có dựng lại lượt để nối bug vào bảng kết quả không. Commit chỉ khi người dùng nhờ.
 
+## Xuất bản tiếng Anh (chỉ khi người dùng nhờ; người dùng chốt 2026-12-10)
+Trò chuyện và bản gốc vẫn tiếng Việt. Người dùng nhờ "xuất bản tiếng Anh cho BUG-003", "bug bản English" thì làm theo `memories/conventions/xuat-ban-tieng-anh.md` (quy tắc, bảng thuật ngữ, quy trình; dùng chung với test case và báo cáo tổng kết). Tóm tắt: bản gốc qua `kiem-tra-bug.py` trước; bản Anh ở `testing/<slug>/xuat-ban-en/<tính-năng>/BUG-nnn.en.md`; chữ giao diện trong ngoặc kép giữ nguyên; `python -X utf8 scripts/so-ban-tieng-anh.py <bản gốc>` tới 0 lỗi; sửa bản gốc rồi xuất lại, không sửa tay bản Anh. Trả lời: link `.en.md` + nhắc đọc lại Kết quả mong đợi, Kết quả thực tế, Mức độ nghiêm trọng.
+
+## Dự án viết tài liệu tiếng Anh (hướng 2)
+Dự án có `testing/<slug>/ngon-ngu.json` = `{"tai_lieu": "en"}` thì bug viết **thẳng bằng tiếng Anh** theo khuôn `assets/mau-bug-report.en.md` (bỏ dòng `source` và đoạn `>`), nhãn đúng bảng thuật ngữ ở `memories/conventions/xuat-ban-tieng-anh.md` (mục "Dự án viết tài liệu tiếng Anh"). Mọi script của skill này và của `lap-ke-hoach-retest` đọc được; `--ghi-chu` của script re-test viết tiếng Anh. Trò chuyện, câu hỏi cho người dùng vẫn tiếng Việt. Quy tắc 13 (mức độ tiếng Việt) không áp dụng cho dự án này.
+
 ## Tạo trên Jira (chỉ khi người dùng nhờ)
 Mặc định bug chỉ nằm trong repo. Người dùng nói "tạo bug 01 trên Jira", "đẩy bug lên Jira" thì:
 1. Cần connector Atlassian (Jira). Chưa kết nối/chưa đăng nhập thì nói người dùng bật và đăng nhập (qua `/mcp` trong app), không tìm cách khác.
 2. Hỏi (một lần, đủ ngữ cảnh) những gì chưa biết: dự án Jira (project key), loại issue (Bug), trường bắt buộc riêng của team. Ghi câu trả lời vào `memories/modules/<slug>/overview.md` để lần sau không hỏi lại.
 3. Tạo issue từ đúng file bug md: tiêu đề = dòng `#` (bỏ `[Module]` nếu team không dùng), mô tả = các mục theo thứ tự trong file (môi trường, điều kiện trước, các bước, kết quả mong đợi, kết quả thực tế, phạm vi ảnh hưởng, tần suất, câu hỏi còn mở), mức độ nghiêm trọng/ưu tiên map sang trường của Jira nếu team có. **Đính kèm ảnh lỗi tô đỏ và video** nếu connector cho phép; không cho thì ghi đường dẫn trong mô tả và nhắc người dùng đính tay. Không đưa mật khẩu, dữ liệu cá nhân thật, nhãn `[Giả định: …]` chưa được người dùng duyệt thì hỏi trước khi gửi.
 4. Ghi mã Jira vào file bug (dòng `Mã Jira: <KEY-123> (<link>)` dưới tiêu đề), `build_docs.py --all`, báo người dùng link Jira và link trang tổng.
-Bug đã có mã Jira thì không tạo trùng; người dùng nhờ cập nhật thì sửa issue đó.
+Team dùng Jira tiếng Anh: tạo issue từ bản `.en.md` (mục trên, 0 lỗi), mã Jira ghi vào **bản gốc** rồi xuất lại. Bug đã có mã Jira thì không tạo trùng; người dùng nhờ cập nhật thì sửa issue đó.
 
 ## Tự kiểm trước khi trả lời
 Chạy trước: `python -X utf8 .claude/skills/tao-bug-report/scripts/kiem-tra-bug.py <file bug>` (kiểm khuôn, mức độ tiếng Việt, tần suất, câu chung chung, đếm nhãn Giả định, ảnh có thật, không có mật khẩu); sửa hết lỗi rồi mới làm danh sách dưới (script không thay việc đọc lại).
@@ -80,6 +87,7 @@ Chạy trước: `python -X utf8 .claude/skills/tao-bug-report/scripts/kiem-tra-
 - `scripts/kiem-tra-bug.py` — kiểm tự động một hoặc mọi bug của dự án (`--du-an`); báo lỗi khi video còn trỏ vào thư mục không vào git.
 - `scripts/tim-bug-lien-quan.py` — tìm bug đã có nhắc test case (trước khi tạo bug từ lượt chạy), báo bug đang mở để nối thay vì tạo trùng.
 - `scripts/luu-bang-chung.py` — thêm ảnh lỗi + video của ca vào bug, chép video vào `evidence/<slug>/bug/BUG-nnn/`.
+- `assets/mau-bug-report.en.md`: ví dụ bản tiếng Anh của khuôn (script so hai bản dùng chung: `scripts/so-ban-tieng-anh.py` ở gốc repo).
 - `assets/mau-bug-report.md` — hình dạng file bug (ví dụ trung lập, đủ nhãn Giả định, câu hỏi BA/Dev, phạm vi ảnh hưởng, ảnh tô đỏ kèm lỗi ở bước nào).
 - `references/` — `van-phong.md`, `thang-muc-do.md`, `bang-chung-va-trang-html.md`.
 - Công cụ dùng chung của repo: `scripts/build_docs.py`, `scripts/build_report.py` (`add-run`, `bug-pages`), `scripts/mark_error.py`, `scripts/test_automation/bug_page.py`, `docs/chay-test-tu-dong.md`.

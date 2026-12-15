@@ -13,7 +13,7 @@ import os
 import re
 from pathlib import Path
 
-from . import bug_page, config, dieu_huong, theme
+from . import bug_page, config, dieu_huong, ngon_ngu, theme
 from . import report as report_mod
 from . import summary_report as summary_mod
 
@@ -189,8 +189,9 @@ def render_inline(text, ctx):
 
 def _cell_html(cell, ctx):
     plain = re.sub(r"`", "", cell).strip()
-    if plain in STATUSES:
-        return f'<span class="badge {STATUSES[plain]}">{html.escape(plain)}</span>'
+    vi = plain if plain in STATUSES else ngon_ngu.value_vi(plain)  # ô tiếng Anh (Passed, Not run…): tô màu theo nhãn Việt, hiện chữ gốc
+    if vi in STATUSES:
+        return f'<span class="badge {STATUSES[vi]}">{html.escape(plain)}</span>'
     return render_inline(cell.strip(), ctx) or "—"
 
 
@@ -466,11 +467,11 @@ def _status_counts(test_case_file):
     if not test_case_file.exists():   # tính năng mới chỉ có SRS, chưa có test case
         return counts
     for line in test_case_file.read_text(encoding="utf-8").splitlines():
-        if names is None and line.startswith("| Mã |"):
-            names = [c.strip() for c in _CELL_SPLIT.split(line)[1:-1]]
+        if names is None and ngon_ngu.tc_header(line):  # nhận cả bảng tiếng Anh; đếm theo nhãn tiếng Việt
+            names = ngon_ngu.tc_header(line)
         elif names and re.match(r'^\|\s*<a id="tc-\d+"></a>', line):
             d = dict(zip(names, [c.strip() for c in _CELL_SPLIT.split(line)[1:-1]]))
-            st = d.get("Trạng thái", "Chưa chạy") or "Chưa chạy"
+            st = ngon_ngu.value_vi(d.get("Trạng thái", "Chưa chạy")) or "Chưa chạy"
             counts[st] = counts.get(st, 0) + 1
     return counts
 

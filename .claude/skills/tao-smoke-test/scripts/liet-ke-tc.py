@@ -20,6 +20,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(ROOT / "scripts"))
+from test_automation import ngon_ngu  # noqa: E402
 PHU = re.compile(r"(?:[Bb]ấm|[Nn]hấn|[Cc]họn)[^.<]{0,40}(?:Gửi|Phê duyệt|Từ chối|Trả lại|Xóa|Xoá|Hủy|Thanh toán|Chuyển tiền)|\bSMS\b|\bemail\b|\bgửi (?:thư|tin)")
 TC = re.compile(r'^\| (?:<a id="[^"]*"></a>)?(TC-\d+) \|')
 
@@ -33,14 +35,17 @@ def doc(path):
     names, out = None, []
     for line in path.read_text(encoding="utf-8").splitlines():
         if names is None:
-            if line.startswith("| Mã |"):
-                names = cells(line)
+            names = ngon_ngu.tc_header(line)  # nhận cả bảng tiếng Anh (hướng 2)
             continue
         if not TC.match(line):
             continue
         c = cells(line)
         if len(c) == len(names):
-            out.append(dict(zip(names, c)))
+            r = dict(zip(names, c))
+            for k in ("Ưu tiên", "Trạng thái", "Kỹ thuật"):
+                if k in r:
+                    r[k] = ngon_ngu.value_vi(r[k])
+            out.append(r)
     return out
 
 
