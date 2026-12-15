@@ -152,8 +152,8 @@ def write_smoke_file(sm_p, text, rows, info, cache, project_dir, new_baseline, n
         codes = "<br>".join(link_code(f, c, project_dir) for c in info[r["key"]]["ma"]) or "—"
         T.append(f"| {r['n']} | [{r['nhan']}]({r['rel_dir']}/test-case.md#{r['tc'].lower()}) | {codes} |")
     new = re.sub(re.escape(TV_START) + r".*?" + re.escape(TV_END), lambda m: "\n".join([TV_START] + T + [TV_END]), text, flags=re.S)
-    old_part = new.split(LS_START)[1].split(LS_END)[0]
-    old_rows = [l for l in old_part.splitlines() if HISTORY_ROW.match(l)]
+    old_section = new.split(LS_START)[1].split(LS_END)[0]
+    old_rows = [l for l in old_section.splitlines() if HISTORY_ROW.match(l)]
     H = ["| Thời điểm | Việc | Người | Nội dung | Số case · tổng phút (ước lượng) | Commit |", "|---|---|---|---|---|---|", new_row] + old_rows
     new = re.sub(re.escape(LS_START) + r".*?" + re.escape(LS_END), lambda m: "\n".join([LS_START] + H + [LS_END]), new, flags=re.S)
     baseline = "<!-- SMOKE-MOC: " + json.dumps(dict(case=new_baseline), ensure_ascii=False, separators=(",", ":")) + " -->"
@@ -266,14 +266,14 @@ def main():
         if t not in f["tcs"]:
             info[r["key"]] = dict(st="Test case không còn", doi=[], ma=[])
             continue
-        column = f["tcs"][t].get("cot", {})
-        if "⚠️" in column.get("Nguồn", ""):
+        row_cells = f["tcs"][t].get("cot", {})
+        if "⚠️" in row_cells.get("Nguồn", ""):
             notes.append(f"Dòng {r['n']} ({r['key']}): test case gốc đánh dấu ⚠️ (hệ thống đang làm khác kết quả mong đợi), smoke sẽ Không đạt cho tới khi sửa; cần cách xử lý ghi ở tiêu chí trả build")
-        wrong = re.search(r"cố ý nhập sai (\d+) lần", column.get("Điều kiện trước", ""))
-        if wrong:
-            notes.append(f"Dòng {r['n']} ({r['key']}): test case gốc cố ý nhập sai {wrong.group(1)} lần, có thể kích hoạt giới hạn/khóa tài khoản, không hợp smoke")
+        wrong_input_match = re.search(r"cố ý nhập sai (\d+) lần", row_cells.get("Điều kiện trước", ""))
+        if wrong_input_match:
+            notes.append(f"Dòng {r['n']} ({r['key']}): test case gốc cố ý nhập sai {wrong_input_match.group(1)} lần, có thể kích hoạt giới hạn/khóa tài khoản, không hợp smoke")
         code = f["tcs"][t]["ma"]
-        if SIDE_EFFECT.search(column.get("Các bước", "") + " " + column.get("Kết quả mong đợi", "")):
+        if SIDE_EFFECT.search(row_cells.get("Các bước", "") + " " + row_cells.get("Kết quả mong đợi", "")):
             notes.append(f"Dòng {r['n']} ({r['key']}): test case gốc có tác dụng phụ khó đảo ngược (gửi SMS/email, phê duyệt/từ chối, xóa, thanh toán); chỉ chạy trên môi trường thử và khi người dùng đồng ý")
         if not code:
             notes.append(f"Dòng {r['n']} ({r['key']}): cột Nguồn của test case gốc không có mã requirement nào, truy vết sẽ không bắt được thay đổi requirement")
@@ -283,12 +283,12 @@ def main():
             continue
         changed = []
         for c in sorted(set(code) | set(base["ma"])):
-            old_part, b = f["cur"].get(c), base["ma"].get(c)
-            if old_part is None and b is not None:
+            current, b = f["cur"].get(c), base["ma"].get(c)
+            if current is None and b is not None:
                 changed.append(f"{c} (đã bỏ khỏi nguồn)")
-            elif b is None and old_part is not None:
+            elif b is None and current is not None:
                 changed.append(f"{c} (mã mới ở test case)")
-            elif old_part is not None and [old_part["hash"], old_part.get("ba_hash")] != list(b):
+            elif current is not None and [current["hash"], current.get("ba_hash")] != list(b):
                 changed.append(c)
         edited = base["r"] != row_hash(f, t)
         st = "Cần xem lại" if changed else ("Test case đã sửa" if edited else "Còn đúng")
@@ -322,14 +322,14 @@ def main():
             code_hashes = {c: [f["cur"][c]["hash"], f["cur"].get(c, {}).get("ba_hash")] for c in f["tcs"][r["tc"]]["ma"] if c in f["cur"]}
             new_baseline[r["key"]] = dict(r=row_hash(f, r["tc"]), ma=code_hashes)
         kind = "Cập nhật" if HISTORY_ROW.search(text.split(LS_START)[-1]) else "Tạo"
-        write = []
+        change_notes = []
         if added and kind != "Tạo":
-            write.append("thêm " + ", ".join(added))
+            change_notes.append("thêm " + ", ".join(added))
         if review:
-            write.append("xem lại/sửa " + ", ".join(review))
+            change_notes.append("xem lại/sửa " + ", ".join(review))
         if removed:
-            write.append("bỏ " + ", ".join(removed))
-        history_text = a.mo_ta.strip() + (f" ({'; '.join(write)})" if write else "")
+            change_notes.append("bỏ " + ", ".join(removed))
+        history_text = a.mo_ta.strip() + (f" ({'; '.join(change_notes)})" if change_notes else "")
         e = dict(commit_goc=tv.git("rev-parse", "--short", "HEAD") or None, chua_commit=bool(tv.git("status", "--porcelain")))
         new_row = f"| {tv.fmt_dt(now_iso, today)} | {kind} | {a.nguoi} | {history_text} | {len(rows)} case · {total:g} phút | {tv.fmt_commit(e)} |"
         info = {k: dict(st="Còn đúng", doi=[], ma=v["ma"]) for k, v in info.items()}
@@ -345,9 +345,9 @@ def main():
     for r in todo:
         i = info[r["key"]]
         print(f"  - Dòng {r['n']} ({r['key']}): {i['st']}" + (f" — đổi {', '.join(i['doi'])}" if i["doi"] else ""))
-    lg = latest_run(text)
-    if lg and a.lenh == "kiem":
-        print(f"  Lượt chạy gần nhất: {lg}")
+    last_run = latest_run(text)
+    if last_run and a.lenh == "kiem":
+        print(f"  Lượt chạy gần nhất: {last_run}")
     for k in removed:
         print(f"  - {k}: đã bỏ khỏi smoke")
     for p in problems:

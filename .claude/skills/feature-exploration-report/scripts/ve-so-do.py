@@ -70,12 +70,12 @@ def n(v):
     v = round(v, 1)
     return str(int(v)) if v == int(v) else str(v)
 
-def text(x, y, s, size=13, fill='#222', weight=None, anchor=None, noh=False, extra=''):
+def text(x, y, s, size=13, fill='#222', weight=None, anchor=None, no_halo=False, extra=''):
     a = ['x="%s"' % n(x), 'y="%s"' % n(y), 'font-size="%s"' % n(size)]
     if fill: a.append('fill="%s"' % fill)
     if weight: a.append('font-weight="%s"' % weight)
     if anchor: a.append('text-anchor="%s"' % anchor)
-    if noh: a.append('stroke="none"')
+    if no_halo: a.append('stroke="none"')
     return '<text %s%s>%s</text>' % (' '.join(a), extra, rich(s))
 
 def badge(cx, cy, num, color, size=13):
@@ -114,7 +114,7 @@ def svg_wrap(W, H, label, body):
 # 1) SƠ ĐỒ TỔNG QUAN
 # =====================================================================================
 def draw_overview(d, mid):
-    he = d['he-thong']; roles = d['vai-tro']; exts = d.get('ben-ngoai', []); steps = d['buoc']
+    system = d['he-thong']; roles = d['vai-tro']; exts = d.get('ben-ngoai', []); steps = d['buoc']
     rid = {r['id']: r for r in roles}; eid = {e['id']: e for e in exts}
     for s in steps:
         if ('tu' in s) == ('den' in s):
@@ -133,10 +133,10 @@ def draw_overview(d, mid):
     ax, ar = 10, 10 + aw
     sx = ar + max(230, lab1 + 42 + 18)
     sw = 220
-    for t, sz, wt in [(he['ten'], 21, 700), (he.get('phu', ''), 14, 400), (he.get('tieu-de-muc', ''), 13, 600),
-                      (he.get('tieu-de-trang-thai', ''), 13, 600)] + [(x, 13, 400) for x in lines_of(he.get('trang-thai'))]:
+    for t, sz, wt in [(system['ten'], 21, 700), (system.get('phu', ''), 14, 400), (system.get('tieu-de-muc', ''), 13, 600),
+                      (system.get('tieu-de-trang-thai', ''), 13, 600)] + [(x, 13, 400) for x in lines_of(system.get('trang-thai'))]:
         sw = max(sw, tw(t, sz, wt) + 30)
-    for x in he.get('muc', []):
+    for x in system.get('muc', []):
         sw = max(sw, tw('▸ ' + x, 13.5) + 60)
     sr = sx + sw
     lab2 = max([tw(s['nhan'], 12.5) + 36 for s in steps if 'den' in s] +
@@ -194,9 +194,9 @@ def draw_overview(d, mid):
         eh = max(100, hh + 26, 60 + 18 * max(n_desc - 1, 0) + 40)
         ext_boxes.append([e, eh, slots])
     if ext_boxes:
-        tot = sum(b[1] for b in ext_boxes)
-        span = max(actors_bottom, 60 + tot + 60 * (len(ext_boxes) - 1))
-        gap = (span - 60 - tot) / (len(ext_boxes) - 1) if len(ext_boxes) > 1 else 0
+        ext_total_h = sum(b[1] for b in ext_boxes)
+        span = max(actors_bottom, 60 + ext_total_h + 60 * (len(ext_boxes) - 1))
+        gap = (span - 60 - ext_total_h) / (len(ext_boxes) - 1) if len(ext_boxes) > 1 else 0
         yy = 60
         for b in ext_boxes:
             b.append(yy); yy += b[1] + gap
@@ -225,17 +225,17 @@ def draw_overview(d, mid):
     # --- hệ thống chính (giữa) ---
     st = []
     cx = sx + sw / 2
-    st.append(text(cx, 66, he['ten'], 21, BRAND, 700, 'middle'))
-    if he.get('phu'): st.append(text(cx, 88, he['phu'], 14, '#555', None, 'middle'))
+    st.append(text(cx, 66, system['ten'], 21, BRAND, 700, 'middle'))
+    if system.get('phu'): st.append(text(cx, 88, system['phu'], 14, '#555', None, 'middle'))
     cy = 88
-    if he.get('tieu-de-muc'):
-        cy = 124; st.append(text(cx, cy, he['tieu-de-muc'], 13, None, 600, 'middle'))
-    for i, m in enumerate(he.get('muc', [])):
+    if system.get('tieu-de-muc'):
+        cy = 124; st.append(text(cx, cy, system['tieu-de-muc'], 13, None, 600, 'middle'))
+    for i, m in enumerate(system.get('muc', [])):
         cy = 152 + 26 * i
         st.append(text(sx + 42, cy, '▸ ' + m, 13.5, '#333'))
-    if he.get('tieu-de-trang-thai'):
-        cy += 58; st.append(text(cx, cy, he['tieu-de-trang-thai'], 13, None, 600, 'middle'))
-        for i, v in enumerate(lines_of(he.get('trang-thai'))):
+    if system.get('tieu-de-trang-thai'):
+        cy += 58; st.append(text(cx, cy, system['tieu-de-trang-thai'], 13, None, 600, 'middle'))
+        for i, v in enumerate(lines_of(system.get('trang-thai'))):
             cy += 22 if i == 0 else 20
             st.append(text(cx, cy, v, 13, '#333', None, 'middle'))
     sys_bottom = max(cy + 30, actors_bottom + 10, exts_bottom + 10)
@@ -264,7 +264,7 @@ def draw_overview(d, mid):
         if note.get('so') is not None:
             body.append(badge(40, ny + 29, note['so'], color_of(note.get('mau', 'sys'))[0]))
         for i, v in enumerate(nl):
-            body.append(text(tx0, ny + 25 + 20 * i, v, 14, '#222', noh=True))
+            body.append(text(tx0, ny + 25 + 20 * i, v, 14, '#222', no_halo=True))
         H = ny + nh + 17
     return svg_wrap(W, H, d.get('mo-ta', 'Sơ đồ tổng quan'), body)
 
@@ -396,7 +396,7 @@ def draw_state(d, mid):
             boxes.append('<text x="%s" y="%s" fill="%s" stroke="none">%s</text>' % (n(s['_cx']), n(s['_y'] + 35), ink, esc(s['ten'])))
         right = max(right, s['_x'] + s['_w'])
         if s.get('ghi-chu'):
-            notes.append(text(s['_x'] + s['_w'] + 12, s['_cy'] + 4, s['ghi-chu'], 12.5, ink, noh=True))
+            notes.append(text(s['_x'] + s['_w'] + 12, s['_cy'] + 4, s['ghi-chu'], 12.5, ink, no_halo=True))
             right = max(right, s['_x'] + s['_w'] + 12 + tw(s['ghi-chu'], 12.5))
     boxes.append('</g>')
     paths, dpaths, labels, badges = [], [], [], []
@@ -474,11 +474,11 @@ def draw_state(d, mid):
     bottom = max(s['_y'] + s['_h'] for s in sts)
     W = max(right + 30, 760)
     H = bottom + (64 if back else 24)
-    cthich = lines_of(d.get('chu-thich'))          # dòng chú thích dưới sơ đồ
-    for i, x in enumerate(cthich):
-        notes.append(text(20, H + 4 + 20 * i, x, 12.5, '#555', noh=True))
+    caption_lines = lines_of(d.get('chu-thich'))          # dòng chú thích dưới sơ đồ
+    for i, x in enumerate(caption_lines):
+        notes.append(text(20, H + 4 + 20 * i, x, 12.5, '#555', no_halo=True))
         W = max(W, 20 + tw(x, 12.5) + 20)
-    H += 20 * len(cthich)
+    H += 20 * len(caption_lines)
     body += boxes + ['<g stroke="%s" stroke-width="2.2" fill="none" marker-end="url(#%s)">' % (ARROW, mid)] + paths + ['</g>']
     if dpaths:
         body += ['<g stroke="#999" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#%sd)">' % mid] + dpaths + ['</g>']

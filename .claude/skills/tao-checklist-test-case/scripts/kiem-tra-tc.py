@@ -50,11 +50,11 @@ def english_hint(msg):
     return msg
 
 
-def L(msg):
+def add_error(msg):
     errors.append(msg)
 
 
-def W(msg):
+def add_warning(msg):
     warnings.append(msg)
 
 
@@ -74,14 +74,14 @@ def read_table(text, where):
             continue
         c = cells(line)
         if len(c) != len(names):
-            L(f"{where} {m.group(1)}: có {len(c)} ô, tiêu đề có {len(names)} cột")
+            add_error(f"{where} {m.group(1)}: có {len(c)} ô, tiêu đề có {len(names)} cột")
             continue
         if m.group(1) in rows:
-            L(f"{where}: mã {m.group(1)} xuất hiện hai lần")
+            add_error(f"{where}: mã {m.group(1)} xuất hiện hai lần")
         rows[m.group(1)] = dict(zip(names, c))
         order.append(m.group(1))
     if names is None:
-        L(f"{where}: không thấy bảng có tiêu đề bắt đầu bằng '| Mã |'")
+        add_error(f"{where}: không thấy bảng có tiêu đề bắt đầu bằng '| Mã |'")
     return names, rows, order
 
 
@@ -90,7 +90,7 @@ def read_doc(path):
     raw = Path(path).read_text(encoding="utf-8")
     en_file, en_project = ngon_ngu.is_english(raw), ngon_ngu.path_english(path)
     if en_file != en_project:
-        L(f"{Path(path).name}: dự án {'viết tài liệu tiếng Anh (ngon-ngu.json)' if en_project else 'viết tiếng Việt'} nhưng file này viết "
+        add_error(f"{Path(path).name}: dự án {'viết tài liệu tiếng Anh (ngon-ngu.json)' if en_project else 'viết tiếng Việt'} nhưng file này viết "
           f"{'tiếng Anh' if en_file else 'tiếng Việt'}")
     if en_file:
         english_words.append(path)
@@ -102,22 +102,22 @@ def check_checklist(path, source, code_re, prefix, merged=False):
     names, rows, order = read_table(t, "Test case (gộp)" if merged else "Checklist")
     header = MERGED_HEAD if merged else CHECKLIST_HEAD
     if names is not None and names != header:
-        L(f"{'File gộp' if merged else 'Checklist'}: cột phải đúng thứ tự {header}, hiện là {names}")
+        add_error(f"{'File gộp' if merged else 'Checklist'}: cột phải đúng thứ tự {header}, hiện là {names}")
     nums = [int(x[3:]) for x in order]
     if nums != list(range(1, len(nums) + 1)):
-        L("Checklist: mã TC phải liên tục từ TC-001 theo đúng thứ tự dòng")
+        add_error("Checklist: mã TC phải liên tục từ TC-001 theo đúng thứ tự dòng")
     for m, r in rows.items():
         if r.get("Ưu tiên") not in PRI:
-            L(f"Checklist {m}: Ưu tiên '{r.get('Ưu tiên')}' không thuộc {PRI}")
+            add_error(f"Checklist {m}: Ưu tiên '{r.get('Ưu tiên')}' không thuộc {PRI}")
         if r.get("Kỹ thuật") not in TECHNIQUES:
-            L(f"Checklist {m}: Kỹ thuật '{r.get('Kỹ thuật')}' phải đúng một trong {TECHNIQUES}")
-        ng = r.get("Nguồn", "")
-        if not ng.startswith(("Có trong tài liệu", "Suy luận")):
-            L(f"Checklist {m}: Nguồn phải bắt đầu bằng 'Có trong tài liệu' hoặc 'Suy luận' (Giả định không vào bảng chính)")
-        if ng.startswith("Suy luận") and len(ng) < 40:
-            W(f"Checklist {m}: dòng Suy luận nên có một câu lý do đủ rõ")
+            add_error(f"Checklist {m}: Kỹ thuật '{r.get('Kỹ thuật')}' phải đúng một trong {TECHNIQUES}")
+        source_cell = r.get("Nguồn", "")
+        if not source_cell.startswith(("Có trong tài liệu", "Suy luận")):
+            add_error(f"Checklist {m}: Nguồn phải bắt đầu bằng 'Có trong tài liệu' hoặc 'Suy luận' (Giả định không vào bảng chính)")
+        if source_cell.startswith("Suy luận") and len(source_cell) < 40:
+            add_warning(f"Checklist {m}: dòng Suy luận nên có một câu lý do đủ rõ")
         if not r.get("Tình huống"):
-            L(f"Checklist {m}: Tình huống trống")
+            add_error(f"Checklist {m}: Tình huống trống")
     # Dòng thêm sau khi requirement đổi lấy số kế tiếp (không đổi mã cũ) nên xếp cuối bảng, không theo thứ tự ưu tiên.
     # Khai báo ở bảng đầu file: "| Dòng thêm sau khi requirement đổi | TC-042, TC-043 (...) |"
     added_later = set()
@@ -126,7 +126,7 @@ def check_checklist(path, source, code_re, prefix, merged=False):
         added_later = set(re.findall(r"TC-\d+", mm.group(1)))
     pr = [PRI.index(r["Ưu tiên"]) for k, r in rows.items() if r.get("Ưu tiên") in PRI and k not in added_later]
     if pr != sorted(pr):
-        L("Checklist: dòng Cao phải xếp trước, rồi Trung bình, rồi Thấp")
+        add_error("Checklist: dòng Cao phải xếp trước, rồi Trung bình, rồi Thấp")
     if source and code_re:
         src = Path(source).read_text(encoding="utf-8")
         codes = sorted(set(re.findall(code_re, src)))
@@ -137,7 +137,7 @@ def check_checklist(path, source, code_re, prefix, merged=False):
             if not re.search(r"(?<![\w-])" + re.escape(short) + r"(?![\w])", blob):
                 missing.append(c)
         if missing:
-            L(f"Checklist: {len(missing)} mã requirement chưa có dòng nào: {', '.join(missing)}")
+            add_error(f"Checklist: {len(missing)} mã requirement chưa có dòng nào: {', '.join(missing)}")
         print(f"  Phủ requirement: {len(codes) - len(missing)}/{len(codes)} mã")
     print(f"  Checklist: {len(rows)} dòng " + ", ".join(f"{p} {sum(1 for r in rows.values() if r.get('Ưu tiên') == p)}" for p in PRI))
     return rows, order
@@ -149,69 +149,69 @@ def check_test_case(path, checklist_rows, checklist_order, t=None):
     if names is not None:
         missing = [c for c in TC_HEAD if c not in names]
         if missing:
-            L(f"Test case: thiếu cột {missing}")
+            add_error(f"Test case: thiếu cột {missing}")
     if checklist_rows is not None:
         if set(rows) != set(checklist_rows):
-            L(f"Test case: mã lệch checklist: chỉ ở checklist {sorted(set(checklist_rows)-set(rows))}, chỉ ở test case {sorted(set(rows)-set(checklist_rows))}")
+            add_error(f"Test case: mã lệch checklist: chỉ ở checklist {sorted(set(checklist_rows)-set(rows))}, chỉ ở test case {sorted(set(rows)-set(checklist_rows))}")
         if order != checklist_order:
-            W("Test case: thứ tự mã khác checklist")
+            add_warning("Test case: thứ tự mã khác checklist")
     sec = re.search(r"^## Câu hỏi cho BA\s*$(.*?)(?=^## |\Z)", t, re.S | re.M)
     questions = sec.group(1) if sec else ""
     if not sec:
-        L('Test case: thiếu mục "## Câu hỏi cho BA" (không có câu hỏi thì ghi "Không có.")')
+        add_error('Test case: thiếu mục "## Câu hỏi cho BA" (không có câu hỏi thì ghi "Không có.")')
     for m, r in rows.items():
         for k in ("Điều kiện trước", "Dữ liệu test", "Kết quả mong đợi", "Nguồn", "Tình huống"):
             if not r.get(k, "").strip():
-                L(f"Test case {m}: cột {k} trống")
+                add_error(f"Test case {m}: cột {k} trống")
         if checklist_rows and m in checklist_rows:
             if r.get("Ưu tiên") != checklist_rows[m].get("Ưu tiên"):
-                L(f"Test case {m}: Ưu tiên khác checklist")
+                add_error(f"Test case {m}: Ưu tiên khác checklist")
             if r.get("Tình huống") != checklist_rows[m].get("Tình huống"):
-                W(f"Test case {m}: Tình huống không giống nguyên văn checklist")
+                add_warning(f"Test case {m}: Tình huống không giống nguyên văn checklist")
             if r.get("Nguồn") != checklist_rows[m].get("Nguồn"):
-                W(f"Test case {m}: Nguồn không giống checklist")
+                add_warning(f"Test case {m}: Nguồn không giống checklist")
         steps = [s for s in r.get("Các bước", "").split("<br>") if s.strip()]
         nums = []
         for s in steps:
             mm = re.match(r"^(\d+)\.\s", s)
             nums.append(int(mm.group(1)) if mm else -1)
         if not steps or nums != list(range(1, len(steps) + 1)):
-            L(f"Test case {m}: Các bước phải đánh số 1, 2, 3… liên tục, mỗi bước một dòng")
+            add_error(f"Test case {m}: Các bước phải đánh số 1, 2, 3… liên tục, mỗi bước một dòng")
         expected = r.get("Kết quả mong đợi", "")
         for k, v in r.items():
             if k in ("Mã", "Tự động hóa", "Kết quả thực tế", "Trạng thái", "Người viết"):
                 # tên script đặt theo mã TC; cột ghi khi chạy được nhắc ca khác ("cùng lỗi với TC-001"), quy tắc tự đứng chỉ cho phần thiết kế
                 continue
             if re.search(r"\b(như|giống|xem|theo)\s+TC-\d+", v, re.I) or re.search(r"TC-\d+", v):
-                L(f"Test case {m}: cột {k} nhắc mã TC khác (mỗi case phải tự đứng)")
+                add_error(f"Test case {m}: cột {k} nhắc mã TC khác (mỗi case phải tự đứng)")
         if BANNED_CODES.search(expected):
-            L(f"Test case {m}: Kết quả mong đợi có mã requirement '{BANNED_CODES.search(expected).group(0)}' (mã chỉ ghi ở cột Nguồn)")
+            add_error(f"Test case {m}: Kết quả mong đợi có mã requirement '{BANNED_CODES.search(expected).group(0)}' (mã chỉ ghi ở cột Nguồn)")
         for mm in re.finditer(r"Bước (\d+)(?: đến bước (\d+))?", expected):
             for g in (mm.group(1), mm.group(2)):
                 if g and int(g) > len(steps):
-                    L(f"Test case {m}: kết quả nhắc 'Bước {g}' nhưng chỉ có {len(steps)} bước")
+                    add_error(f"Test case {m}: kết quả nhắc 'Bước {g}' nhưng chỉ có {len(steps)} bước")
         if len(steps) > 1 and "Bước" not in expected:
-            W(f"Test case {m}: kết quả mong đợi nên ghi rõ ở bước nào (có {len(steps)} bước)")
+            add_warning(f"Test case {m}: kết quả mong đợi nên ghi rõ ở bước nào (có {len(steps)} bước)")
         if r.get("Trạng thái") not in STATUSES:
-            L(f"Test case {m}: Trạng thái '{r.get('Trạng thái')}' không thuộc {STATUSES}")
+            add_error(f"Test case {m}: Trạng thái '{r.get('Trạng thái')}' không thuộc {STATUSES}")
         if not r.get("Người viết", "").strip():
-            W(f"Test case {m}: Người viết trống")
+            add_warning(f"Test case {m}: Người viết trống")
         au = r.get("Tự động hóa", "").strip()
         if not au.startswith(("Chưa có", "Có:", "Không tự động được:")):
-            L(f"Test case {m}: Tự động hóa phải bắt đầu bằng Chưa có, Có: <đường dẫn> hoặc Không tự động được: <lý do>")
+            add_error(f"Test case {m}: Tự động hóa phải bắt đầu bằng Chưa có, Có: <đường dẫn> hoặc Không tự động được: <lý do>")
         elif au.startswith("Có:"):
             file_path = au[3:].strip().strip("`").strip()
             if not file_path or not Path(file_path).exists():
-                W(f"Test case {m}: script {file_path} không tồn tại (đường dẫn tính từ gốc repo)")
+                add_warning(f"Test case {m}: script {file_path} không tồn tại (đường dẫn tính từ gốc repo)")
         elif au.startswith("Không tự động được:") and len(au) < 28:
-            W(f"Test case {m}: ghi lý do vì sao không tự động được")
+            add_warning(f"Test case {m}: ghi lý do vì sao không tự động được")
         for em in re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", r.get("Dữ liệu test", "") + " " + r.get("Các bước", "")):
             em = em.rstrip(".")
             if not em.lower().endswith("@example.com"):
-                W(f"Test case {m}: email '{em}' không phải dữ liệu giả @example.com")
-        cxn = any("CẦN XÁC NHẬN" in v for k, v in r.items() if k not in ("Kết quả thực tế",))
-        if cxn and m not in questions:
-            L(f"Test case {m}: có CẦN XÁC NHẬN nhưng mục Câu hỏi cho BA không nhắc {m}")
+                add_warning(f"Test case {m}: email '{em}' không phải dữ liệu giả @example.com")
+        needs_confirmation = any("CẦN XÁC NHẬN" in v for k, v in r.items() if k not in ("Kết quả thực tế",))
+        if needs_confirmation and m not in questions:
+            add_error(f"Test case {m}: có CẦN XÁC NHẬN nhưng mục Câu hỏi cho BA không nhắc {m}")
     counts = {}
     for r in rows.values():
         counts[r.get("Trạng thái", "?")] = counts.get(r.get("Trạng thái", "?"), 0) + 1

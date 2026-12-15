@@ -106,10 +106,10 @@ def build_code_index(project):
             for n, line in enumerate(analysis.read_text(encoding="utf-8").splitlines(), 1):
                 if line.startswith("|") and re.match(r"^TL-\d{2}$", _first_cell(line)):
                     put(feature, _first_cell(line), analysis, f"L{n}")
-        ch = d / "cau-hoi-cho-ba.md"
-        if ch.exists():
-            for m in re.finditer(r'<a id="([a-c]\d{1,2})"></a>', ch.read_text(encoding="utf-8")):
-                put(feature, m.group(1).upper(), ch, m.group(1))
+        questions_md = d / "cau-hoi-cho-ba.md"
+        if questions_md.exists():
+            for m in re.finditer(r'<a id="([a-c]\d{1,2})"></a>', questions_md.read_text(encoding="utf-8")):
+                put(feature, m.group(1).upper(), questions_md, m.group(1))
         tc = d / "test-case.md"
         if tc.exists():
             for m in re.finditer(r'<a id="(tc-\d{3})"></a>', tc.read_text(encoding="utf-8")):

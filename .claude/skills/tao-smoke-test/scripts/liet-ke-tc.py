@@ -103,10 +103,10 @@ def main():
             if SIDE_EFFECT.search(r.get("Các bước", "") + " " + r.get("Kết quả mong đợi", "")):
                 present.append("PHU")
             n = len(re.findall(r"(?:^|<br>)\d+\.\s", r.get("Các bước", "")))
-            ph = max(0.5, round(n * 18 / 60 * 2) / 2)
-            th = re.sub(r"[`*]", "", r.get("Tình huống", ""))
-            th = th if len(th) <= 110 else th[:109] + "…"
-            print(f"{r['Mã']} | {r.get('Ưu tiên', '?')} | {' '.join(present) or '-'} | {n}b | ~{ph:g}p | {th}")
+            minutes = max(0.5, round(n * 18 / 60 * 2) / 2)
+            scenario = re.sub(r"[`*]", "", r.get("Tình huống", ""))
+            scenario = scenario if len(scenario) <= 110 else scenario[:109] + "…"
+            print(f"{r['Mã']} | {r.get('Ưu tiên', '?')} | {' '.join(present) or '-'} | {n}b | ~{minutes:g}p | {scenario}")
 
 
 if __name__ == "__main__":

@@ -78,9 +78,9 @@ def facts(slug):
     for d in sorted(x for x in pdir.iterdir() if x.is_dir() and (x / "test-case.md").exists()):
         n_tc = len(re.findall(r'^\|\s*<a id="tc-\d+"></a>', read(d / "test-case.md"), flags=re.M))
         f = dict(slug=d.name, name=names.get(d.name, d.name), n_tc=n_tc, n_srs=None, n_tl=None, uncovered=[], state=None, has_truyvet=False)
-        tv = d / "truy-vet.md"
-        if tv.exists():
-            t = read(tv)
+        trace_path = d / "truy-vet.md"
+        if trace_path.exists():
+            t = read(trace_path)
             f["has_truyvet"] = True
             m = re.search(r"(?:Mã requirement|Requirement IDs): (\d+) (?:trong SRS|in the SRS)(?:, (\d+) (?:câu trả lời|BA answers))?", t)  # truy-vet.md tiếng Anh (hướng 2)
             if m:

@@ -5,7 +5,7 @@ Cách dùng: sao chép thành `testing/<dự-án>/<tính-năng>/auto/retest-bug-
 Bug thuộc loại khác (nhập dữ liệu, bấm nút, luồng nhiều bước) thì viết lại `run` theo khuôn `chay-test-tu-dong/assets/mau-ca-tu-dong.py`.
 
 Ý chính (check_main) = từng chỗ trong "Phạm vi ảnh hưởng" của bug → điều kiện đóng bug.
-Ý phụ (check_minor, trong BIEN_THE) = biến thể → ghi nhận, không tính vào điều kiện đóng; lỗi script ở biến thể được ghi
+Ý phụ (check_minor, trong VARIANTS) = biến thể → ghi nhận, không tính vào điều kiện đóng; lỗi script ở biến thể được ghi
 "chưa kiểm được", không im lặng. Không có mật khẩu trong script: dùng phiên đã lưu (`auto_login.py <tài khoản…> --headless` ngay trước khi chạy).
 
 Chạy: python -X utf8 scripts/run_tests.py --case-id <tính-năng>/retest-bug-<số> --bug-build <số build lúc tạo bug>

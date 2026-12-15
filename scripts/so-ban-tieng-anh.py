@@ -238,10 +238,10 @@ def compare(src, dst):
     if headings(en) != expected:
         errors.append(f"tên mục hoặc thứ tự khác bảng thuật ngữ.\n      cần: {expected}\n      đang: {headings(en)}")
 
-    vn_tables, et = tables(COMMENT.sub(" ", vn)), tables(COMMENT.sub(" ", en))
-    if len(vn_tables) != len(et):
-        errors.append(f"số bảng lệch: bản gốc {len(vn_tables)}, bản Anh {len(et)}")
-    for n, ((vh, vrows), (eh, erows)) in enumerate(zip(vn_tables, et), 1):
+    vn_tables, en_tables = tables(COMMENT.sub(" ", vn)), tables(COMMENT.sub(" ", en))
+    if len(vn_tables) != len(en_tables):
+        errors.append(f"số bảng lệch: bản gốc {len(vn_tables)}, bản Anh {len(en_tables)}")
+    for n, ((vh, vrows), (eh, erows)) in enumerate(zip(vn_tables, en_tables), 1):
         want = []
         for c in vh:
             w = "" if not c else (lookup(c, columns) or lookup(c, values))

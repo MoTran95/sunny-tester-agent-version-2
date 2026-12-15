@@ -171,7 +171,7 @@ def main():
 
     cfg = leak_checker.load_cfg(ROOT)
     slugs = leak_checker.projects(ROOT)
-    rieng = kit_project_parts(kit) if old_files else {"overview": [], "memory": [], "env": []}
+    private_parts = kit_project_parts(kit) if old_files else {"overview": [], "memory": [], "env": []}
     files = files_to_export(cfg, slugs)
     _, remote = git("remote", "get-url", "origin")
     src_name, kit_name = os.path.basename(ROOT), os.path.basename(kit)
@@ -234,7 +234,7 @@ def main():
             if drop:
                 io.open(p, "w", encoding="utf-8", newline="").write("".join(keep))
                 print(f"{r}: bỏ {len(drop)} dòng nhắc file không xuất:", *drop, sep="\n    ")
-    put_back(kit, rieng)
+    put_back(kit, private_parts)
     for d in ("srs", "testing", "evidence"):
         os.makedirs(os.path.join(kit, d), exist_ok=True)
 

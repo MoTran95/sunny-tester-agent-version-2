@@ -165,9 +165,9 @@ def main():
         check("sheet trống không in mục", "Sheet 2: Trống" not in md)
         positions = [md.find(s) for s in ("Ghi chú màn hình", "Mở trang Đăng nhập\"", "Tên và mật khẩu đúng?\"", "Báo sai tên hoặc mật khẩu\"")]
         check("xếp theo vị trí trên sheet (trên xuống)", all(x >= 0 for x in positions) and positions == sorted(positions))
-        hong = tmp / "hong.xlsx"
-        hong.write_bytes(b"khong phai zip")
-        r2 = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT), str(hong), "-o", str(tmp / "ra2")],
+        broken_xlsx = tmp / "hong.xlsx"
+        broken_xlsx.write_bytes(b"khong phai zip")
+        r2 = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT), str(broken_xlsx), "-o", str(tmp / "ra2")],
                             capture_output=True, text=True, encoding="utf-8")
         check("file hỏng báo lỗi dễ hiểu, mã thoát 2", r2.returncode == 2 and "không mở được" in r2.stderr)
         if FAILED:

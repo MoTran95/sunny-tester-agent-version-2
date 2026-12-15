@@ -200,8 +200,8 @@ def main():
     analysis = read(a.bang_soat)
     lines = analysis.split("\n")
     notes, warns = [], []
-    ch_text = read(a.cau_hoi) if a.cau_hoi else None
-    ch = ch_text.split("\n") if ch_text is not None else None
+    questions_text = read(a.cau_hoi) if a.cau_hoi else None
+    question_lines = questions_text.split("\n") if questions_text is not None else None
     touched = []  # (số dòng, ghi chú) các dòng bảng soát liên quan, để người sửa tay
     data = {}
     if not a.chi_tong_ket:
@@ -227,9 +227,9 @@ def main():
         else:
             qs = [x for x in tl["ap_dung"] if re.fullmatch(r"[ABC]\d+", x)]
             codes = [f"`{x}`" for x in tl["ap_dung"] if x not in qs]
-            apd = ", ".join(qs) + ("; " if qs and codes else "") + ", ".join(codes)
+            applies_to_text = ", ".join(qs) + ("; " if qs and codes else "") + ", ".join(codes)
             source = tl.get("nguon") or "BA trả lời, người dùng chuyển lại trong chat"
-            row = (f"| {tid} | {esc(tl['noi_dung'])} | {esc(source)}, {today}. Chưa có link ticket hay kênh chung | {apd} | "
+            row = (f"| {tid} | {esc(tl['noi_dung'])} | {esc(source)}, {today}. Chưa có link ticket hay kênh chung | {applies_to_text} | "
                    f"{esc(tl.get('con_lai') or '—')} <a id=\"{tid.lower()}\"></a> |")
             lines.insert(rows[-1] + 1, row)
             sec = sections(lines)
@@ -265,30 +265,30 @@ def main():
                 if re.match(r"^- \*\*" + re.escape(q) + r"\. ", l) and tid not in l:
                     lines[i] = (l.rstrip() + f", {tid}") if "Đã có trả lời:" in l else (l.rstrip() + f" Đã có trả lời: {tid}")
             # ---- 4. file câu hỏi ----
-            if ch is not None:
-                st = next((k for k, l in enumerate(ch) if re.match(r"^## " + re.escape(q) + r"\. ", l)), None)
+            if question_lines is not None:
+                st = next((k for k, l in enumerate(question_lines) if re.match(r"^## " + re.escape(q) + r"\. ", l)), None)
                 if st is None:
                     warns.append(f"File câu hỏi không có '## {q}.'")
                 else:
-                    en = next((k for k in range(st + 1, len(ch)) if ch[k].startswith("## ")), len(ch))
-                    k = next((k for k in range(st, en) if ch[k].startswith("**Câu trả lời của BA:**")), None)
+                    en = next((k for k in range(st + 1, len(question_lines)) if question_lines[k].startswith("## ")), len(question_lines))
+                    k = next((k for k in range(st, en) if question_lines[k].startswith("**Câu trả lời của BA:**")), None)
                     line_new = f"**Câu trả lời của BA:** {' '.join(str(text).split())} ({tid}, {today})"
                     if k is None:
                         warns.append(f"Câu {q} ở file câu hỏi chưa có dòng '**Câu trả lời của BA:**': thêm tay")
-                    elif tid in ch[k]:
+                    elif tid in question_lines[k]:
                         pass
-                    elif "______" in ch[k]:
-                        ch[k] = line_new
+                    elif "______" in question_lines[k]:
+                        question_lines[k] = line_new
                         notes.append(f"File câu hỏi: điền câu trả lời cho {q}")
                     else:
-                        ch.insert(k + 1, "")
-                        ch.insert(k + 2, line_new.replace("Câu trả lời của BA:", "Câu trả lời của BA (bổ sung):", 1))
+                        question_lines.insert(k + 1, "")
+                        question_lines.insert(k + 2, line_new.replace("Câu trả lời của BA:", "Câu trả lời của BA (bổ sung):", 1))
                         notes.append(f"File câu hỏi: thêm câu trả lời bổ sung cho {q}")
-                    sv = (tl.get("so_voi_he_thong") or {}).get(q)
-                    if sv and k is not None and not any(ch[x].startswith("**So với hệ thống hiện tại:**") for x in range(st, en)):
-                        kk = next((x for x in range(k, min(k + 4, len(ch))) if tid in ch[x] and ch[x].startswith("**Câu trả lời")), k)
-                        ch.insert(kk + 1, "")
-                        ch.insert(kk + 2, f"**So với hệ thống hiện tại:** {' '.join(str(sv).split())}")
+                    system_comparison = (tl.get("so_voi_he_thong") or {}).get(q)
+                    if system_comparison and k is not None and not any(question_lines[x].startswith("**So với hệ thống hiện tại:**") for x in range(st, en)):
+                        kk = next((x for x in range(k, min(k + 4, len(question_lines))) if tid in question_lines[x] and question_lines[x].startswith("**Câu trả lời")), k)
+                        question_lines.insert(kk + 1, "")
+                        question_lines.insert(kk + 2, f"**So với hệ thống hiện tại:** {' '.join(str(system_comparison).split())}")
         # ---- dòng cần sửa tay ----
         keys = [x for x in tl["ap_dung"]]
         for i, l in enumerate(lines):
@@ -323,8 +323,8 @@ def main():
     else:
         if new_analysis != analysis:
             write(a.bang_soat, new_analysis)
-        if ch is not None and "\n".join(ch) != ch_text:
-            write(a.cau_hoi, "\n".join(ch))
+        if question_lines is not None and "\n".join(question_lines) != questions_text:
+            write(a.cau_hoi, "\n".join(question_lines))
     for n in notes:
         print(" •", n)
     for w in warns:

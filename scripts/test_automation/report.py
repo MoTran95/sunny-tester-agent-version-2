@@ -43,13 +43,13 @@ def read_smoke_table(cfg):
         raise config.ConfigError(f"Không có {f.relative_to(config.ROOT)}")
     entries, seen = [], set()
     for line in f.read_text(encoding="utf-8").splitlines():
-        m_so = re.match(r"^\|\s*(\d+)\s*\|", line)
+        m_number = re.match(r"^\|\s*(\d+)\s*\|", line)
         m_case = re.search(r"\[([^\]]+)\]\(([\w-]+)/test-case\.md#(tc-\d+)\)", line)
-        if not (m_so and m_case) or m_so.group(1) in seen:
+        if not (m_number and m_case) or m_number.group(1) in seen:
             continue
         o = _CELL_SPLIT.split(line)
-        seen.add(m_so.group(1))
-        entries.append({"number": m_so.group(1), "id": f"SM-{int(m_so.group(1)):02d}", "title": o[2].strip(),
+        seen.add(m_number.group(1))
+        entries.append({"number": m_number.group(1), "id": f"SM-{int(m_number.group(1)):02d}", "title": o[2].strip(),
                    "source_ref": m_case.group(1), "feature": m_case.group(2), "tc": m_case.group(3)})
     return sorted(entries, key=lambda x: int(x["number"]))
 

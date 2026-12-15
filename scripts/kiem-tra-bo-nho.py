@@ -75,10 +75,10 @@ def main():
             t = os.path.normpath(os.path.join(MEM, os.path.dirname(f), m.split("#")[0]))
             if not os.path.exists(t):
                 errors.append(f"{f}: link gãy: {m}")
-    for f, phrase, y in CORE_RULES:
+    for f, phrase, rule_summary in CORE_RULES:
         p = os.path.join(MEM, f)
         if not os.path.exists(p) or phrase not in read_file(p):
-            errors.append(f"mất quy tắc cốt lõi ({y}): cần cụm \"{phrase}\" trong {f}")
+            errors.append(f"mất quy tắc cốt lõi ({rule_summary}): cần cụm \"{phrase}\" trong {f}")
 
     total = 0
     print("Cỡ (KB):")

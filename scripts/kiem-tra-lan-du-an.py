@@ -89,10 +89,10 @@ def markers(slug, names, env_example, root=ROOT):
                 found.append((f"nhãn ô đăng nhập '{label}'", re.compile(r"(?<![\w])" + re.escape(label) + r"(?![\w])", re.I)))
     feats = sorted(d for d in os.listdir(proj) if os.path.isdir(os.path.join(proj, d))) if os.path.isdir(proj) else []
     for d in feats:
-        tv = os.path.join(proj, d, "truy-vet-cau-hinh.json")
-        if os.path.exists(tv):
+        trace_cfg_path = os.path.join(proj, d, "truy-vet-cau-hinh.json")
+        if os.path.exists(trace_cfg_path):
             try:
-                code = str(json.loads(read(tv)).get("tien_to", "")).strip()
+                code = str(json.loads(read(trace_cfg_path)).get("tien_to", "")).strip()
             except ValueError:
                 code = ""
             if code:

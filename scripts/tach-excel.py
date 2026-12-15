@@ -177,13 +177,13 @@ def anchor_position(anchor):
 
 
 class Sheet:
-    def __init__(self, so, name):
-        self.so, self.ten = so, name
+    def __init__(self, index, name):
+        self.index, self.name = index, name
         self.entries = []          # (hàng, cột, thứ tự, dòng md)
         self.shapes = {}         # id hình → tên hiển thị
         self.bbox = {}          # id hình → (x1, y1, x2, y2) EMU trên sheet, để đoán mũi tên theo vị trí
-        self.file_path = []        # mũi tên/đường nối, xử lý sau khi biết hết hình
-        self.ghi_chu = []      # (ô, người, chữ)
+        self.connectors = []        # mũi tên/đường nối, xử lý sau khi biết hết hình
+        self.notes = []      # (ô, người, chữ)
         self.images = {}          # tên file ảnh → các chỗ đặt (một ảnh có thể đặt hàng nghìn ô)
 
 
@@ -195,7 +195,7 @@ def short_name(text, default):
 
 
 def to_sheet_coords(transforms, x, y):
-    """Đổi tọa độ trong nhóm hình về tọa độ sheet. bien = [(ox, oy, chx, chy, sx, sy), ...] từ trong ra ngoài."""
+    """Đổi tọa độ trong nhóm hình về tọa độ sheet. transforms = [(ox, oy, chx, chy, sx, sy), ...] từ trong ra ngoài."""
     for ox, oy, chx, chy, sx, sy in transforms:
         x, y = ox + (x - chx) * sx, oy + (y - chy) * sy
     return x, y
@@ -214,8 +214,8 @@ def shape_frame(el, transforms):
     x, y = int(off.get("x", 0)), int(off.get("y", 0))
     w, h = int(ext.get("cx", 0)), int(ext.get("cy", 0))
     tx, ty = x + w / 2, y + h / 2
-    root = math.radians(int(xf.get("rot", "0")) / 60000)  # rot: 1/60000 độ, chiều kim đồng hồ
-    cos, sin = math.cos(root), math.sin(root)
+    angle = math.radians(int(xf.get("rot", "0")) / 60000)  # rot: 1/60000 độ, chiều kim đồng hồ
+    cos, sin = math.cos(angle), math.sin(angle)
 
     def point(dx, dy):  # dx, dy tính từ tâm, trước khi xoay
         return to_sheet_coords(transforms, tx + dx * cos - dy * sin, ty + dx * sin + dy * cos)
@@ -253,7 +253,7 @@ def record_connector(el, sh, pos, indent, hidden_labels, order, transforms):
             ln.find(f"a:{name}", NS).get("type", "none") != "none"
         if has_arrow("headEnd") and not has_arrow("tailEnd"):
             head, tail = tail, head  # mũi tên vẽ ngược: đầu nhọn ở điểm đầu
-    sh.file_path.append({
+    sh.connectors.append({
         "st": st.get("id") if st is not None else None, "en": en.get("id") if en is not None else None,
         "dau": head, "cuoi": tail, "chu": short_name(shape_text(el.find("xdr:txBody", NS)), ""),
         "vt": pos, "lui": indent, "an": hidden_labels, "tt": next(order)})
@@ -264,30 +264,30 @@ def nearest_shape(sh, point, skip=None):
     if point is None:
         return None
     x, y = point
-    tot, kc_tot = None, TOLERANCE
+    best, best_dist = None, TOLERANCE
     for hid, (x1, y1, x2, y2) in sh.bbox.items():
         if hid == skip:
             continue
         dx = max(min(x1, x2) - x, 0, x - max(x1, x2))
         dy = max(min(y1, y2) - y, 0, y - max(y1, y2))
         dist = (dx * dx + dy * dy) ** 0.5
-        if dist <= kc_tot:
-            tot, kc_tot = hid, dist
-    return tot
+        if dist <= best_dist:
+            best, best_dist = hid, dist
+    return best
 
 
 def connect_lines(sh):
-    """Trả danh sách (tên đầu, tên cuối, chữ, ghi chú); mũi tên không nối được thì thêm dòng vào sh.muc."""
+    """Trả danh sách (tên đầu, tên cuối, chữ, ghi chú); mũi tên không nối được thì thêm dòng vào sh.entries."""
     result = []
-    for d in sh.file_path:
+    for d in sh.connectors:
         if d["st"] in sh.shapes and d["en"] in sh.shapes:
             result.append((sh.shapes[d["st"]], sh.shapes[d["en"]], d["chu"], ""))
             continue
         a = nearest_shape(sh, d["dau"])
         b = nearest_shape(sh, d["cuoi"], skip=a)
         if a and b:
-            ly_do = "mã hình trong file không khớp" if d["st"] or d["en"] else "mũi tên không gắn vào hình"
-            result.append((sh.shapes[a], sh.shapes[b], d["chu"], f" *(đoán theo vị trí hai đầu mũi tên, {ly_do}: soát lại)*"))
+            reason = "mã hình trong file không khớp" if d["st"] or d["en"] else "mũi tên không gắn vào hình"
+            result.append((sh.shapes[a], sh.shapes[b], d["chu"], f" *(đoán theo vị trí hai đầu mũi tên, {reason}: soát lại)*"))
             continue
         row, column, o = d["vt"]
         one_end = sh.shapes.get(a or b) if (a or b) else None
@@ -299,7 +299,7 @@ def connect_lines(sh):
 
 
 def walk_shape(el, sh, z, rels, images_dir, counts, group, pos, order, warnings, transforms=()):
-    """Đi qua một hình (sp, pic, cxnSp, grpSp, graphicFrame); thêm dòng vào sh.muc."""
+    """Đi qua một hình (sp, pic, cxnSp, grpSp, graphicFrame); thêm dòng vào sh.entries."""
     transforms = list(transforms)
     tag = el.tag.split("}")[1]
     row, column, o = pos
@@ -335,16 +335,16 @@ def walk_shape(el, sh, z, rels, images_dir, counts, group, pos, order, warnings,
                 data = z.read(source)
                 given_ext = real_extension(data, Path(source).suffix.lower() or ".bin")
                 counts["so"] += 1
-                sheet_slug = re.sub(r"[^\w\-]+", "-", sh.ten, flags=re.UNICODE).strip("-") or "sheet"
-                image_name = f"{sh.so:02d}-{sheet_slug}-{counts['so']:02d}{given_ext}"
+                sheet_slug = re.sub(r"[^\w\-]+", "-", sh.name, flags=re.UNICODE).strip("-") or "sheet"
+                image_name = f"{sh.index:02d}-{sheet_slug}-{counts['so']:02d}{given_ext}"
                 (images_dir / image_name).write_bytes(data)
                 counts["chep"][source] = image_name
                 if given_ext not in READABLE_IMAGE_EXTS:
-                    warnings.add(f"Sheet \"{sh.ten}\" có ảnh {given_ext}: xuất sheet ra PDF để xem.")
+                    warnings.add(f"Sheet \"{sh.name}\" có ảnh {given_ext}: xuất sheet ra PDF để xem.")
             sh.images.setdefault(image_name, []).append((row, column, o, indent, hidden_labels, desc, next(order)))
         else:
             image_name = None
-            warnings.add(f"Sheet \"{sh.ten}\" có ảnh không nằm trong file.")
+            warnings.add(f"Sheet \"{sh.name}\" có ảnh không nằm trong file.")
             sh.entries.append((row, column, next(order), f"{indent}- `{o}` **Ảnh**{hidden_labels}: "
                            "ảnh liên kết ra ngoài file hoặc thiếu, không chép được"
                            + (f" — mô tả kèm ảnh: \"{desc}\"" if desc else "")))
@@ -373,10 +373,10 @@ def walk_shape(el, sh, z, rels, images_dir, counts, group, pos, order, warnings,
                 title = shape_text(status) if status is not None else ""
             sh.entries.append((row, column, next(order), f"{indent}- `{o}` **Biểu đồ**{hidden_labels}"
                            + (f" \"{title}\"" if title else "") + " — số liệu nằm ở ô nguồn; muốn xem hình thì xuất PDF"))
-            warnings.add(f"Sheet \"{sh.ten}\" có biểu đồ: chỉ ghi tiêu đề, xem hình bằng PDF.")
+            warnings.add(f"Sheet \"{sh.name}\" có biểu đồ: chỉ ghi tiêu đề, xem hình bằng PDF.")
         else:
             sh.entries.append((row, column, next(order), f"{indent}- `{o}` **Khung đối tượng khác** (SmartArt, OLE…) \"{orig_name}\" — xuất PDF để xem"))
-            warnings.add(f"Sheet \"{sh.ten}\" có SmartArt/đối tượng nhúng: xuất sheet ra PDF để xem.")
+            warnings.add(f"Sheet \"{sh.name}\" có SmartArt/đối tượng nhúng: xuất sheet ra PDF để xem.")
         return
 
     # sp: text box hoặc hình vẽ
@@ -408,7 +408,7 @@ MAX_REPEATS = 3  # một ảnh đặt quá số chỗ này trên một sheet th�
 
 
 def collect_images(sh):
-    """Đưa ảnh vào sh.muc: ảnh đặt ít chỗ thì mỗi chỗ một dòng; đặt nhiều chỗ (biểu tượng trong ô) thì một dòng."""
+    """Đưa ảnh vào sh.entries: ảnh đặt ít chỗ thì mỗi chỗ một dòng; đặt nhiều chỗ (biểu tượng trong ô) thì một dòng."""
     placements = 0
     for image_name, places in sh.images.items():
         placements += len(places)
@@ -418,14 +418,14 @@ def collect_images(sh):
             link_note += f" — định dạng {given_ext} không xem trực tiếp được: xuất sheet này ra PDF để xem"
         in_group = [c for c in places if c[3]]   # ảnh nằm trong nhóm hình: giữ đúng chỗ trong nhóm
         places = [c for c in places if not c[3]]
-        for row, column, o, indent, hidden, desc, status in in_group:
-            sh.entries.append((row, column, status, f"{indent}- `{o}` **Ảnh**{hidden}: {link_note}"
+        for row, column, o, indent, hidden, desc, seq in in_group:
+            sh.entries.append((row, column, seq, f"{indent}- `{o}` **Ảnh**{hidden}: {link_note}"
                            + (f" — mô tả kèm ảnh: \"{desc}\"" if desc else "")))
         if not places:
             continue
         if len(places) <= MAX_REPEATS:
-            for row, column, o, indent, hidden, desc, status in places:
-                sh.entries.append((row, column, status, f"{indent}- `{o}` **Ảnh**{hidden}: {link_note}"
+            for row, column, o, indent, hidden, desc, seq in places:
+                sh.entries.append((row, column, seq, f"{indent}- `{o}` **Ảnh**{hidden}: {link_note}"
                                + (f" — mô tả kèm ảnh: \"{desc}\"" if desc else "")))
             continue
         places = sorted(places)
@@ -433,14 +433,14 @@ def collect_images(sh):
         h2, c2 = max(c[0] for c in places), max(c[1] for c in places)
         distinct_cells = list(dict.fromkeys(c[2].split(":")[0] for c in places))
         examples = ", ".join(distinct_cells[:5])
-        chong = (f" Chỉ có {len(distinct_cells)} ô khác nhau: ảnh chồng nhiều lớp lên cùng ô (hay gặp khi copy dòng có ảnh), "
+        overlap_note = (f" Chỉ có {len(distinct_cells)} ô khác nhau: ảnh chồng nhiều lớp lên cùng ô (hay gặp khi copy dòng có ảnh), "
                  "không phải mỗi lần là một ý.") if len(distinct_cells) < len(places) else ""
         desc = next((c[5] for c in places if c[5]), "")
         sh.entries.append((places[0][0], places[0][1], places[0][6],
                        f"- `{column_letter(c1)}{h1 + 1}:{column_letter(c2)}{h2 + 1}` **Ảnh lặp lại {len(places)} lần**: {link_note}"
                        + (f" — mô tả kèm ảnh: \"{desc}\"" if desc else "")
                        + f" — cùng một ảnh đặt ở nhiều ô (biểu tượng, ảnh mẫu…), mở ảnh xem một lần là đủ; ví dụ ô {examples}. "
-                         "Ảnh này mang ý gì (trạng thái, dữ liệu mẫu…) thì xem chú thích trên sheet hoặc hỏi BA." + chong))
+                         "Ảnh này mang ý gì (trạng thái, dữ liệu mẫu…) thì xem chú thích trên sheet hoặc hỏi BA." + overlap_note))
     return len(sh.images), placements
 
 
@@ -460,7 +460,7 @@ def read_notes(z, source, sh):
     for c in root.findall("m:commentList/m:comment", NS):
         text = "".join(t.text or "" for t in c.iter(f"{{{NS['m']}}}t")).strip()
         i = int(c.get("authorId", "-1"))
-        sh.ghi_chu.append((c.get("ref", "?"), authors[i] if 0 <= i < len(authors) else "", clean_note(text)))
+        sh.notes.append((c.get("ref", "?"), authors[i] if 0 <= i < len(authors) else "", clean_note(text)))
 
 
 def read_threaded_comments(z, source, sh):
@@ -471,7 +471,7 @@ def read_threaded_comments(z, source, sh):
     for c in root:
         if c.tag.endswith("threadedComment"):
             t = next((x for x in c if x.tag.endswith("text")), None)
-            sh.ghi_chu.append((c.get("ref", "?"), "", (t.text or "").strip() if t is not None else ""))
+            sh.notes.append((c.get("ref", "?"), "", (t.text or "").strip() if t is not None else ""))
 
 
 def split_workbook(file, out_dir):
@@ -514,7 +514,7 @@ def split_workbook(file, out_dir):
             # Ảnh nền, ảnh trong ô (Excel 365 "Place in cell") không nằm ở drawing: báo để xem PDF.
             ws = read_xml(z, source)
             if ws is not None and ws.find("m:picture", NS) is not None:
-                warnings.add(f"Sheet \"{sh.ten}\" có ảnh nền: xuất PDF để xem.")
+                warnings.add(f"Sheet \"{sh.name}\" có ảnh nền: xuất PDF để xem.")
         if any(n.startswith("xl/richData/") for n in z.namelist()):
             warnings.add("File có ảnh đặt trong ô (Place in cell): script chưa tách loại này, xuất PDF để xem.")
 
@@ -524,30 +524,30 @@ def split_workbook(file, out_dir):
             "`doi-sang-markdown.py`. Thứ tự: trên xuống, trái sang, theo vị trí trên sheet. Đây là bản đọc máy: "
             "flow vẽ bằng ảnh thì phải mở ảnh xem; chỗ nào nghi ngờ thì so với file gốc hoặc bản PDF.", ""]
     for sh, state in sheets:
-        connection = connect_lines(sh)
+        connections = connect_lines(sh)
         _, placements = collect_images(sh)
         total["cho_anh"] += placements
-        if not (sh.entries or connection or sh.ghi_chu):
+        if not (sh.entries or connections or sh.notes):
             continue
         hidden = "" if state == "visible" else f" *(sheet {'ẩn' if state == 'hidden' else 'ẩn sâu'})*"
-        lines += [f"## Sheet {sh.so}: {sh.ten}{hidden}", ""]
+        lines += [f"## Sheet {sh.index}: {sh.name}{hidden}", ""]
         for _, _, _, d in sorted(sh.entries):
             lines.append(d)
         total["chu"] += sum(("**Text box**" in m[3] or "**Hình \"" in m[3]) for m in sh.entries)
-        if connection:
+        if connections:
             lines += ["", "**Mũi tên nối giữa các hình** (đọc từ đầu mũi tên tới cuối mũi tên):", ""]
-            for a, b, text, write in connection:
+            for a, b, text, note in connections:
                 label = f" — chữ trên mũi tên: \"{text}\"" if text else ""
-                lines.append(f"- {a} → {b}{label}{write}")
-            total["noi"] += len(connection)
-            if any(g for *_, g in connection):
-                warnings.add(f"Sheet \"{sh.ten}\" có mũi tên nối đoán theo vị trí: so với bản PDF.")
-        if sh.ghi_chu:
+                lines.append(f"- {a} → {b}{label}{note}")
+            total["noi"] += len(connections)
+            if any(g for *_, g in connections):
+                warnings.add(f"Sheet \"{sh.name}\" có mũi tên nối đoán theo vị trí: so với bản PDF.")
+        if sh.notes:
             lines += ["", "**Ghi chú gắn vào ô:**", ""]
-            for o, author, text in sorted(sh.ghi_chu, key=lambda x: cell_position(x[0])):
+            for o, author, text in sorted(sh.notes, key=lambda x: cell_position(x[0])):
                 who = f" ({author})" if author and author.lower() not in ("unknown author", "author", "tác giả") else ""
                 lines.append(f"- `{o}`{who}: \"{' '.join(text.split())}\"")
-            total["ghi_chu"] += len(sh.ghi_chu)
+            total["ghi_chu"] += len(sh.notes)
         lines.append("")
     if warnings:
         lines += ["## Cần xem thêm bằng PDF", ""] + [f"- {c}" for c in sorted(warnings)] + [""]

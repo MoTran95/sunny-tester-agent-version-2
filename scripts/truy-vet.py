@@ -230,7 +230,7 @@ def lookup_codes(a, cfg, srs_t, analysis_text, cur, ba, tcs, code_states, tc_st,
         if c.startswith("TL-") and c in cur:
             print(f"  Câu trả lời của BA (bảng soát dòng {cur[c]['dong']}):")
             show_cells(row_dict(analysis_text, cur[c]["dong"]), n)
-            ap_ = [m for m in cur if not m.startswith("TL") and re.search(re.escape(pre + m) + r"(?!\w)", row_dict(analysis_text, cur[c]["dong"]).get("Áp dụng cho", ""))]
+            applied_codes = [m for m in cur if not m.startswith("TL") and re.search(re.escape(pre + m) + r"(?!\w)", row_dict(analysis_text, cur[c]["dong"]).get("Áp dụng cho", ""))]
         elif c in cur:
             print(f"  {cur[c]['ten']} — trạng thái requirement: {code_states.get(c)} (SRS dòng {cur[c]['dong']})")
             show_cells(row_dict(srs_t, cur[c]["dong"]), n)
@@ -248,11 +248,11 @@ def lookup_codes(a, cfg, srs_t, analysis_text, cur, ba, tcs, code_states, tc_st,
             for k in tl_refs(c):
                 print(f"  Câu trả lời liên quan {k}: {cut(row_dict(analysis_text, cur[k]['dong']).get('Nội dung trả lời', ''), n or 99999)}")
                 via_answers |= set(tc_of.get(k, []))
-            ap_ = []
+            applied_codes = []
         else:
             print("  Không có mã này trong SRS, bảng soát hay test case.")
             continue
-        ts = tc_of.get(c, []) if c in cur and not c.startswith("TL") else sorted({t for m in ap_ for t in tc_of.get(m, [])} | set(tc_of.get(c, [])))
+        ts = tc_of.get(c, []) if c in cur and not c.startswith("TL") else sorted({t for m in applied_codes for t in tc_of.get(m, [])} | set(tc_of.get(c, [])))
         print(f"  Test case ({len(ts)}):" if ts else "  Test case: ⚠️ chưa có" if not c.startswith("TL") else "  Test case: —")
         for t in ts:
             print(f"    {t} [{tc_st.get(t)}] {cut(tcs[t]['tinh_huong'], 110)}")
@@ -488,9 +488,9 @@ def main():
         L.append(f"| Test case (đã gồm checklist) | [test-case.md]({rel(out_dir, ROOT / cfg['test_case'])}) |")
     else:
         L.append(f"| Checklist, test case | [checklist.md]({rel(out_dir, ROOT / cfg['checklist'])}), [test-case.md]({rel(out_dir, ROOT / cfg['test_case'])}) |")
-    nc = state.get("nguon_chot") or {}
+    baseline_sources = state.get("nguon_chot") or {}
     L.append(f"| Mốc đã chốt | {fmt_dt(state['lich_su'][-1].get('thoi_diem'), state['lich_su'][-1]['ngay']) if state['lich_su'] else 'chưa chốt lần nào'}" +
-             (f" (khi đó: SRS {nc.get('srs')}, bảng soát {nc.get('bang_soat')}, TL đến {nc.get('tl_cuoi')})" if nc else "") + " |\n")
+             (f" (khi đó: SRS {baseline_sources.get('srs')}, bảng soát {baseline_sources.get('bang_soat')}, TL đến {baseline_sources.get('tl_cuoi')})" if baseline_sources else "") + " |\n")
     L.append("## 1. Tóm tắt")
     L.append(f"- Mã requirement: {len(srs_codes)} trong SRS, {len([c for c in cur if c.startswith('TL')])} câu trả lời (TL). Test case: {len(tcs)}.")
     L.append("- Trạng thái test case: " + (", ".join(f"{k} {v}" for k, v in sorted(cnt.items())) or "chưa có"))
@@ -522,16 +522,16 @@ def main():
     for c in srs_codes:
         o = ba.get(c, dict(ba=[], hien_tai=[], chua_chot=[], khac=False))
         if o["ba"]:
-            tb = "<br>".join(
+            ba_cell = "<br>".join(
                 ("Suy ra: " if e["suy_ra"] else "") + cut(e["text"], 320) +
                 (" (" + ", ".join(e["refs"]) + ")" if e["refs"] else " (suy ra từ SRS)" if e["suy_ra"] else "") for e in o["ba"])
         else:
-            tb = "Chưa có câu trả lời riêng của BA; theo SRS"
+            ba_cell = "Chưa có câu trả lời riêng của BA; theo SRS"
         if o["khac"]:
-            ht = "⚠️ Khác. " + ("<br>".join(cut(x, 260) for x in o["hien_tai"]) if o["hien_tai"] else "Xem dòng theo BA ở cột bên cạnh")
+            current_cell = "⚠️ Khác. " + ("<br>".join(cut(x, 260) for x in o["hien_tai"]) if o["hien_tai"] else "Xem dòng theo BA ở cột bên cạnh")
         else:
-            ht = "Không có điểm khác đã biết"
-        L.append(f"| {link_requirement(c)} | {cur[c]['ten']} | {tb} | {ht} | {', '.join(sorted(set(o['chua_chot']))) or '—'} |")
+            current_cell = "Không có điểm khác đã biết"
+        L.append(f"| {link_requirement(c)} | {cur[c]['ten']} | {ba_cell} | {current_cell} | {', '.join(sorted(set(o['chua_chot']))) or '—'} |")
     L.append("")
     L.append("## 5. Từ requirement tới test case")
     L.append("| Mã | Tên ngắn | Trạng thái requirement | Test case |\n|---|---|---|---|")
@@ -555,15 +555,15 @@ def main():
         au = (tcs[t].get("auto") or "—").replace("|", "¦")
         if tc_st[t].startswith("Cần xem lại") and au.startswith("Có"):
             au = "⚠️ script cần xem lại · " + au
-        ms = ", ".join(f"{link_requirement(c)} ({cur[c]['ten']})" if c in cur else c for c in tcs[t]["ma"]) or "—"
-        L.append(f"| {link_case(t)} | {cut(tcs[t]['tinh_huong'], 90)} | {checklist_table.get(t, {}).get('uu_tien', '')} | {ms} | {tc_st[t]} | {b.get('tao', '—') if not b.get('da_bo') else '—'} | {b.get('sua', '—') if not b.get('da_bo') else '—'} | {au} |")
+        code_links = ", ".join(f"{link_requirement(c)} ({cur[c]['ten']})" if c in cur else c for c in tcs[t]["ma"]) or "—"
+        L.append(f"| {link_case(t)} | {cut(tcs[t]['tinh_huong'], 90)} | {checklist_table.get(t, {}).get('uu_tien', '')} | {code_links} | {tc_st[t]} | {b.get('tao', '—') if not b.get('da_bo') else '—'} | {b.get('sua', '—') if not b.get('da_bo') else '—'} | {au} |")
     L.append("")
     L.append("## 7. Lịch sử thay đổi")
     L.append("Ghi mỗi lần chạy `chot`. **Thời điểm chốt** là giờ máy lúc bấm chốt (kèm múi giờ), không phải giờ BA trả lời hay giờ requirement đổi; mốc cũ chỉ có ngày thì ghi \"không rõ giờ\". **Commit gốc** là commit đang đứng lúc chốt (\"+ sửa chưa commit\" nghĩa là còn thay đổi chưa commit); muốn xem từng chữ đã đổi, dùng git. **Ngày BA trả lời** chỉ ghi khi biết.\n")
     L.append("| Thời điểm chốt (giờ máy) | Commit gốc | Ngày BA trả lời | Đối tượng | Nội dung | Dựa trên | Mã requirement đổi | Test case mới / sửa / bỏ |\n|---|---|---|---|---|---|---|---|")
     for e in state["lich_su"]:
-        dt = e.get("dua_tren", {})
-        L.append(f"| {fmt_dt(e.get('thoi_diem'), e['ngay'])} | {fmt_commit(e)} | {e.get('ngay_ba') or '—'} | {', '.join(e['doi'])} | {cut(e['noi_dung'], 300)} | SRS {dt.get('srs')}; bảng soát {dt.get('bang_soat')}; TL đến {dt.get('tl_cuoi')} | "
+        entry_basis = e.get("dua_tren", {})
+        L.append(f"| {fmt_dt(e.get('thoi_diem'), e['ngay'])} | {fmt_commit(e)} | {e.get('ngay_ba') or '—'} | {', '.join(e['doi'])} | {cut(e['noi_dung'], 300)} | SRS {entry_basis.get('srs')}; bảng soát {entry_basis.get('bang_soat')}; TL đến {entry_basis.get('tl_cuoi')} | "
                  f"{', '.join(e.get('ma_doi', []) + [x + ' (mới)' for x in e.get('ma_moi', [])]) or '—'} | "
                  f"mới {len(e.get('tc_moi', []))}; sửa {', '.join(e.get('tc_sua', [])) or 0}; bỏ {', '.join(e.get('tc_bo', [])) or 0} |")
     if not state["lich_su"]:

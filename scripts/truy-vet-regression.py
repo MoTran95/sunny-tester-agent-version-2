@@ -110,8 +110,8 @@ def snapshot(f):
 def code_changed(f, base):
     ch = set()
     for c in set(f["cur"]) | set(base["codes"]):
-        old_part, b = f["cur"].get(c), base["codes"].get(c)
-        if (old_part is None) != (b is None) or (old_part is not None and [old_part["hash"], old_part.get("ba_hash")] != list(b)):
+        current, b = f["cur"].get(c), base["codes"].get(c)
+        if (current is None) != (b is None) or (current is not None and [current["hash"], current.get("ba_hash")] != list(b)):
             ch.add(c)
     return ch
 
@@ -130,8 +130,8 @@ def write_regression_file(path, text, rows, cache, new_baseline, new_row, projec
         codes = "<br>".join(sm.link_code(cache[rd], c, project_dir) for rd, c in sorted(g["ma"], key=lambda x: (x[0], x[1]))) or "—"
         T.append(f"| {tier} | {area} | {g['n']} | {codes} |")
     new = re.sub(re.escape(TV_START) + r".*?" + re.escape(TV_END), lambda m: "\n".join([TV_START] + T + [TV_END]), text, flags=re.S)
-    old_part = [l for l in new.split(LS_START)[1].split(LS_END)[0].splitlines() if HISTORY_ROW.match(l)]
-    H = ["| Thời điểm | Việc | Người | Nội dung | Số case Tầng 1 · Tầng 2 · tất cả | Commit |", "|---|---|---|---|---|---|", new_row] + old_part
+    old_rows = [l for l in new.split(LS_START)[1].split(LS_END)[0].splitlines() if HISTORY_ROW.match(l)]
+    H = ["| Thời điểm | Việc | Người | Nội dung | Số case Tầng 1 · Tầng 2 · tất cả | Commit |", "|---|---|---|---|---|---|", new_row] + old_rows
     new = re.sub(re.escape(LS_START) + r".*?" + re.escape(LS_END), lambda m: "\n".join([LS_START] + H + [LS_END]), new, flags=re.S)
     baseline = "<!-- REGRESSION-MOC: " + json.dumps(dict(f=new_baseline), ensure_ascii=False, separators=(",", ":")) + " -->"
     new = BASELINE.sub(lambda m: baseline, new) if BASELINE.search(new) else new.replace(LS_END, LS_END + "\n" + baseline, 1)
@@ -174,12 +174,12 @@ def record_run(a, text, rows, rg_p):
         group.setdefault(st[k], []).append(f"{feature_names[rd]} {tc}" if rd in feature_names else k)
     result = "; ".join(f"{k} ({len(v)}): {', '.join(v)}" for k, v in sorted(group.items(), key=lambda kv: RUN_STATUSES.index(kv[0])))
     bad = [k for k in ("Không đạt", "Bị chặn") if k in group]
-    not_run = [k for k in ("Không kết luận", "Chưa chạy", "Bỏ qua") if k in group]
-    decision = "Có case không đạt" if "Không đạt" in group else ("Chưa kết luận hết" if not_run or "Bị chặn" in group else "Đạt toàn bộ")
+    unfinished = [k for k in ("Không kết luận", "Chưa chạy", "Bỏ qua") if k in group]
+    decision = "Có case không đạt" if "Không đạt" in group else ("Chưa kết luận hết" if unfinished or "Bị chặn" in group else "Đạt toàn bộ")
     now = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
     row = f"| {tv.fmt_dt(now)} | {a.tang} | {a.build.strip()} | {a.nguoi} | {result} | {decision} | {(a.ghi_chu.strip() or '—').replace('|', '¦')} |"
-    old_part = [l for l in text.split(LC_START)[1].split(LC_END)[0].splitlines() if HISTORY_ROW.match(l)]
-    H = ["| Thời điểm | Phạm vi | Build (số bản ở chân trang) | Người chạy | Kết quả | Kết luận | Ghi chú |", "|---|---|---|---|---|---|---|", row] + old_part
+    old_rows = [l for l in text.split(LC_START)[1].split(LC_END)[0].splitlines() if HISTORY_ROW.match(l)]
+    H = ["| Thời điểm | Phạm vi | Build (số bản ở chân trang) | Người chạy | Kết quả | Kết luận | Ghi chú |", "|---|---|---|---|---|---|---|", row] + old_rows
     rg_p.write_text(re.sub(re.escape(LC_START) + r".*?" + re.escape(LC_END), lambda m: "\n".join([LC_START] + H + [LC_END]), text, flags=re.S), encoding="utf-8")
     print(f"[ghi-luot] {a.tang}, build {a.build.strip()}: {decision}")
 
@@ -239,7 +239,7 @@ def main():
         elif t.lower() not in cache[rd]["tc_ids"]:
             problems.append(f"{k}: test-case.md không có thẻ neo #{t.lower()}")
 
-    missing, added, edited, changed_codes = [], [], [], {}
+    missing, added, edited, code_hits = [], [], [], {}
     for rd, f in cache.items():
         base = state["f"].get(rd)
         for t in f["tcs"]:
@@ -257,8 +257,8 @@ def main():
             for t, v in f["tcs"].items():
                 hit = sorted(set(v["ma"]) & ch)
                 if hit:
-                    changed_codes[f"{rd}/{t}"] = hit
-        changed_codes[f"__ma__{rd}"] = sorted(ch)
+                    code_hits[f"{rd}/{t}"] = hit
+        code_hits[f"__ma__{rd}"] = sorted(ch)
         if f["nhap"]:
             notes.append(f"{rd}: requirement nháp, chưa BA xác nhận; case Không đạt thì kiểm lại test case trước khi kết luận")
     for k in missing:
@@ -267,14 +267,14 @@ def main():
         rd, t = k.rsplit("/", 1)
         if rd not in cache or t not in cache[rd]["tcs"]:
             continue
-        column = cache[rd]["tcs"][t].get("cot", {})
+        row_cells = cache[rd]["tcs"][t].get("cot", {})
         if tier == "Tầng 1":
-            if "⚠️" in column.get("Nguồn", ""):
+            if "⚠️" in row_cells.get("Nguồn", ""):
                 notes.append(f"{k} (Tầng 1): test case gốc đánh dấu ⚠️ (hệ thống đang làm khác kết quả mong đợi); cần cách xử lý ghi ở bảng Tầng 1")
-            wrong = LOCKOUT.search(column.get("Điều kiện trước", ""))
-            if wrong:
-                notes.append(f"{k} (Tầng 1): cố ý nhập sai {wrong.group(1)} lần, có thể kích hoạt khóa/chặn, không hợp Tầng 1")
-            if sm.SIDE_EFFECT.search(column.get("Các bước", "") + " " + column.get("Kết quả mong đợi", "")):
+            wrong_input_match = LOCKOUT.search(row_cells.get("Điều kiện trước", ""))
+            if wrong_input_match:
+                notes.append(f"{k} (Tầng 1): cố ý nhập sai {wrong_input_match.group(1)} lần, có thể kích hoạt khóa/chặn, không hợp Tầng 1")
+            if sm.SIDE_EFFECT.search(row_cells.get("Các bước", "") + " " + row_cells.get("Kết quả mong đợi", "")):
                 notes.append(f"{k} (Tầng 1): có tác dụng phụ khó đảo ngược (gửi SMS/email, phê duyệt/từ chối, xóa, thanh toán)")
     not_run = sum(1 for k in loc if k.rsplit('/', 1)[0] in cache and cache[k.rsplit('/', 1)[0]]["tcs"].get(k.rsplit('/', 1)[1], {}).get("cot", {}).get("Trạng thái") not in ("Đạt", "Không đạt"))
     if not_run:
@@ -292,14 +292,14 @@ def main():
         now_iso = now.isoformat(timespec="seconds") if now else None
         today = a.ngay or now.date().isoformat()
         kind = "Cập nhật" if HISTORY_ROW.search(text.split(LS_START)[-1]) else "Tạo"
-        write = []
+        change_notes = []
         if added and kind != "Tạo":
-            write.append("thêm " + ", ".join(added))
-        review = sorted({k for k in changed_codes if not k.startswith("__ma__")} | set(edited))
+            change_notes.append("thêm " + ", ".join(added))
+        review = sorted({k for k in code_hits if not k.startswith("__ma__")} | set(edited))
         review = [k for k in review if k in loc]
         if review:
-            write.append("xem lại/sửa " + ", ".join(review))
-        history_text = a.mo_ta.strip() + (f" ({'; '.join(write)})" if write else "")
+            change_notes.append("xem lại/sửa " + ", ".join(review))
+        history_text = a.mo_ta.strip() + (f" ({'; '.join(change_notes)})" if change_notes else "")
         e = dict(commit_goc=tv.git("rev-parse", "--short", "HEAD") or None, chua_commit=bool(tv.git("status", "--porcelain")))
         total = sum(1 for k in (f"{rd}/{t}" for rd, f in cache.items() for t in f["tcs"]))
         new_row = f"| {tv.fmt_dt(now_iso, today)} | {kind} | {a.nguoi} | {history_text} | {counts.get('Tầng 1', 0)} · {sum(v for k, v in counts.items() if k == 'Tầng 2')} · {total} | {tv.fmt_commit(e)} |"
@@ -313,14 +313,14 @@ def main():
     print(f"[kiem] {a.du_an}/regression-test.md: Tầng 1 {counts.get('Tầng 1', 0)} case, Tầng 2 {counts.get('Tầng 2', 0)} case, tất cả {sum(len(f['tcs']) for f in cache.values())} case"
           + (f"; {n_bug} dòng có case sinh từ bug lọt production" if n_bug else ""))
     todo = False
-    lg = latest_run(text)
-    if lg:
-        print(f"  Lượt chạy gần nhất: {lg}")
+    last_run = latest_run(text)
+    if last_run:
+        print(f"  Lượt chạy gần nhất: {last_run}")
     for rd in feats:
-        ch = changed_codes.get(f"__ma__{rd}", [])
+        ch = code_hits.get(f"__ma__{rd}", [])
         if ch:
             print(f"  Mã requirement đã đổi ở {rd}: {', '.join(ch)}")
-    hit = {k: v for k, v in changed_codes.items() if not k.startswith("__ma__")}
+    hit = {k: v for k, v in code_hits.items() if not k.startswith("__ma__")}
     if hit:
         todo = True
         run_areas, t1 = {}, []

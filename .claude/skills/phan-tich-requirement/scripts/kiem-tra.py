@@ -111,7 +111,7 @@ def main():
     errors, warns = [], []
     src = read(a.nguon)
     analysis = read(a.bang_soat)
-    ch_text = read(a.cau_hoi) if a.cau_hoi else None
+    questions_text = read(a.cau_hoi) if a.cau_hoi else None
 
     if a.tim:
         keys = [k.strip() for k in a.tim.split(",") if k.strip()]
@@ -125,7 +125,7 @@ def main():
         return 0
 
     # 1. bảng
-    for name, txt in [("bảng soát", analysis)] + ([("câu hỏi", ch_text)] if ch_text else []):
+    for name, txt in [("bảng soát", analysis)] + ([("câu hỏi", questions_text)] if questions_text else []):
         n_tab = 0
         for line_no, header, rows in tables(txt):
             n_tab += 1
@@ -159,8 +159,8 @@ def main():
             errors.append(f"[phủ mã] chưa có trong bảng soát: {c}")
 
     # 4, 5, 6. câu hỏi
-    if ch_text:
-        qs = parse_questions(ch_text)
+    if questions_text:
+        qs = parse_questions(questions_text)
         groups = {"A": 0, "B": 0, "C": 0}
         for nid, d in qs.items():
             groups[nid[0]] += 1
@@ -240,7 +240,7 @@ def main():
             first[row[0]].append((ln, cur))
     print(f"- ô chép lại giữa các dòng cùng mã: {n_dup}")
 
-    if ch_text:
+    if questions_text:
 
         # 6. cảnh báo giọng văn
         banned_words = [t.strip() for t in a.tu_cam.split(",")] if a.tu_cam else DEFAULT_BANNED_WORDS
@@ -260,16 +260,16 @@ def main():
     spec.loader.exec_module(gtl)
     analysis_lines = analysis.replace("\r\n", "\n").split("\n")
     want = gtl.count_summary(analysis_lines)
-    n_tk = 0
+    n_summary = 0
     for cell, (i, val) in gtl.summary_numbers(analysis_lines).items():
         for label, n in want:
             if gtl._label_matches(cell, label):
-                n_tk += 1
+                n_summary += 1
                 have = int(re.match(r"^\d+", val).group(0))
                 if have != n:
                     errors.append(f"[bảng soát] dòng {i + 1}: Tổng kết '{cell}' ghi {have}, đếm từ bảng ra {n} "
                                   f"(sửa bằng ghi-tl.py --chi-tong-ket)")
-    print(f"- số ở Tổng kết đã đối chiếu: {n_tk}")
+    print(f"- số ở Tổng kết đã đối chiếu: {n_summary}")
 
     print()
     for w in warns:

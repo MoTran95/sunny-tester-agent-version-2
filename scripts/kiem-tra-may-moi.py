@@ -93,9 +93,9 @@ if os.path.exists(cur):
 else:
     warn("chưa chọn dự án trên máy này", "mở phiên Claude, Claude sẽ hỏi đang làm dự án nào (hoặc tạo dự án mới)")
 
-nt = os.path.join(ROOT, ".nguoi-test")
-if os.path.exists(nt) and io.open(nt, encoding="utf-8").read().strip():
-    ok("tên người test (.nguoi-test): " + io.open(nt, encoding="utf-8").read().strip().splitlines()[0])
+tester_file = os.path.join(ROOT, ".nguoi-test")
+if os.path.exists(tester_file) and io.open(tester_file, encoding="utf-8").read().strip():
+    ok("tên người test (.nguoi-test): " + io.open(tester_file, encoding="utf-8").read().strip().splitlines()[0])
 else:
     warn("chưa có tên người test (.nguoi-test); cột Người viết và lượt chạy sẽ ghi 'Chưa ghi tên'",
          "tạo file .nguoi-test ở gốc repo, một dòng là tên của bạn (hoặc để Claude hỏi lần đầu)")
@@ -241,11 +241,11 @@ for name in (sorted(f for f in os.listdir(srs_dir) if f.endswith(".md")) if srs_
     checks.append((f"check-srs.py trên {srs_rel}",
                    [sys.executable, "-X", "utf8", ".claude/skills/srs-from-website/scripts/check-srs.py", srs_rel]))
     analysis = f"testing/{slug}/{feature}/bang-soat-requirement.md"
-    ch = f"testing/{slug}/{feature}/cau-hoi-cho-ba.md"
-    if os.path.exists(os.path.join(ROOT, analysis)) and os.path.exists(os.path.join(ROOT, ch)):
+    questions_path = f"testing/{slug}/{feature}/cau-hoi-cho-ba.md"
+    if os.path.exists(os.path.join(ROOT, analysis)) and os.path.exists(os.path.join(ROOT, questions_path)):
         checks.append((f"kiem-tra.py trên {analysis}",
                        [sys.executable, "-X", "utf8", ".claude/skills/phan-tich-requirement/scripts/kiem-tra.py",
-                        "--nguon", srs_rel, "--bang-soat", analysis, "--cau-hoi", ch]))
+                        "--nguon", srs_rel, "--bang-soat", analysis, "--cau-hoi", questions_path]))
 if not checks:
     ok("bỏ qua chạy thử: dự án hiện tại chưa có SRS" if slug else "bỏ qua chạy thử: chưa chọn dự án")
 for label, args in checks:
