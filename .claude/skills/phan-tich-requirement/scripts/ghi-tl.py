@@ -109,7 +109,7 @@ def count_summary(lines, sec=None):
     both = sum(1 for s in units.values() if any(x.startswith("✅") for x in s) and any(x.startswith("❓") for x in s))
     only_q = sum(1 for s in units.values() if not any(x.startswith("✅") for x in s))
     tl = sum(1 for s in units.values() if any("theo TL" in x for x in s))
-    khac = sum(1 for s in units.values() if any(("⚠️" in x or "khác TL" in x or "khác hệ thống" in x) for x in s))
+    differs = sum(1 for s in units.values() if any(("⚠️" in x or "khác TL" in x or "khác hệ thống" in x) for x in s))
     if not units:
         return []
     # Khuôn cũ đếm riêng AC (nhãn "AC chỉ có phần ✅", "Tổng AC"…): đếm trên các mã S..-AC.. để đối chiếu được cả bảng cũ
@@ -118,7 +118,7 @@ def count_summary(lines, sec=None):
     both_ac = sum(1 for s in ac.values() if any(x.startswith("✅") for x in s) and any(x.startswith("❓") for x in s))
     only_q_ac = sum(1 for s in ac.values() if not any(x.startswith("✅") for x in s))
     return [("Đơn vị chỉ có phần ✅", ok), ("Đơn vị có cả ✅ và ❓", both), ("Đơn vị chỉ có ❓", only_q),
-            ("Tổng", len(units)), ("Đơn vị có dòng ✅ nhờ câu trả lời", tl), ("Trong đó có dòng khác hệ thống hiện tại", khac),
+            ("Tổng", len(units)), ("Đơn vị có dòng ✅ nhờ câu trả lời", tl), ("Trong đó có dòng khác hệ thống hiện tại", differs),
             ("AC chỉ có phần ✅", ok_ac), ("AC có cả ✅ và ❓", both_ac), ("AC chỉ có ❓", only_q_ac), ("Tổng AC", len(ac))]
 
 
@@ -147,7 +147,7 @@ def update_summary(lines, sec, notes):
     if not want:
         notes.append("Tổng kết: không thấy dòng nào có mã requirement ở bảng soát (mục 5, 6) nên KHÔNG sửa số nào; kiểm khuôn bảng")
         return
-    n_doi = 0
+    n_changed = 0
     for i, l in enumerate(lines):
         if sec[i] != "4. " or not l.startswith("|"):
             continue
@@ -156,12 +156,12 @@ def update_summary(lines, sec, notes):
             if c and _label_matches(c[0], label) and len(c) > 1 and re.match(r"^\d+", c[1]):
                 if int(re.match(r"^\d+", c[1]).group(0)) != val:
                     lines[i] = set_cell(l, 1, re.sub(r"^\d+", str(val), c[1], count=1))
-                    n_doi += 1
+                    n_changed += 1
                     notes.append(f"Tổng kết: '{label}' đổi {c[1][:12]} → {val}")
     v = dict(want)
     notes.append(f"Tổng kết đã tính lại: chỉ ✅ {v['Đơn vị chỉ có phần ✅']}, cả hai {v['Đơn vị có cả ✅ và ❓']}, chỉ ❓ {v['Đơn vị chỉ có ❓']}, "
                  f"tổng {v['Tổng']}, theo TL {v['Đơn vị có dòng ✅ nhờ câu trả lời']}, khác {v['Trong đó có dòng khác hệ thống hiện tại']}"
-                 + (" (không số nào đổi)" if not n_doi else ""))
+                 + (" (không số nào đổi)" if not n_changed else ""))
     notes.append("Hai số 'dòng suy ra' và 'mục không mã ở phụ lục' không tính tự động: đếm tay nếu có đổi.")
 
 
@@ -197,8 +197,8 @@ def main():
     ap.add_argument("--khong-kiem", action="store_true", help="không chạy kiem-tra.py")
     a = ap.parse_args()
 
-    bs = read(a.bang_soat)
-    lines = bs.split("\n")
+    analysis = read(a.bang_soat)
+    lines = analysis.split("\n")
     notes, warns = [], []
     ch_text = read(a.cau_hoi) if a.cau_hoi else None
     ch = ch_text.split("\n") if ch_text is not None else None
@@ -228,8 +228,8 @@ def main():
             qs = [x for x in tl["ap_dung"] if re.fullmatch(r"[ABC]\d+", x)]
             codes = [f"`{x}`" for x in tl["ap_dung"] if x not in qs]
             apd = ", ".join(qs) + ("; " if qs and codes else "") + ", ".join(codes)
-            nguon = tl.get("nguon") or "BA trả lời, người dùng chuyển lại trong chat"
-            row = (f"| {tid} | {esc(tl['noi_dung'])} | {esc(nguon)}, {today}. Chưa có link ticket hay kênh chung | {apd} | "
+            source = tl.get("nguon") or "BA trả lời, người dùng chuyển lại trong chat"
+            row = (f"| {tid} | {esc(tl['noi_dung'])} | {esc(source)}, {today}. Chưa có link ticket hay kênh chung | {apd} | "
                    f"{esc(tl.get('con_lai') or '—')} <a id=\"{tid.lower()}\"></a> |")
             lines.insert(rows[-1] + 1, row)
             sec = sections(lines)
@@ -297,8 +297,8 @@ def main():
                         any(re.match(r"^\| `" + re.escape(k) + r"` \|", l) for k in keys if not re.fullmatch(r"[ABC]\d+", k)):
                     c = cells(l)
                     hdr = header_for(lines, i)
-                    stt = c[hdr.index("Trạng thái")] if "Trạng thái" in hdr and len(c) == len(hdr) else "?"
-                    touched.append((i + 1, c[0][:32], stt[:46]))
+                    status_text = c[hdr.index("Trạng thái")] if "Trạng thái" in hdr and len(c) == len(hdr) else "?"
+                    touched.append((i + 1, c[0][:32], status_text[:46]))
 
     # ---- 5. tổng kết ----
     sec = sections(lines)
@@ -317,12 +317,12 @@ def main():
                 lines[i] = f"| Cập nhật gần nhất | {today} ({esc(data['lich_su'])}). Trước đó: {old} |"
 
     # ---- ghi và kiểm ----
-    new_bs = "\n".join(lines)
+    new_analysis = "\n".join(lines)
     if a.thu:
         print("[--thu] không ghi file.")
     else:
-        if new_bs != bs:
-            write(a.bang_soat, new_bs)
+        if new_analysis != analysis:
+            write(a.bang_soat, new_analysis)
         if ch is not None and "\n".join(ch) != ch_text:
             write(a.cau_hoi, "\n".join(ch))
     for n in notes:
@@ -342,8 +342,8 @@ def main():
         rc = r.returncode
     if touched:
         print("Dòng bảng soát liên quan, cần xem có phải đổi ❓ → ✅ / ghi 'khác hệ thống hiện tại' (sửa bằng Edit):")
-        for n, c0, stt in touched:
-            print(f"   dòng {n}: {c0} — {stt}")
+        for n, c0, status_text in touched:
+            print(f"   dòng {n}: {c0} — {status_text}")
     return rc or (1 if warns else 0)
 
 

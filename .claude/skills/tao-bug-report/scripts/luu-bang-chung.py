@@ -77,9 +77,9 @@ def main():
                 for img in r.get("error_images", []):
                     img_rel = img.replace("\\", "/")
                     if img_rel not in text:
-                        cap = caps.get(img) or caps.get(img_rel) or ("error at step … (state it)" if en else "lỗi ở bước … (ghi rõ)")
-                        new_lines.append(f"- [x] Screenshot with the error marked in red ({cap}): `{img_rel}`" if en
-                                         else f"- [x] Ảnh lỗi đã tô đỏ ({cap}): `{img_rel}`")
+                        caption = caps.get(img) or caps.get(img_rel) or ("error at step … (state it)" if en else "lỗi ở bước … (ghi rõ)")
+                        new_lines.append(f"- [x] Screenshot with the error marked in red ({caption}): `{img_rel}`" if en
+                                         else f"- [x] Ảnh lỗi đã tô đỏ ({caption}): `{img_rel}`")
                 for v in r.get("videos", []):
                     v_rel = v.replace("\\", "/")
                     dst = os.path.join(dest_dir, os.path.basename(v_rel))

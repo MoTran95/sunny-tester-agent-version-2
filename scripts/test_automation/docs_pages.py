@@ -101,11 +101,11 @@ def build_code_index(project):
     t = root / "testing" / project
     for d in sorted(x for x in t.iterdir() if x.is_dir()):
         feature = d.name
-        bs = d / "bang-soat-requirement.md"
-        if bs.exists():
-            for n, line in enumerate(bs.read_text(encoding="utf-8").splitlines(), 1):
+        analysis = d / "bang-soat-requirement.md"
+        if analysis.exists():
+            for n, line in enumerate(analysis.read_text(encoding="utf-8").splitlines(), 1):
                 if line.startswith("|") and re.match(r"^TL-\d{2}$", _first_cell(line)):
-                    put(feature, _first_cell(line), bs, f"L{n}")
+                    put(feature, _first_cell(line), analysis, f"L{n}")
         ch = d / "cau-hoi-cho-ba.md"
         if ch.exists():
             for m in re.finditer(r'<a id="([a-c]\d{1,2})"></a>', ch.read_text(encoding="utf-8")):

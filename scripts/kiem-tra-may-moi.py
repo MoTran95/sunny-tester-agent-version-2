@@ -15,21 +15,21 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-thieu, canh_bao = [], []
+missing, warnings = [], []
 
 
 def ok(msg):
     print("  OK     ", msg)
 
 
-def miss(msg, cach_sua):
-    thieu.append(msg)
-    print("  THIẾU  ", msg, "\n          → " + cach_sua)
+def miss(msg, fix):
+    missing.append(msg)
+    print("  THIẾU  ", msg, "\n          → " + fix)
 
 
-def warn(msg, cach_sua):
-    canh_bao.append(msg)
-    print("  LƯU Ý  ", msg, "\n          → " + cach_sua)
+def warn(msg, fix):
+    warnings.append(msg)
+    print("  LƯU Ý  ", msg, "\n          → " + fix)
 
 
 def run(args):
@@ -101,7 +101,7 @@ else:
          "tạo file .nguoi-test ở gốc repo, một dòng là tên của bạn (hoặc để Claude hỏi lần đầu)")
 
 print("4. Tài khoản test (.env) của dự án hiện tại")
-env_path, mau_path = os.path.join(ROOT, ".env"), os.path.join(ROOT, ".env.example")
+env_path, example_path = os.path.join(ROOT, ".env"), os.path.join(ROOT, ".env.example")
 prefix = slug.upper().replace("-", "_") + "_" if slug else None
 if not prefix:
     warn("bỏ qua vì chưa chọn dự án", "chọn dự án trước")
@@ -109,18 +109,18 @@ elif not os.path.exists(env_path):
     warn(".env chưa có (chỉ cần khi chạy test tự động)", "nhờ Claude tạo (hỏi tài khoản rồi chạy scripts/nhap-tai-khoan.py; mật khẩu gõ ẩn ở terminal)")
 else:
     env = read_env(env_path)
-    mau = {k: v for k, v in (read_env(mau_path) if os.path.exists(mau_path) else {}).items() if k.startswith(prefix)}
-    co = [k for k in env if k.startswith(prefix)]
-    thieu_khoa = [k for k in mau if k not in env]
-    trong = [k for k in co if not env[k]]
-    if not co:
+    example = {k: v for k, v in (read_env(example_path) if os.path.exists(example_path) else {}).items() if k.startswith(prefix)}
+    present = [k for k in env if k.startswith(prefix)]
+    missing_keys = [k for k in example if k not in env]
+    empty = [k for k in present if not env[k]]
+    if not present:
         warn(f".env chưa có khóa nào bắt đầu bằng {prefix}", "python -X utf8 scripts/nhap-tai-khoan.py --ma <MÃ> --user <tên> --go-mat-khau")
-    if thieu_khoa:
-        miss(".env thiếu khóa: " + ", ".join(thieu_khoa), "thêm theo .env.example")
-    if trong:
-        warn(".env còn trống: " + ", ".join(trong), "python -X utf8 scripts/nhap-tai-khoan.py --ma <MÃ> --go-mat-khau")
-    if co and not thieu_khoa and not trong:
-        ok(f".env có {len(co)} khóa {prefix}… (không in giá trị)")
+    if missing_keys:
+        miss(".env thiếu khóa: " + ", ".join(missing_keys), "thêm theo .env.example")
+    if empty:
+        warn(".env còn trống: " + ", ".join(empty), "python -X utf8 scripts/nhap-tai-khoan.py --ma <MÃ> --go-mat-khau")
+    if present and not missing_keys and not empty:
+        ok(f".env có {len(present)} khóa {prefix}… (không in giá trị)")
 
 print("5. Cấu hình Claude trong repo")
 for name in ("feature-exploration-report", "srs-from-website", "phan-tich-requirement", "tao-checklist-test-case", "tao-smoke-test", "de-xuat-regression", "lap-ke-hoach-retest", "tao-bug-report", "chay-test-tu-dong"):
@@ -175,29 +175,29 @@ def display_path(path):
     return os.path.relpath(path, ROOT) if path.startswith(ROOT) else path
 
 
-def find_package(ten_goi, thu_muc_venv):
+def find_package(package, venv_dirs):
     """(python, thông tin) của venv đầu tiên import được gói, hoặc (None, None)."""
-    for base in thu_muc_venv:
+    for base in venv_dirs:
         py = venv_python(*base)
         if not py:
             continue
-        code, out = run([py, "-c", f"import importlib.metadata as m; print(m.version('{ten_goi}'))"])
+        code, out = run([py, "-c", f"import importlib.metadata as m; print(m.version('{package}'))"])
         if code == 0:
             return py, out.strip().splitlines()[-1]
     return None, None
 
 
-CAI = ("python" if sys.platform == "win32" else "python3") + " scripts/cai-dat-may-moi.py"
+INSTALL_CMD = ("python" if sys.platform == "win32" else "python3") + " scripts/cai-dat-may-moi.py"
 py_pw, ver_pw = find_package("playwright", [(ROOT, ".venv"), (HOME_VENVS, "playwright")])
 if py_pw:
     ok(f"Playwright {ver_pw} trong {display_path(py_pw)} (script tự chạy lại bằng venv này)")
 else:
-    miss("chưa có venv chứa Playwright (.venv trong repo)", CAI)
+    miss("chưa có venv chứa Playwright (.venv trong repo)", INSTALL_CMD)
 py_md, ver_md = find_package("markitdown", [(ROOT, ".venv"), (HOME_VENVS, "markitdown"), (HOME_VENVS, "playwright")])
 if py_md:
     ok(f"MarkItDown {ver_md} trong {display_path(py_md)} (đọc Word/PowerPoint/PDF/Excel thành Markdown)")
 else:
-    warn("chưa có MarkItDown (chỉ cần khi đọc file Office/PDF)", CAI)
+    warn("chưa có MarkItDown (chỉ cần khi đọc file Office/PDF)", INSTALL_CMD)
 if py_pw:
     code, out = run([py_pw, "-c",
                      "import glob, os, sys; "
@@ -240,12 +240,12 @@ for name in (sorted(f for f in os.listdir(srs_dir) if f.endswith(".md")) if srs_
     srs_rel = f"srs/{slug}/{name}"
     checks.append((f"check-srs.py trên {srs_rel}",
                    [sys.executable, "-X", "utf8", ".claude/skills/srs-from-website/scripts/check-srs.py", srs_rel]))
-    bs = f"testing/{slug}/{feature}/bang-soat-requirement.md"
+    analysis = f"testing/{slug}/{feature}/bang-soat-requirement.md"
     ch = f"testing/{slug}/{feature}/cau-hoi-cho-ba.md"
-    if os.path.exists(os.path.join(ROOT, bs)) and os.path.exists(os.path.join(ROOT, ch)):
-        checks.append((f"kiem-tra.py trên {bs}",
+    if os.path.exists(os.path.join(ROOT, analysis)) and os.path.exists(os.path.join(ROOT, ch)):
+        checks.append((f"kiem-tra.py trên {analysis}",
                        [sys.executable, "-X", "utf8", ".claude/skills/phan-tich-requirement/scripts/kiem-tra.py",
-                        "--nguon", srs_rel, "--bang-soat", bs, "--cau-hoi", ch]))
+                        "--nguon", srs_rel, "--bang-soat", analysis, "--cau-hoi", ch]))
 if not checks:
     ok("bỏ qua chạy thử: dự án hiện tại chưa có SRS" if slug else "bỏ qua chạy thử: chưa chọn dự án")
 for label, args in checks:
@@ -256,6 +256,6 @@ for label, args in checks:
         "chạy lại lệnh để xem dòng LỖI: lỗi nội dung tài liệu thì sửa tài liệu; báo thiếu thư viện thì làm lại mục cài đặt")
 
 print()
-print(f"Kết quả: {len(thieu)} mục THIẾU, {len(canh_bao)} mục LƯU Ý.")
+print(f"Kết quả: {len(missing)} mục THIẾU, {len(warnings)} mục LƯU Ý.")
 print("Còn phải tự làm trong app (script không kiểm được): xem docs/cai-dat-may-moi.md mục 4.")
-sys.exit(1 if thieu else 0)
+sys.exit(1 if missing else 0)

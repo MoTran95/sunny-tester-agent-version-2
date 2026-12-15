@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "scripts"))
 from test_automation import ngon_ngu  # noqa: E402
-PHU = re.compile(r"(?:[Bb]ấm|[Nn]hấn|[Cc]họn)[^.<]{0,40}(?:Gửi|Phê duyệt|Từ chối|Trả lại|Xóa|Xoá|Hủy|Thanh toán|Chuyển tiền)|\bSMS\b|\bemail\b|\bgửi (?:thư|tin)")
+SIDE_EFFECT = re.compile(r"(?:[Bb]ấm|[Nn]hấn|[Cc]họn)[^.<]{0,40}(?:Gửi|Phê duyệt|Từ chối|Trả lại|Xóa|Xoá|Hủy|Thanh toán|Chuyển tiền)|\bSMS\b|\bemail\b|\bgửi (?:thư|tin)")
 TC = re.compile(r'^\| (?:<a id="[^"]*"></a>)?(TC-\d+) \|')
 
 
@@ -85,28 +85,28 @@ def main():
         sys.exit(f"Không thấy testing/{a.du_an}/*/test-case.md")
     for f in files:
         rows = parse_file(f)
-        nhap = (" | NGUỒN NHÁP (requirement chưa BA xác nhận)"
+        draft = (" | NGUỒN NHÁP (requirement chưa BA xác nhận)"
                 if re.search(r"chưa BA xác nhận|\(nháp", f.read_text(encoding="utf-8")[:3000]) or srs_is_draft(f) else "")
-        chay = sum(1 for r in rows if r.get("Trạng thái") in ("Đạt", "Không đạt"))
-        print(f"== {f.parent.name} ({len(rows)} test case, đã chạy thật {chay}) — {f.relative_to(ROOT).as_posix()}{nhap}")
+        ran = sum(1 for r in rows if r.get("Trạng thái") in ("Đạt", "Không đạt"))
+        print(f"== {f.parent.name} ({len(rows)} test case, đã chạy thật {ran}) — {f.relative_to(ROOT).as_posix()}{draft}")
         for r in rows:
             if a.cao and r.get("Ưu tiên") != "Cao":
                 continue
-            co = []
+            present = []
             if "⚠️" in r.get("Nguồn", ""):
-                co.append("⚠️")
+                present.append("⚠️")
             m = re.search(r"cố ý nhập sai (\d+) lần", r.get("Điều kiện trước", ""))
             if m:
-                co.append(f"SAI-{m.group(1)}")
+                present.append(f"SAI-{m.group(1)}")
             if re.search(r"[Cc]hờ[^.<]{0,40}phút", r.get("Các bước", "")):
-                co.append("CHO")
-            if PHU.search(r.get("Các bước", "") + " " + r.get("Kết quả mong đợi", "")):
-                co.append("PHU")
+                present.append("CHO")
+            if SIDE_EFFECT.search(r.get("Các bước", "") + " " + r.get("Kết quả mong đợi", "")):
+                present.append("PHU")
             n = len(re.findall(r"(?:^|<br>)\d+\.\s", r.get("Các bước", "")))
             ph = max(0.5, round(n * 18 / 60 * 2) / 2)
             th = re.sub(r"[`*]", "", r.get("Tình huống", ""))
             th = th if len(th) <= 110 else th[:109] + "…"
-            print(f"{r['Mã']} | {r.get('Ưu tiên', '?')} | {' '.join(co) or '-'} | {n}b | ~{ph:g}p | {th}")
+            print(f"{r['Mã']} | {r.get('Ưu tiên', '?')} | {' '.join(present) or '-'} | {n}b | ~{ph:g}p | {th}")
 
 
 if __name__ == "__main__":

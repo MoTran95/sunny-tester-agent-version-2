@@ -30,7 +30,7 @@ SCOPE = [
     ("<tài khoản 2>", ["<chữ phải có>"]),
 ]
 # Biến thể (tối đa 3). Mỗi mục: (tên biến thể, hàm(ctx, trang) → (đạt: bool, ghi chú: str))
-BIEN_THE = []
+VARIANTS = []
 
 
 # ===== GIỮ NGUYÊN =====
@@ -61,7 +61,7 @@ def run(ctx):
     first = SCOPE[0][0]
     ctx.goto(OPEN_PATH, account=first)
     ctx.wait_text(WAIT_TEXT, account=first)
-    for name, fn in BIEN_THE[:3]:
+    for name, fn in VARIANTS[:3]:
         try:
             passed, note = fn(ctx, ctx.page_for(first))
             ctx.check_minor(name, passed, note, account=first)

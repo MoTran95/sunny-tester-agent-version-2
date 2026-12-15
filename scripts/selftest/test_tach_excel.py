@@ -44,26 +44,26 @@ def anchor(c1, r1, c2, r2, body):
             f'<xdr:row>{r2}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>{body}<xdr:clientData/></xdr:twoCellAnchor>')
 
 
-def sp(i, ten, prst, chu, txbox=False):
+def sp(i, shape_name, prst, texts, txbox=False):
     tx = '<xdr:cNvSpPr txBox="1"/>' if txbox else "<xdr:cNvSpPr/>"
-    doan = "".join(f"<a:p><a:r><a:t>{d}</a:t></a:r></a:p>" for d in chu)
-    return (f'<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="{i}" name="{ten}"/>{tx}</xdr:nvSpPr>'
-            f'<xdr:spPr><a:prstGeom prst="{prst}"/></xdr:spPr><xdr:txBody><a:bodyPr/>{doan}</xdr:txBody></xdr:sp>')
+    paragraphs = "".join(f"<a:p><a:r><a:t>{d}</a:t></a:r></a:p>" for d in texts)
+    return (f'<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="{i}" name="{shape_name}"/>{tx}</xdr:nvSpPr>'
+            f'<xdr:spPr><a:prstGeom prst="{prst}"/></xdr:spPr><xdr:txBody><a:bodyPr/>{paragraphs}</xdr:txBody></xdr:sp>')
 
 
-def connector(i, st, en, chu=""):
-    noi = (f'<a:stCxn id="{st}" idx="0"/><a:endCxn id="{en}" idx="0"/>') if st else ""
-    tx = f"<xdr:txBody><a:bodyPr/><a:p><a:r><a:t>{chu}</a:t></a:r></a:p></xdr:txBody>" if chu else ""
-    return (f'<xdr:cxnSp><xdr:nvCxnSpPr><xdr:cNvPr id="{i}" name="Mui ten {i}"/><xdr:cNvCxnSpPr>{noi}'
+def connector(i, st, en, texts=""):
+    connection = (f'<a:stCxn id="{st}" idx="0"/><a:endCxn id="{en}" idx="0"/>') if st else ""
+    tx = f"<xdr:txBody><a:bodyPr/><a:p><a:r><a:t>{texts}</a:t></a:r></a:p></xdr:txBody>" if texts else ""
+    return (f'<xdr:cxnSp><xdr:nvCxnSpPr><xdr:cNvPr id="{i}" name="Mui ten {i}"/><xdr:cNvCxnSpPr>{connection}'
             f'</xdr:cNvCxnSpPr></xdr:nvCxnSpPr><xdr:spPr><a:prstGeom prst="straightConnector1"/></xdr:spPr>{tx}</xdr:cxnSp>')
 
 
-def pic(i, rid, mo_ta):
-    return (f'<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="{i}" name="Anh {i}" descr="{mo_ta}"/><xdr:cNvPicPr/></xdr:nvPicPr>'
+def pic(i, rid, description):
+    return (f'<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="{i}" name="Anh {i}" descr="{description}"/><xdr:cNvPicPr/></xdr:nvPicPr>'
             f'<xdr:blipFill><a:blip r:embed="{rid}"/></xdr:blipFill><xdr:spPr/></xdr:pic>')
 
 
-def build_file(duong):
+def build_file(path_in_zip):
     drawing = (f'<?xml version="1.0" encoding="UTF-8"?><xdr:wsDr {X}>'
                + anchor(1, 1, 5, 4, sp(2, "TextBox 1", "rect", ["Ghi chú màn hình:", "Ô Mật khẩu luôn che ký tự."], txbox=True))
                + anchor(1, 6, 3, 8, sp(3, "Bat dau", "flowChartTerminator", ["Mở trang Đăng nhập"]))
@@ -119,9 +119,9 @@ def build_file(duong):
                              '<comment ref="C20" authorId="0"><text><r><t>Số lần sai: chờ BA chốt</t></r></text></comment>'
                              "</commentList></comments>"),
     }
-    with zipfile.ZipFile(duong, "w") as z:
-        for ten, nd in files.items():
-            z.writestr(ten, nd)
+    with zipfile.ZipFile(path_in_zip, "w") as z:
+        for shape_name, content in files.items():
+            z.writestr(shape_name, content)
         z.writestr("xl/media/image1.png", png_1x1())
         z.writestr("xl/media/image2.emf", b"\x01\x00\x00\x00 gia lap emf")
         z.writestr("xl/media/image3.png", png_1x1())
@@ -133,20 +133,20 @@ def main():
         tmp = Path(tmp)
         xlsx = tmp / "requirement-gia.xlsx"
         build_file(xlsx)
-        ra = tmp / "ra"
-        r = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT), str(xlsx), "-o", str(ra)],
+        out_dir = tmp / "ra"
+        r = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT), str(xlsx), "-o", str(out_dir)],
                            capture_output=True, text=True, encoding="utf-8")
         check("chạy xong, mã thoát 0", r.returncode == 0)
-        md = (ra / "hinh-va-chu.md").read_text(encoding="utf-8") if (ra / "hinh-va-chu.md").exists() else ""
-        anh = sorted(p.name for p in (ra / "anh").glob("*")) if (ra / "anh").exists() else []
+        md = (out_dir / "hinh-va-chu.md").read_text(encoding="utf-8") if (out_dir / "hinh-va-chu.md").exists() else ""
+        images = sorted(p.name for p in (out_dir / "anh").glob("*")) if (out_dir / "anh").exists() else []
         check("dòng tổng kết đếm đúng: 4 ảnh đặt ở 8 chỗ, 3 mũi tên nối hình, 1 ghi chú",
               "4 ảnh (đặt ở 8 chỗ)" in r.stdout and "3 mũi tên nối hình" in r.stdout and "1 ghi chú ô" in r.stdout)
         check("ảnh lặp lại chép một file, gom một dòng có vùng ô",
-              len(anh) == 4 and "`N30:N36` **Ảnh lặp lại 5 lần**" in md)
+              len(images) == 4 and "`N30:N36` **Ảnh lặp lại 5 lần**" in md)
         check("ảnh lặp báo chồng lớp (4 ô khác nhau)", "Chỉ có 4 ô khác nhau: ảnh chồng nhiều lớp" in md)
         check("ảnh lặp không đoán là dấu tick", "dấu tick" not in md)
         check("ảnh đuôi .tmp đổi đúng sang .png, không bắt xuất PDF",
-              sum(a.endswith(".png") for a in anh) == 3 and ".tmp" not in md)
+              sum(a.endswith(".png") for a in images) == 3 and ".tmp" not in md)
         check("text box giữ đủ hai dòng chữ",
               "**Text box**" in md and "> Ghi chú màn hình:" in md and "> Ô Mật khẩu luôn che ký tự." in md)
         check("text box ghi ô neo B2:F5", "`B2:F5` **Text box**" in md)
@@ -156,15 +156,15 @@ def main():
               "Tên và mật khẩu đúng? → Vào trang chủ — chữ trên mũi tên: \"Đúng\"" in md
               and "→ Báo sai tên hoặc mật khẩu — chữ trên mũi tên: \"Sai\"" in md)
         check("mũi tên không gắn hình được báo riêng", "Mũi tên/đường nối không gắn vào hình" in md)
-        check("ảnh được chép ra và link đúng", "01-Đăng-nhập-01.png" in anh and "(anh/01-Đăng-nhập-01.png)" in md)
+        check("ảnh được chép ra và link đúng", "01-Đăng-nhập-01.png" in images and "(anh/01-Đăng-nhập-01.png)" in md)
         check("ảnh giữ mô tả kèm ảnh", "mô tả kèm ảnh: \"Ảnh chụp màn hình Đăng nhập\"" in md)
         check("ảnh EMF bị báo phải xem bằng PDF", "định dạng .emf không xem trực tiếp được" in md and "## Cần xem thêm bằng PDF" in md)
         check("hình trong nhóm được đọc", "**Nhóm hình** \"Nhom 1\"" in md and "Khóa sau [N] lần sai" in md)
         check("ghi chú ô có ô và người ghi", "- `C20` (BA): \"Số lần sai: chờ BA chốt\"" in md)
         check("sheet ẩn được đọc và gắn nhãn ẩn", "## Sheet 3: Nháp *(sheet ẩn)*" in md and "Bản nháp cũ" in md)
         check("sheet trống không in mục", "Sheet 2: Trống" not in md)
-        vt = [md.find(s) for s in ("Ghi chú màn hình", "Mở trang Đăng nhập\"", "Tên và mật khẩu đúng?\"", "Báo sai tên hoặc mật khẩu\"")]
-        check("xếp theo vị trí trên sheet (trên xuống)", all(x >= 0 for x in vt) and vt == sorted(vt))
+        positions = [md.find(s) for s in ("Ghi chú màn hình", "Mở trang Đăng nhập\"", "Tên và mật khẩu đúng?\"", "Báo sai tên hoặc mật khẩu\"")]
+        check("xếp theo vị trí trên sheet (trên xuống)", all(x >= 0 for x in positions) and positions == sorted(positions))
         hong = tmp / "hong.xlsx"
         hong.write_bytes(b"khong phai zip")
         r2 = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT), str(hong), "-o", str(tmp / "ra2")],
@@ -179,10 +179,10 @@ def main():
         # không chạm hình. Mở lại file bằng LibreOffice thấy mũi tên đầu chỉ ngược lên (Nhập → Mở trang): file thật
         # ghi vậy, script phải đọc đúng như file, không theo ý người vẽ.
         print("File LibreOffice vẽ:")
-        ra3 = tmp / "ra3"
+        out_dir3 = tmp / "ra3"
         r3 = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT), str(HERE / "mau" / "requirement-libreoffice.xlsx"),
-                             "-o", str(ra3)], capture_output=True, text=True, encoding="utf-8")
-        md3 = (ra3 / "hinh-va-chu.md").read_text(encoding="utf-8") if (ra3 / "hinh-va-chu.md").exists() else ""
+                             "-o", str(out_dir3)], capture_output=True, text=True, encoding="utf-8")
+        md3 = (out_dir3 / "hinh-va-chu.md").read_text(encoding="utf-8") if (out_dir3 / "hinh-va-chu.md").exists() else ""
         check("chạy xong, đếm 4 mũi tên nối hình", r3.returncode == 0 and "4 mũi tên nối hình" in r3.stdout)
         for a, b in (("Nhập tên và mật khẩu", "Mở trang Đăng nhập"), ("Nhập tên và mật khẩu", "Đúng tên và mật khẩu?"),
                      ("Đúng tên và mật khẩu?", "Vào Trang chủ"), ("Đúng tên và mật khẩu?", "Báo lỗi R3, đếm số lần sai")):
@@ -192,7 +192,7 @@ def main():
         check("ghi chú ô không in tên mặc định Unknown Author",
               "- `C5`: \"BA: số lần sai cho phép là [N], chờ chốt.\"" in md3)
         check("ảnh ở sheet 2 chép ra kèm mô tả", "mô tả kèm ảnh: \"Flow vẽ sẵn trong ảnh\"" in md3
-              and (ra3 / "anh" / "02-Flow-ảnh-01.png").exists())
+              and (out_dir3 / "anh" / "02-Flow-ảnh-01.png").exists())
         check("mục PDF nhắc soát mũi tên đoán", "có mũi tên nối đoán theo vị trí" in md3)
         if FAILED:
             print(md3)

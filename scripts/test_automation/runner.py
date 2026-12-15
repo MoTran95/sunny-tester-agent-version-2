@@ -52,9 +52,9 @@ def read_smoke_table(cfg):
     seen = {}
     for line in f.read_text(encoding="utf-8").splitlines():
         m_so = re.match(r"^\|\s*(\d+)\s*\|", line)
-        m_ca = re.search(r"\]\(([\w-]+)/test-case\.md#(tc-\d+)\)", line)
-        if m_so and m_ca and m_so.group(1) not in seen:
-            seen[m_so.group(1)] = (m_ca.group(1), m_ca.group(2))
+        m_case = re.search(r"\]\(([\w-]+)/test-case\.md#(tc-\d+)\)", line)
+        if m_so and m_case and m_so.group(1) not in seen:
+            seen[m_so.group(1)] = (m_case.group(1), m_case.group(2))
     return [(number, *seen[number]) for number in sorted(seen, key=int)]
 
 
@@ -77,55 +77,55 @@ def load_script(path):
 
 def run_single_case(browser, cfg, number, feature, case_code, record_video=True):
     label = f"{feature}/{case_code}"
-    kq = CaseResult(case_id=label, smoke_number=number or "")
+    result = CaseResult(case_id=label, smoke_number=number or "")
     path = cfg.project_dir / feature / "auto" / f"{case_code}.py"
     if not path.exists():
-        kq.verdict, kq.reason = results.NO_SCRIPT, f"Chưa có {path.relative_to(config.ROOT)}"
-        return kq
+        result.verdict, result.reason = results.NO_SCRIPT, f"Chưa có {path.relative_to(config.ROOT)}"
+        return result
     start = time.time()
     ctx = None
     mod = None
     try:
         mod = load_script(path)
-        kq.code, kq.title = mod.CASE_INFO.get("code", case_code.upper()), mod.CASE_INFO.get("title", "")
+        result.code, result.title = mod.CASE_INFO.get("code", case_code.upper()), mod.CASE_INFO.get("title", "")
         info = dict(mod.CASE_INFO)
         info.setdefault("record_video", record_video)
-        ctx = Context(cfg, browser, info, kq, f"{feature}-{case_code}")
+        ctx = Context(cfg, browser, info, result, f"{feature}-{case_code}")
         if mod.CASE_INFO.get("ready_account"):
             ctx.verify_account_ready(mod.CASE_INFO["ready_account"])  # ca có nhập sai: chắc tài khoản dùng được, chưa bị chặn
         mod.run(ctx)
-        kq.compute_verdict()
+        result.compute_verdict()
         try:
             ctx.capture_error_screenshots()  # ý sai có khai mark_text → thêm ảnh tô đỏ chỗ lỗi
         except Exception as error:  # noqa: BLE001
             print(f"  (không chụp được ảnh tô đỏ chỗ lỗi: {type(error).__name__}: {error})")
     except SessionExpired as error:
-        kq.verdict, kq.reason = results.NO_VERDICT, f"Phiên hết hạn: {error}. Đăng nhập lại rồi chạy tiếp"
+        result.verdict, result.reason = results.NO_VERDICT, f"Phiên hết hạn: {error}. Đăng nhập lại rồi chạy tiếp"
     except PreconditionNotMet as error:
-        kq.verdict, kq.reason = results.NO_VERDICT, str(error)
+        result.verdict, result.reason = results.NO_VERDICT, str(error)
     except WaitTimeout as error:
-        kq.verdict, kq.reason = results.NO_VERDICT, f"{error}. Xem ảnh, kiểm script hay trang chậm trước khi kết luận"
-        _capture_error_screenshot(ctx, kq)
+        result.verdict, result.reason = results.NO_VERDICT, f"{error}. Xem ảnh, kiểm script hay trang chậm trước khi kết luận"
+        _capture_error_screenshot(ctx, result)
     except Exception as error:  # noqa: BLE001
         first_line = (str(error).splitlines() or [""])[0]
-        kq.verdict, kq.reason = results.NO_VERDICT, f"Lỗi script: {type(error).__name__}: {first_line}"
+        result.verdict, result.reason = results.NO_VERDICT, f"Lỗi script: {type(error).__name__}: {first_line}"
         print(traceback.format_exc())
-        _capture_error_screenshot(ctx, kq)
+        _capture_error_screenshot(ctx, result)
     finally:
         if ctx:
             ctx.line()
             try:
-                ctx.finalize_videos(keep=kq.verdict in (results.FAIL, results.PASS_MINOR_FAIL))
+                ctx.finalize_videos(keep=result.verdict in (results.FAIL, results.PASS_MINOR_FAIL))
             except Exception as error:  # noqa: BLE001
                 print(f"  (không xử lý được video: {type(error).__name__}: {error})")
         if mod is not None:
             for account in mod.CASE_INFO.get("invalidates_sessions", []):
                 session.delete_session(cfg, account)  # phiên đã mất ở máy chủ, đừng dùng lại nhầm
-        kq.seconds = round(time.time() - start, 1)
-    return kq
+        result.seconds = round(time.time() - start, 1)
+    return result
 
 
-def _capture_error_screenshot(ctx, kq):
+def _capture_error_screenshot(ctx, result):
     if ctx is None:
         return
     try:
@@ -218,12 +218,12 @@ def main(argv=None):
             return results.EXIT_SESSION
 
         for number, feature, case_code in entries:
-            kq = run_single_case(browser, cfg, number, feature, case_code, record_video=not args.no_video)
-            if kq.checks:
-                results.print_details(kq)
+            result = run_single_case(browser, cfg, number, feature, case_code, record_video=not args.no_video)
+            if result.checks:
+                results.print_details(result)
             else:
-                print(f"--- {kq.case_id}: {kq.verdict}" + (f" ({kq.reason})" if kq.reason else ""))
-            result_list.append(kq)
+                print(f"--- {result.case_id}: {result.verdict}" + (f" ({result.reason})" if result.reason else ""))
+            result_list.append(result)
         browser.close()
 
     results.print_table(result_list)
@@ -244,7 +244,7 @@ def main(argv=None):
         else:
             import json as _json
             try:
-                run_record = report.add_run(cfg, "smoke", build, [asdict(kq) for kq in result_list], run_by=args.run_by or config.default_author(),
+                run_record = report.add_run(cfg, "smoke", build, [asdict(result) for result in result_list], run_by=args.run_by or config.default_author(),
                                               sources=[str(f.relative_to(config.ROOT))],
                                               conclusion=_json.loads(open(args.conclusion_file, encoding="utf-8").read()))
                 print(f"Đã ghi lượt {run_record['number']} (build {build}): {run_record['verdict']} — xem testing/{cfg.project}/smoke-ket-qua.md và .html")

@@ -35,8 +35,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 BLANK = "……………"
 TOKEN = re.compile(r"\{\{([^{}]+)\}\}")
-GON_SECTIONS = {1, 2, 3, 5, 9, 10}
-KHOA_FILE = Path(__file__).resolve().parents[1] / "references" / "khoa-thong-tin.json"
+SHORT_SECTIONS = {1, 2, 3, 5, 9, 10}
+KEYS_FILE = Path(__file__).resolve().parents[1] / "references" / "khoa-thong-tin.json"
 
 
 # ---------------------------------------------------------------- số liệu từ tài liệu dự án
@@ -219,39 +219,39 @@ def expand(src, info, answers, used):
     return TOKEN.sub(one, src)
 
 
-def load_answers(slug, ten="test-plan"):
-    p = ROOT / "testing" / slug / f"{ten}-thong-tin.json"
+def load_answers(slug, doc_name="test-plan"):
+    p = ROOT / "testing" / slug / f"{doc_name}-thong-tin.json"
     if not p.exists():
         return {}
     data = json.loads(read(p))
     return {k: v for k, v in data.items() if not k.startswith("_")}
 
 
-def render(slug, ten="test-plan"):
-    nguon = ROOT / "testing" / slug / f"{ten}-nguon.txt"
-    if not nguon.exists():
-        sys.exit(f"Chưa có {nguon}. Sao `.claude/skills/tao-test-plan/assets/mau-test-plan-nguon.txt` sang đó rồi điền (xem SKILL.md bước 3).")
+def render(slug, doc_name="test-plan"):
+    source = ROOT / "testing" / slug / f"{doc_name}-nguon.txt"
+    if not source.exists():
+        sys.exit(f"Chưa có {source}. Sao `.claude/skills/tao-test-plan/assets/mau-test-plan-nguon.txt` sang đó rồi điền (xem SKILL.md bước 3).")
     info = facts(slug)
     used = set()
-    src = re.sub(r"\A<!--.*?-->\s*", "", read(nguon), flags=re.S)   # khối chú thích hướng dẫn đầu file nguồn không vào bản sinh
-    text = expand(src, info, load_answers(slug, ten), used)
+    src = re.sub(r"\A<!--.*?-->\s*", "", read(source), flags=re.S)   # khối chú thích hướng dẫn đầu file nguồn không vào bản sinh
+    text = expand(src, info, load_answers(slug, doc_name), used)
     return text.strip("\n") + "\n", info, used   # bỏ cả dòng trống đầu file (sau khi xóa khối chú thích)
 
 
-def short_version(text, ten="test-plan"):
+def short_version(text, doc_name="test-plan"):
     """Giữ phần trước mục 1 (tiêu đề + bảng đầu) và các mục trong GON_SECTIONS, giữ số mục của bản đầy đủ."""
     parts = re.split(r"(?m)^(?=## \d+\. )", text)
-    out = [parts[0].rstrip("\n") + "\n\n*Bản gọn của kế hoạch đầy đủ ([bản đầy đủ](" + ten + ".md)); các mục giữ số của bản đầy đủ để dễ đối chiếu.*\n"]
+    out = [parts[0].rstrip("\n") + "\n\n*Bản gọn của kế hoạch đầy đủ ([bản đầy đủ](" + doc_name + ".md)); các mục giữ số của bản đầy đủ để dễ đối chiếu.*\n"]
     for p in parts[1:]:
         n = int(re.match(r"## (\d+)\.", p).group(1))
-        if n in GON_SECTIONS:
+        if n in SHORT_SECTIONS:
             out.append(p.rstrip("\n") + "\n")
     return "\n".join(out)
 
 
 # ---------------------------------------------------------------- phiếu thông tin
-def question_form(slug, used_keys, answers, ten="test-plan"):
-    meta = json.loads(read(KHOA_FILE))
+def question_form(slug, used_keys, answers, doc_name="test-plan"):
+    meta = json.loads(read(KEYS_FILE))
     groups = {"A": "A. Yêu cầu của đợt test", "B": "B. Tiêu chí kết thúc (do sếp hoặc công ty quyết)", "C": "C. Người và lịch", "D": "D. Môi trường và công cụ", "Z": "Khác"}
     by_group = {}
     for k in sorted(used_keys, key=lambda x: (meta.get(x, {}).get("thu_tu", 999), x)):
@@ -275,12 +275,12 @@ input{{width:100%;box-sizing:border-box;margin-top:4px;padding:9px 12px;border:1
 button{{padding:10px 20px;border:0;border-radius:999px;background:#d9603f;color:#fff;font:600 16px inherit;cursor:pointer}}
 </style></head><body><main><h1>Phiếu thông tin cho test plan</h1>
 <p class="n">Dự án: <b>{e(slug)}</b>. Điền những gì bạn đã biết, chỗ nào chưa biết thì để trống (test plan sẽ giữ ô trống để điền sau).</p>
-<p class="n">Bấm <b>Tải file</b>, lưu file <code>{e(ten)}-thong-tin.json</code> vào thư mục <code>testing/{e(slug)}/</code> rồi nhờ Claude chạy lại test plan (hoặc tự chạy lệnh sinh).</p>
+<p class="n">Bấm <b>Tải file</b>, lưu file <code>{e(doc_name)}-thong-tin.json</code> vào thư mục <code>testing/{e(slug)}/</code> rồi nhờ Claude chạy lại test plan (hoặc tự chạy lệnh sinh).</p>
 {''.join(body)}
 <p><button type="button" id="tai">Tải file</button></p></main>
 <script>document.getElementById('tai').onclick=function(){{var o={{}};document.querySelectorAll('input[data-k]').forEach(function(i){{var v=i.value.trim();if(v)o[i.dataset.k]=v}});
-var b=new Blob([JSON.stringify(o,null,2)],{{type:'application/json'}});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='{ten}-thong-tin.json';a.click()}};</script></body></html>"""
-    out = ROOT / "testing" / slug / f"{ten}-phieu.html"
+var b=new Blob([JSON.stringify(o,null,2)],{{type:'application/json'}});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='{doc_name}-thong-tin.json';a.click()}};</script></body></html>"""
+    out = ROOT / "testing" / slug / f"{doc_name}-phieu.html"
     out.write_text(page, encoding="utf-8")
     return out
 
@@ -304,7 +304,7 @@ def main():
         print(f"Đã tạo {dst} từ khuôn. Thay các chỗ <…> bằng nội dung từ tài liệu dự án.")
         return 0
     if a.lenh == "dat":
-        meta = json.loads(read(KHOA_FILE))
+        meta = json.loads(read(KEYS_FILE))
         jf = pdir / f"{a.ten}-thong-tin.json"
         cur = json.loads(read(jf)) if jf.exists() else {}
         if not a.pairs:

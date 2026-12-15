@@ -102,13 +102,13 @@ def markers(slug, names, env_example, root=ROOT):
         if len(d) >= 12:  # tên thư mục tính năng đủ dài để không trùng từ chung (bỏ qua kiểu `dang-nhap`)
             found.append((f"thư mục tính năng {d}", _word(d)))
     try:
-        ten_tn = json.loads(read(os.path.join(proj, "ten-tinh-nang.json")) or "{}")
+        feature_names = json.loads(read(os.path.join(proj, "ten-tinh-nang.json")) or "{}")
     except ValueError:
-        ten_tn = {}
-    for ten in ten_tn.values():
-        ten = str(ten).strip()
-        if len(ten) >= 12 and "<" not in ten:
-            found.append((f"tên tính năng '{ten}'", _word(ten)))
+        feature_names = {}
+    for display_name in feature_names.values():
+        display_name = str(display_name).strip()
+        if len(display_name) >= 12 and "<" not in display_name:
+            found.append((f"tên tính năng '{display_name}'", _word(display_name)))
     if not prefix:
         prefix = slug.upper().replace("-", "_")
     found.append(("tiền tố .env", re.compile(r"(?<![\w])" + re.escape(prefix) + r"_")))

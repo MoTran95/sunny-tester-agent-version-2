@@ -22,13 +22,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, '..', 'assets')
 
 # ---------- bảng màu đã chốt (khớp assets/giao-dien-chuan.css) ----------
-VAI_TRO = {   # màu đậm (viền/chữ/nhãn), màu nền nhạt
+ROLES = {   # màu đậm (viền/chữ/nhãn), màu nền nhạt
     'p1': ('#177a5c', '#e3f4ed'), 'p2': ('#b7791f', '#fbf0dc'), 'p3': ('#2b6cb0', '#e4eefa'),
     'p4': ('#b83280', '#fbe7f1'), 'p5': ('#2c7a7b', '#e0f2f1'),
     'ext': ('#6b46c1', '#efe9fb'), 'sys': ('#4a5568', '#eef1f4'),
 }
 BRAND = '#0b5d4e'
-KIEU_TT = {   # kiểu ô trạng thái: nền, viền, chữ
+STATE_STYLES = {   # kiểu ô trạng thái: nền, viền, chữ
     'xam': ('#eef1f4', '#6b7a86', '#33414d'), 'xanh': ('#e4eefa', '#2b6cb0', '#2b6cb0'),
     'ok': ('#dcf3e7', '#146c43', '#146c43'), 'loi': ('#ffe3e8', '#a3123a', '#a3123a'),
     'cho': ('#fff0cf', '#b7791f', '#8a5a00'), 'tim': ('#efe9fb', '#6b46c1', '#6b46c1'),
@@ -46,7 +46,7 @@ def tw(s, size, weight=400):
     tbl = _W['700' if weight >= 650 else '600' if weight >= 550 else '400']
     return sum(tbl.get(ch, 1000 if ord(ch) > 0x2600 else 600) for ch in s) * size / 1000.0
 
-CANH_BAO = []
+WARNINGS = []
 
 def esc(s):
     return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
@@ -97,9 +97,9 @@ def line(x1, y1, x2, y2, mid, ret=False, width=2):
             % (n(x1), n(y1), n(x2), n(y2), ARROW, width, mid))
 
 def color_of(key):
-    if key not in VAI_TRO:
-        raise ValueError('màu "%s" không có trong bảng màu chuẩn (dùng: %s)' % (key, ', '.join(VAI_TRO)))
-    return VAI_TRO[key]
+    if key not in ROLES:
+        raise ValueError('màu "%s" không có trong bảng màu chuẩn (dùng: %s)' % (key, ', '.join(ROLES)))
+    return ROLES[key]
 
 def lines_of(v):
     if v is None: return []
@@ -190,8 +190,8 @@ def draw_overview(d, mid):
         for s in ext_steps[e['id']]:
             slots.append(hh)
             hh += 64 if (s.get('tra-ve') or s.get('ghi-chu-nho')) else 30
-        nd = len(lines_of(e.get('mo-ta')))
-        eh = max(100, hh + 26, 60 + 18 * max(nd - 1, 0) + 40)
+        n_desc = len(lines_of(e.get('mo-ta')))
+        eh = max(100, hh + 26, 60 + 18 * max(n_desc - 1, 0) + 40)
         ext_boxes.append([e, eh, slots])
     if ext_boxes:
         tot = sum(b[1] for b in ext_boxes)
@@ -204,7 +204,7 @@ def draw_overview(d, mid):
     else:
         exts_bottom = 0
     for e, eh, slots, top in ext_boxes:
-        dark, light = VAI_TRO['ext']
+        dark, light = ROLES['ext']
         body.append('<rect x="%s" y="%s" width="%s" height="%s" rx="14" fill="%s" stroke="%s" stroke-width="2.5"/>' % (n(ex), n(top), n(ew), n(eh), light, dark))
         body.append(text(ex + ew / 2, top + 36, e['ten'], 19, dark, 700, 'middle'))
         for i, v in enumerate(lines_of(e.get('mo-ta'))):
@@ -359,11 +359,11 @@ def draw_state(d, mid):
         for k in ('tu', 'den'):
             if t.get(k) not in by: raise ValueError('mũi tên %s: không có trạng thái "%s"' % (t.get('so'), t.get(k)))
     for s in sts:
-        if s.get('kieu', 'xam') not in KIEU_TT:
-            raise ValueError('trạng thái "%s": kiểu "%s" không có (dùng: %s)' % (s['ten'], s.get('kieu'), ', '.join(KIEU_TT)))
-        dong = lines_of(s.get('dong'))       # dòng phụ dưới tên (thường dùng cho ô 'ngoai')
-        s['_w'] = max([130, tw(s['ten'], 17 if not dong else 14, 700) + 44] + [tw(x, 13) + 40 for x in dong])
-        s['_h'] = 56 if not dong else 50 + 22 * len(dong)
+        if s.get('kieu', 'xam') not in STATE_STYLES:
+            raise ValueError('trạng thái "%s": kiểu "%s" không có (dùng: %s)' % (s['ten'], s.get('kieu'), ', '.join(STATE_STYLES)))
+        sub_lines = lines_of(s.get('dong'))       # dòng phụ dưới tên (thường dùng cho ô 'ngoai')
+        s['_w'] = max([130, tw(s['ten'], 17 if not sub_lines else 14, 700) + 44] + [tw(x, 13) + 40 for x in sub_lines])
+        s['_h'] = 56 if not sub_lines else 50 + 22 * len(sub_lines)
     ncol = max(s['cot'] for s in sts) + 1
     colw = [max([s['_w'] for s in sts if s['cot'] == k] + [130]) for k in range(ncol)]
     colx = [20]
@@ -384,13 +384,13 @@ def draw_state(d, mid):
     notes = []
     right = 0
     for s in sts:
-        fill, stroke, ink = KIEU_TT[s.get('kieu', 'xam')]
+        fill, stroke, ink = STATE_STYLES[s.get('kieu', 'xam')]
         dash = ' stroke-dasharray="6 4"' if s.get('kieu') == 'ngoai' else ''
         boxes.append('<rect x="%s" y="%s" width="%s" height="%s" rx="12" fill="%s" stroke="%s" stroke-width="2.5"%s/>' % (n(s['_x']), n(s['_y']), n(s['_w']), n(s['_h']), fill, stroke, dash))
-        dong = lines_of(s.get('dong'))
-        if dong:
+        sub_lines = lines_of(s.get('dong'))
+        if sub_lines:
             boxes.append('<text x="%s" y="%s" font-size="14" fill="%s" stroke="none">%s</text>' % (n(s['_cx']), n(s['_y'] + 30), ink, esc(s['ten'])))
-            for i, x in enumerate(dong):
+            for i, x in enumerate(sub_lines):
                 boxes.append('<text x="%s" y="%s" font-size="13" font-weight="400" fill="%s" stroke="none">%s</text>' % (n(s['_cx']), n(s['_y'] + 30 + 22 * (i + 1)), ink, rich(x)))
         else:
             boxes.append('<text x="%s" y="%s" fill="%s" stroke="none">%s</text>' % (n(s['_cx']), n(s['_y'] + 35), ink, esc(s['ten'])))
@@ -466,8 +466,8 @@ def draw_state(d, mid):
         p2 = (b['_cx'], max(a['_y'] + a['_h'] + 24, b['_y'] + b['_h'] + 60))
         p3 = (b['_cx'], b['_y'] + b['_h'] + 2)
         add(t, '<path d="M%s %s C %s %s, %s %s, %s %s"/>' % tuple(n(v) for v in (*p0, *p1, *p2, *p3)))
-        def bez(tt):
-            return tuple((1 - tt) ** 3 * p0[k] + 3 * (1 - tt) ** 2 * tt * p1[k] + 3 * (1 - tt) * tt ** 2 * p2[k] + tt ** 3 * p3[k] for k in (0, 1))
+        def bez(status):
+            return tuple((1 - status) ** 3 * p0[k] + 3 * (1 - status) ** 2 * status * p1[k] + 3 * (1 - status) * status ** 2 * p2[k] + status ** 3 * p3[k] for k in (0, 1))
         bp = bez(0.62); lp = bez(0.4)
         num(bp[0], bp[1], t)
         if t.get('nhan'): labels.append(text(lp[0], lp[1] + 20, t['nhan'], 13, anchor='middle'))
@@ -486,16 +486,16 @@ def draw_state(d, mid):
     return svg_wrap(W, H, d.get('mo-ta', 'Sơ đồ trạng thái'), body)
 
 
-VE = {'tong-quan': draw_overview, 'tuan-tu': draw_sequence, 'trang-thai': draw_state}
+DRAWERS = {'tong-quan': draw_overview, 'tuan-tu': draw_sequence, 'trang-thai': draw_state}
 
 def draw(path, mid=None):
     """Đọc file JSON và trả về chuỗi <svg>. mid: tiền tố id mũi tên (phải khác nhau giữa các sơ đồ trong 1 trang)."""
     d = json.load(io.open(path, encoding='utf-8'))
-    loai = d.get('loai')
-    if loai not in VE:
-        raise ValueError('%s: "loai" phải là một trong %s' % (path, ', '.join(VE)))
+    kind = d.get('loai')
+    if kind not in DRAWERS:
+        raise ValueError('%s: "loai" phải là một trong %s' % (path, ', '.join(DRAWERS)))
     mid = mid or 'm' + re.sub(r'\W', '', os.path.splitext(os.path.basename(path))[0])
-    return VE[loai](d, mid)
+    return DRAWERS[kind](d, mid)
 
 
 def preview_page(svgs):
@@ -503,7 +503,7 @@ def preview_page(svgs):
     import giao_dien
     divs = '\n'.join('<h3>%s</h3><div class="diag">%s</div>' % (esc(t), s) for t, s in svgs)
     page = '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Xem thử sơ đồ</title>%s</head><body><div class="wrapper">%s</div></body></html>' % (giao_dien.std_block(), divs)
-    return giao_dien.embed_fonts(page, CANH_BAO)
+    return giao_dien.embed_fonts(page, WARNINGS)
 
 
 if __name__ == '__main__':
@@ -516,5 +516,5 @@ if __name__ == '__main__':
     for i, p in enumerate(a.json):
         out.append((os.path.basename(p), draw(p, 'm%d' % i)))
     io.open(a.out, 'w', encoding='utf-8').write(preview_page(out))
-    for w in CANH_BAO: print('Cảnh báo:', w)
+    for w in WARNINGS: print('Cảnh báo:', w)
     print('Đã vẽ %d sơ đồ → %s' % (len(out), a.out))

@@ -55,9 +55,9 @@ def main():
         if not hits:
             print(f"{target}: chưa có bug nào nhắc test case này → tạo bug mới.")
         for code, st, title in hits:
-            mo = st != "Đóng"
-            any_open |= mo
-            hint = ("ĐANG MỞ: lỗi cùng chỗ thì nối bug này, không tạo mới" if mo
+            is_open = st != "Đóng"
+            any_open |= is_open
+            hint = ("ĐANG MỞ: lỗi cùng chỗ thì nối bug này, không tạo mới" if is_open
                     else "đã Đóng: lỗi quay lại thì đề xuất Mở lại bug này (hỏi người dùng)")
             print(f"{target}: {code} [{st}] {title[:100]} → {hint}")
         known = [l for l in smoke_text.splitlines() if f"{feature}/test-case.md#{tc.lower()}" in l and "lỗi đã biết" in l.lower()]

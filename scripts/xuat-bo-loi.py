@@ -31,14 +31,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARK = ".bo-loi-xuat"
 TEXT_EXT = (".md", ".json", ".py", ".txt", ".csv", ".css", ".js", ".html", ".sh", ".yml", ".yaml", ".toml", ".cfg", ".ini")
 TEXT_NAMES = {".gitignore", ".gitattributes", ".env.example", "pre-commit", "CLAUDE.md", "README.md"}
-REMOTE_TRONG = "<địa-chỉ-repo-của-bạn>"
+REMOTE_PLACEHOLDER = "<địa-chỉ-repo-của-bạn>"
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 _spec = importlib.util.spec_from_file_location("kiem_tra_lan_du_an", os.path.join(ROOT, "scripts", "kiem-tra-lan-du-an.py"))
-lan = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(lan)
+leak_checker = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(leak_checker)
 
 
 def is_text(path):
@@ -56,7 +56,7 @@ def git(*args, cwd=ROOT):
 
 def files_to_export(cfg, slugs):
     """Đường dẫn tương đối (dấu /) của mọi file thuộc bộ lõi, mọi định dạng."""
-    proj = {f"{d}/{s}" for d in lan.PROJECT_DIRS for s in slugs}
+    proj = {f"{d}/{s}" for d in leak_checker.PROJECT_DIRS for s in slugs}
     out = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
         rel_dir = os.path.relpath(dirpath, ROOT).replace(os.sep, "/")
@@ -64,13 +64,13 @@ def files_to_export(cfg, slugs):
         keep = []
         for d in dirnames:
             r = f"{rel_dir}/{d}" if rel_dir else d
-            if d in lan.SKIP_DIRS or r in proj or lan._match_rel(r, cfg["khong_xuat"]):
+            if d in leak_checker.SKIP_DIRS or r in proj or leak_checker._match_rel(r, cfg["khong_xuat"]):
                 continue
             keep.append(d)
         dirnames[:] = sorted(keep)
         for name in sorted(filenames):
             r = f"{rel_dir}/{name}" if rel_dir else name
-            if not lan._match_rel(r, cfg["khong_xuat"]) and not name.endswith((".pyc", ".pyo")):
+            if not leak_checker._match_rel(r, cfg["khong_xuat"]) and not name.endswith((".pyc", ".pyo")):
                 out.append(r)
     return out
 
@@ -107,18 +107,18 @@ def cat_overview(text, slugs):
 
 def kit_project_parts(kit):
     """Phần dự án RIÊNG của bộ lõi (người dùng bộ lõi tự tạo) trong 3 file chỉ mục, để giữ lại khi cập nhật."""
-    slugs = lan.projects(kit)
+    slugs = leak_checker.projects(kit)
     keep = {"overview": [], "memory": [], "env": []}
     if not slugs:
         return keep
-    ov = lan.read(os.path.join(kit, "memories", "project", "overview.md")).replace("\r\n", "\n")
+    ov = leak_checker.read(os.path.join(kit, "memories", "project", "overview.md")).replace("\r\n", "\n")
     keep["overview"] = [l for l in ov.split("\n") if any(l.startswith(f"| `{s}` |") for s in slugs)]
-    mm = lan.read(os.path.join(kit, "memories", "MEMORY.md")).replace("\r\n", "\n")
+    mm = leak_checker.read(os.path.join(kit, "memories", "MEMORY.md")).replace("\r\n", "\n")
     for sec in re.split(r"\n(?=## )", mm):
         m = re.match(r"## Dự án `([^`]+)`", sec)
         if m and m.group(1) in slugs:
             keep["memory"].append(sec.rstrip())
-    env = lan.read(os.path.join(kit, ".env.example")).replace("\r\n", "\n")
+    env = leak_checker.read(os.path.join(kit, ".env.example")).replace("\r\n", "\n")
     for blk in re.split(r"\n(?=# Dự án )", env):
         m = re.match(r"# Dự án (\S+)", blk)
         if m and m.group(1) in slugs:
@@ -146,7 +146,7 @@ def put_back(kit, keep):
         io.open(p, "w", encoding="utf-8", newline="\n").write(s + "\n\n" + "\n\n".join(keep["env"]) + "\n")
     n = sum(len(v) for v in keep.values())
     if n:
-        print(f"giữ phần dự án riêng của bộ lõi trong file chỉ mục: {', '.join(lan.projects(kit))}")
+        print(f"giữ phần dự án riêng của bộ lõi trong file chỉ mục: {', '.join(leak_checker.projects(kit))}")
 
 
 def main():
@@ -169,8 +169,8 @@ def main():
             sys.exit(f"{kit} không trống và không phải bộ lõi đã xuất (thiếu {MARK}). Chọn thư mục trống để không ghi đè dữ liệu lạ.")
         old_files = json.load(io.open(mark_p, encoding="utf-8")).get("files", [])
 
-    cfg = lan.load_cfg(ROOT)
-    slugs = lan.projects(ROOT)
+    cfg = leak_checker.load_cfg(ROOT)
+    slugs = leak_checker.projects(ROOT)
     rieng = kit_project_parts(kit) if old_files else {"overview": [], "memory": [], "env": []}
     files = files_to_export(cfg, slugs)
     _, remote = git("remote", "get-url", "origin")
@@ -203,7 +203,7 @@ def main():
         elif r == "memories/project/overview.md":
             s = cat_overview(s, slugs)
         if remote:
-            s = s.replace(remote, REMOTE_TRONG)
+            s = s.replace(remote, REMOTE_PLACEHOLDER)
         if src_name != kit_name and len(src_name) >= 6:
             s = s.replace(src_name, kit_name)
         io.open(dst, "w", encoding="utf-8", newline="").write(s.replace("\n", nl))
@@ -248,21 +248,21 @@ def main():
     problems = []
     kit_files = [os.path.join(dp, f) for dp, dn, fn in os.walk(kit) if ".git" not in dp.split(os.sep) for f in fn]
     kit_text = [p for p in kit_files if is_text(p)]
-    markers = lan.all_markers(ROOT)
-    markers["(cá nhân)"] = lan.personal_markers(ROOT)
-    for f, line, label, slug in lan.scan(kit_text, markers, root=kit):
+    markers = leak_checker.all_markers(ROOT)
+    markers["(cá nhân)"] = leak_checker.personal_markers(ROOT)
+    for f, line, label, slug in leak_checker.scan(kit_text, markers, root=kit):
         problems.append(f"{'thông tin cá nhân' if slug == '(cá nhân)' else 'dự án `' + slug + '`'} ({label}): {f}:{line}")
     # file nội dung không xuất (bỏ file riêng của máy như .env, settings.local.json: nhắc tới chúng là bình thường)
     for p in kit_text:
         if os.path.relpath(p, kit).replace(os.sep, "/") in ("scripts/bo-loi.json", MARK):
             continue   # file cấu hình ranh giới vốn liệt kê file không xuất
-        text = lan.read(p)
+        text = leak_checker.read(p)
         for e in excluded:
             i = text.find(e)
             if i >= 0:
                 problems.append(f"còn nhắc file không xuất `{e}`: {os.path.relpath(p, kit)}:{text.count(chr(10), 0, i) + 1}")
     for r in files:  # chốt chặn cuối: file riêng của máy không bao giờ được xuất
-        if lan._match_rel(r, [".env", ".du-an-hien-tai", ".nguoi-test", ".phien-dang-nhap/", ".claude/settings.local.json"]):
+        if leak_checker._match_rel(r, [".env", ".du-an-hien-tai", ".nguoi-test", ".phien-dang-nhap/", ".claude/settings.local.json"]):
             problems.append(f"file riêng của máy lọt vào bộ lõi: {r}")
 
     # 5. Ghi dấu bộ lõi (danh sách file do lần xuất này tạo: file chép + trang HTML sinh từ md chép) + git.

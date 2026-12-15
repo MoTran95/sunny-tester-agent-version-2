@@ -29,7 +29,7 @@ def main():
     if len(argv) < 3:
         print(__doc__)
         return 2
-    slug, ten = argv[1].strip(), argv[2].strip()
+    slug, display_name = argv[1].strip(), argv[2].strip()
     url = argv[3].strip() if len(argv) > 3 else ""
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
         print("LỖI: slug phải là kebab-case, chữ thường không dấu, ví dụ shop-online")
@@ -76,11 +76,11 @@ def main():
 
     env_example = os.path.join(ROOT, ".env.example")
     if os.path.exists(env_example):
-        mau = io.open(env_example, encoding="utf-8").read()
-        if f"{prefix}_URL" not in mau:
-            khoi = f"# Dự án {slug}\n{prefix}_URL=\n{prefix}_<MÃ TÀI KHOẢN>_USER=\n{prefix}_<MÃ TÀI KHOẢN>_PASSWORD=\n"
-            mau = mau.rstrip("\n") + "\n\n" + khoi
-            io.open(env_example, "w", encoding="utf-8", newline="\n").write(mau)
+        example = io.open(env_example, encoding="utf-8").read()
+        if f"{prefix}_URL" not in example:
+            block = f"# Dự án {slug}\n{prefix}_URL=\n{prefix}_<MÃ TÀI KHOẢN>_USER=\n{prefix}_<MÃ TÀI KHOẢN>_PASSWORD=\n"
+            example = example.rstrip("\n") + "\n\n" + block
+            io.open(env_example, "w", encoding="utf-8", newline="\n").write(example)
             print("thêm khối khóa mẫu vào .env.example")
 
     mem_dir = os.path.join(ROOT, "memories", "modules", slug)
@@ -89,8 +89,8 @@ def main():
     if os.path.exists(ov):
         print("đã có, giữ nguyên:", os.path.relpath(ov, ROOT))
     else:
-        io.open(ov, "w", encoding="utf-8", newline="\n").write(f"""# {ten} — tổng quan
-Đọc khi: đầu tiên khi làm {ten} (`.du-an-hien-tai` = {slug}). Ngày tạo: {today}.
+        io.open(ov, "w", encoding="utf-8", newline="\n").write(f"""# {display_name} — tổng quan
+Đọc khi: đầu tiên khi làm {display_name} (`.du-an-hien-tai` = {slug}). Ngày tạo: {today}.
 
 ## Hệ thống
 - URL: {url or "_chưa có, hỏi người dùng_"}
@@ -112,20 +112,20 @@ _Điền khi có._
 """)
         print("tạo:", os.path.relpath(ov, ROOT))
 
-    tn = os.path.join(mem_dir, "tu-ngu-cau-hoi-ba.md")
-    if not os.path.exists(tn):
-        noi_dung = (
-            f"# {ten} — từ đã chốt cho câu hỏi BA\n"
-            f"Đọc khi: viết câu hỏi BA cho {ten} (quy ước chung: `conventions/ba-question-wording.md`). "
+    glossary_path = os.path.join(mem_dir, "tu-ngu-cau-hoi-ba.md")
+    if not os.path.exists(glossary_path):
+        glossary_text = (
+            f"# {display_name} — từ đã chốt cho câu hỏi BA\n"
+            f"Đọc khi: viết câu hỏi BA cho {display_name} (quy ước chung: `conventions/ba-question-wording.md`). "
             "**Bảng trống**: chỉ ghi từ người dùng hoặc BA của dự án này đã chốt; KHÔNG lấy từ dự án khác.\n\n"
             "| Khái niệm | Dùng | Tránh |\n|---|---|---|\n")
-        io.open(tn, "w", encoding="utf-8", newline="\n").write(noi_dung)
-        print("tạo:", os.path.relpath(tn, ROOT))
+        io.open(glossary_path, "w", encoding="utf-8", newline="\n").write(glossary_text)
+        print("tạo:", os.path.relpath(glossary_path, ROOT))
 
     pov = os.path.join(ROOT, "memories", "project", "overview.md")
     text = io.open(pov, encoding="utf-8").read()
     if f"| `{slug}` |" not in text:
-        row = f"| `{slug}` | {ten} | [../modules/{slug}/overview.md](../modules/{slug}/overview.md) |"
+        row = f"| `{slug}` | {display_name} | [../modules/{slug}/overview.md](../modules/{slug}/overview.md) |"
         lines = text.split("\n")
         rows = [i for i, l in enumerate(lines) if l.startswith("| `")]
         if rows:

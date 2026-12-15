@@ -56,14 +56,14 @@ def find_supported_python():
     """Lệnh Python 3.10–3.14 để tạo venv: Python đang chạy nếu hợp lệ, không thì tìm bản khác trên máy."""
     if is_supported(sys.version_info[:2]):
         return [sys.executable]
-    ung_vien = []
+    python_candidates = []
     for minor in range(PY_MAX[1], PY_MIN[1] - 1, -1):
         if IS_WINDOWS and shutil.which("py"):
-            ung_vien.append(["py", f"-3.{minor}"])
+            python_candidates.append(["py", f"-3.{minor}"])
         exe = shutil.which(f"python3.{minor}")
         if exe:
-            ung_vien.append([exe])
-    for cmd in ung_vien:
+            python_candidates.append([exe])
+    for cmd in python_candidates:
         if is_supported(python_version(cmd)):
             return cmd
     return None
@@ -90,21 +90,21 @@ def main():
     if any(a in ("-h", "--help") for a in sys.argv[1:]):
         print(__doc__)
         return 0
-    py_tao = find_supported_python()
-    if py_tao is None:
+    python_for_venv = find_supported_python()
+    if python_for_venv is None:
         print(f"Python đang chạy là {sys.version.split()[0]}. Thư viện đọc file Office/PDF (MarkItDown) cần Python 3.10 đến 3.14,"
               " và script không tìm thấy bản nào như vậy trên máy.")
         print("Cách sửa: cài thêm Python 3.14 (hoặc 3.13) từ python.org, KHÔNG cần gỡ bản đang có,"
               " rồi chạy lại lệnh này. Windows: khi cài, tick \"Add python.exe to PATH\" và giữ \"py launcher\".")
         return 1
-    ver_tao = python_version(py_tao)
-    ten_tao = " ".join(py_tao) if py_tao != [sys.executable] else f"Python {sys.version.split()[0]}"
-    print(f"1. Tạo venv .venv ({platform.system()}, {ten_tao}, bản {ver_tao[0]}.{ver_tao[1]})")
+    venv_version = python_version(python_for_venv)
+    venv_python_name = " ".join(python_for_venv) if python_for_venv != [sys.executable] else f"Python {sys.version.split()[0]}"
+    print(f"1. Tạo venv .venv ({platform.system()}, {venv_python_name}, bản {venv_version[0]}.{venv_version[1]})")
     if venv_python().exists() and not is_supported(python_version([str(venv_python())])):
         print("  .venv cũ dùng Python không hợp (cần 3.10–3.14): xóa để tạo lại")
         shutil.rmtree(ROOT / ".venv")
     if not venv_python().exists():
-        if run(py_tao + ["-m", "venv", ".venv"]).returncode != 0:
+        if run(python_for_venv + ["-m", "venv", ".venv"]).returncode != 0:
             print("Không tạo được venv. Linux có thể cần: sudo apt install python3-venv")
             return 1
     print("2. Cài thư viện (cần mạng, vài phút)")

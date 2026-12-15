@@ -62,38 +62,38 @@ class CaseResult:
             self.verdict, self.reason = PASS, ""
 
 
-def print_details(kq):
-    print(f"--- {kq.case_id} {kq.title} ---")
+def print_details(result):
+    print(f"--- {result.case_id} {result.title} ---")
     for kind, label in (("main", "Ý chính"), ("minor", "Ý phụ")):
-        entries = [k for k in kq.checks if k.kind == kind]
+        entries = [k for k in result.checks if k.kind == kind]
         if entries:
             print(f"{label}:")
             for k in entries:
                 print(f"  [{'ĐẠT' if k.passed else 'KHÔNG ĐẠT'}] {k.title}" + (f" — {k.note}" if k.note else ""))
-    for a in kq.images:
+    for a in result.images:
         print(f"Ảnh: {a}")
-    for a in kq.videos:
+    for a in result.videos:
         print(f"Video: {a}")
-    for a in kq.error_images:
-        print(f"Ảnh tô đỏ chỗ lỗi: {a}" + (f" — {kq.error_image_captions[a]}" if a in kq.error_image_captions else ""))
-    print(f"KẾT LUẬN: {kq.verdict}" + (f" ({kq.reason})" if kq.reason else ""))
+    for a in result.error_images:
+        print(f"Ảnh tô đỏ chỗ lỗi: {a}" + (f" — {result.error_image_captions[a]}" if a in result.error_image_captions else ""))
+    print(f"KẾT LUẬN: {result.verdict}" + (f" ({result.reason})" if result.reason else ""))
 
 
 def print_table(entries):
     print("\n| # smoke | Ca | Kết luận | Ghi chú |")
     print("|---|---|---|---|")
-    for kq in entries:
-        print(f"| {kq.smoke_number or '-'} | {kq.case_id} | {kq.verdict} | {kq.reason} |")
+    for result in entries:
+        print(f"| {result.smoke_number or '-'} | {result.case_id} | {result.verdict} | {result.reason} |")
     counts = {}
-    for kq in entries:
-        counts[kq.verdict] = counts.get(kq.verdict, 0) + 1
+    for result in entries:
+        counts[result.verdict] = counts.get(result.verdict, 0) + 1
     print("\nTổng: " + ", ".join(f"{v} {k}" for k, v in counts.items()))
 
 
 def exit_code(entries):
-    if any(kq.verdict == FAIL for kq in entries):
+    if any(result.verdict == FAIL for result in entries):
         return EXIT_FAIL
-    if any(kq.verdict in (NO_VERDICT, NO_SCRIPT) for kq in entries):
+    if any(result.verdict in (NO_VERDICT, NO_SCRIPT) for result in entries):
         return EXIT_NO_VERDICT
     return EXIT_OK
 
@@ -104,7 +104,7 @@ def write_json(cfg, entries):
     content = {
         "project": cfg.project,
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "results": [asdict(kq) for kq in entries],
+        "results": [asdict(result) for result in entries],
     }
     f.write_text(json.dumps(content, ensure_ascii=False, indent=2), encoding="utf-8")
     return f

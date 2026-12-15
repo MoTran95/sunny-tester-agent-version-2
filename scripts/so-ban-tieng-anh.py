@@ -36,7 +36,7 @@ COMMENT = re.compile(r"<!--.*?-->", re.S)
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 ANCHOR = re.compile(r'<a id="([^"]+)"></a>')
 TAG = re.compile(r"<[^>\n]+>")
-VIET = re.compile(r"[ăâđêôơưàáạảãầấậẩẫằắặẳẵèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]", re.I)
+VIETNAMESE_CHARS = re.compile(r"[ăâđêôơưàáạảãầấậẩẫằắặẳẵèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]", re.I)
 BOLD_START = re.compile(r"^\s*\*\*([^*]+?)\.?\*\*")
 NUMBERED = re.compile(r"^(\d+\.\s+)?(.*)$")
 STARTS_WITH_VALUE = ("Tần suất",)
@@ -238,10 +238,10 @@ def compare(src, dst):
     if headings(en) != expected:
         errors.append(f"tên mục hoặc thứ tự khác bảng thuật ngữ.\n      cần: {expected}\n      đang: {headings(en)}")
 
-    vt, et = tables(COMMENT.sub(" ", vn)), tables(COMMENT.sub(" ", en))
-    if len(vt) != len(et):
-        errors.append(f"số bảng lệch: bản gốc {len(vt)}, bản Anh {len(et)}")
-    for n, ((vh, vrows), (eh, erows)) in enumerate(zip(vt, et), 1):
+    vn_tables, et = tables(COMMENT.sub(" ", vn)), tables(COMMENT.sub(" ", en))
+    if len(vn_tables) != len(et):
+        errors.append(f"số bảng lệch: bản gốc {len(vn_tables)}, bản Anh {len(et)}")
+    for n, ((vh, vrows), (eh, erows)) in enumerate(zip(vn_tables, et), 1):
         want = []
         for c in vh:
             w = "" if not c else (lookup(c, columns) or lookup(c, values))
@@ -309,7 +309,7 @@ def compare(src, dst):
                         errors.append(f"mục {eh} phải bắt đầu bằng '{values[k]}' (bản gốc: '{k}')")
                     break
 
-    left = [line.strip() for line in plain(en_c).splitlines() if VIET.search(line)]
+    left = [line.strip() for line in plain(en_c).splitlines() if VIETNAMESE_CHARS.search(line)]
     if left:
         errors.append("còn chữ Việt ngoài ngoặc kép/`...` (chữ giao diện thì đặt trong ngoặc kép):\n      "
                       + "\n      ".join(x[:150] for x in left[:5]))

@@ -31,9 +31,9 @@ import sys
 BT = chr(96)
 SPLIT = re.compile(r"(?<!\\)\|")
 SEP = re.compile(r"^\|\s*:?-{2,}")
-DEFAULT_TU_CAM = ["tiến hành", "nhằm", "đối với", "dựa trên", "thực hiện việc", "kết quả mong đợi"]
+DEFAULT_BANNED_WORDS = ["tiến hành", "nhằm", "đối với", "dựa trên", "thực hiện việc", "kết quả mong đợi"]
 INTERNAL_CODE = re.compile(r"\b(?:CH|KN)-\d\d\b|\bM\d\d\b|\bR\d\d\b")
-NHOM = {"A": "🚨 Hỏi BA ngay", "B": "📋 Hỏi BA sau (gom lại)", "C": "🔍 Tự kiểm tra trên hệ thống trước"}
+GROUPS = {"A": "🚨 Hỏi BA ngay", "B": "📋 Hỏi BA sau (gom lại)", "C": "🔍 Tự kiểm tra trên hệ thống trước"}
 TITLE_IN_CELL = re.compile(r"\*\*([ABC]\d+)\. (.+?)\*\* \(([^)]*\)?)\)")
 OLD_FIELDS = re.compile(r"\*\*(Hỏi|Mình đang hiểu|Cần xem|Cần làm|Nếu [^:*]*?hỏi BA):\*\*")
 BA_ANSWER = re.compile(r"\*\*BA trả lời[^*]*:\*\*(.*?)(?:<br>|$)")
@@ -110,12 +110,12 @@ def main():
 
     errors, warns = [], []
     src = read(a.nguon)
-    bs = read(a.bang_soat)
+    analysis = read(a.bang_soat)
     ch_text = read(a.cau_hoi) if a.cau_hoi else None
 
     if a.tim:
         keys = [k.strip() for k in a.tim.split(",") if k.strip()]
-        for line_no, header, rows in tables(bs):
+        for line_no, header, rows in tables(analysis):
             for ln, row in rows:
                 line = " | ".join(row)
                 hit = [k for k in keys if re.search(r"(?<![\w-])" + re.escape(k) + r"(?![\w])", line)]
@@ -125,7 +125,7 @@ def main():
         return 0
 
     # 1. bảng
-    for name, txt in [("bảng soát", bs)] + ([("câu hỏi", ch_text)] if ch_text else []):
+    for name, txt in [("bảng soát", analysis)] + ([("câu hỏi", ch_text)] if ch_text else []):
         n_tab = 0
         for line_no, header, rows in tables(txt):
             n_tab += 1
@@ -136,7 +136,7 @@ def main():
 
     # 2. trích dẫn
     n_quote = 0
-    for line_no, header, rows in tables(bs):
+    for line_no, header, rows in tables(analysis):
         if not header or "Trích" not in header[-1]:
             continue
         for ln, row in rows:
@@ -153,7 +153,7 @@ def main():
     # 3. phủ mã
     if a.ma:
         codes = sorted(set(re.findall(a.ma, src)))
-        missing = [c for c in codes if c not in bs]
+        missing = [c for c in codes if c not in analysis]
         print(f"- mã trong requirement: {len(codes)}, thiếu trong bảng soát: {len(missing)}")
         for c in missing:
             errors.append(f"[phủ mã] chưa có trong bảng soát: {c}")
@@ -178,7 +178,7 @@ def main():
 
         # 5. khớp bảng soát: chỉ tiêu đề + nhóm, không chép nội dung câu hỏi
         seen = set()
-        for line_no, header, rows in tables(bs):
+        for line_no, header, rows in tables(analysis):
             for ln, row in rows:
                 for cell in row:
                     if not re.match(r"\*\*[ABC]\d+\. ", cell):
@@ -190,34 +190,34 @@ def main():
                         if not re.search(r"TL-\d\d", mm.group(0)):
                             errors.append(f"[bảng soát] dòng {ln}: câu BA trả lời thiếu mã TL-xx để tra về mục 'Câu trả lời đã nhận'")
                     for m in TITLE_IN_CELL.finditer(cell):
-                        nid, title, nhom = m.group(1), m.group(2).strip(), m.group(3)
+                        nid, title, group = m.group(1), m.group(2).strip(), m.group(3)
                         seen.add(nid)
                         if nid not in qs:
                             errors.append(f"[bảng soát] dòng {ln}: câu {nid} không có trong file câu hỏi")
                             continue
                         if title != qs[nid]["title"]:
                             errors.append(f"[bảng soát] dòng {ln}: tiêu đề câu {nid} lệch file câu hỏi: “{title[:60]}”")
-                        if nhom != NHOM[nid[0]]:
-                            errors.append(f"[bảng soát] dòng {ln}: câu {nid} ghi nhóm '{nhom}', đúng ra là '{NHOM[nid[0]]}'")
+                        if group != GROUPS[nid[0]]:
+                            errors.append(f"[bảng soát] dòng {ln}: câu {nid} ghi nhóm '{group}', đúng ra là '{GROUPS[nid[0]]}'")
         print(f"- câu hỏi có mặt trong bảng soát: {len(seen)}/{len(qs)}")
         for nid in sorted(set(qs) - seen, key=lambda x: (x[0], int(x[1:]))):
             warns.append(f"[bảng soát] câu {nid} không có dòng nào nhắc tới (bỏ qua nếu câu đã bỏ hoặc là câu chung)")
 
     # 6. mã TL
     defined = set()
-    for line_no, header, rows in tables(bs):
+    for line_no, header, rows in tables(analysis):
         if header and header[0] == "Mã":
             for ln, row in rows:
                 if row and re.fullmatch(r"TL-\d\d", row[0]):
                     defined.add(row[0])
-    used = set(re.findall(r"TL-\d\d", bs))
+    used = set(re.findall(r"TL-\d\d", analysis))
     for t in sorted(used - defined):
         errors.append(f"[bảng soát] nhắc {t} nhưng bảng 'Câu trả lời đã nhận' không có dòng {t}")
     print(f"- câu trả lời TL đã ghi: {len(defined)}")
 
     # 8. một mã nằm trên nhiều dòng: dòng thứ hai trở đi không được chép lại ô Tình huống (cột 2) hay ô trích (cột cuối)
     n_dup = 0
-    for line_no, header, rows in tables(bs):
+    for line_no, header, rows in tables(analysis):
         first = {}
         for ln, row in rows:
             if len(row) < 3 or not re.match(r"^%s[^%s]+%s$" % (BT, BT, BT), row[0]):
@@ -243,11 +243,11 @@ def main():
     if ch_text:
 
         # 6. cảnh báo giọng văn
-        tu_cam = [t.strip() for t in a.tu_cam.split(",")] if a.tu_cam else DEFAULT_TU_CAM
+        banned_words = [t.strip() for t in a.tu_cam.split(",")] if a.tu_cam else DEFAULT_BANNED_WORDS
         for nid, d in qs.items():
             body = " ".join(str(d.get(k, "")) for k in ("van", "hieu", "xem", "hoi"))
             raw_body = re.sub(r"\*Mã cũ:.*?\*", "", d["raw"])
-            for t in tu_cam:
+            for t in banned_words:
                 if t and t in raw_body:
                     warns.append(f"[câu hỏi {nid}] có từ nghe dịch máy: '{t}'")
             if INTERNAL_CODE.search(body):
@@ -258,10 +258,10 @@ def main():
     spec = importlib.util.spec_from_file_location("ghi_tl", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ghi-tl.py"))
     gtl = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gtl)
-    bs_lines = bs.replace("\r\n", "\n").split("\n")
-    want = gtl.count_summary(bs_lines)
+    analysis_lines = analysis.replace("\r\n", "\n").split("\n")
+    want = gtl.count_summary(analysis_lines)
     n_tk = 0
-    for cell, (i, val) in gtl.summary_numbers(bs_lines).items():
+    for cell, (i, val) in gtl.summary_numbers(analysis_lines).items():
         for label, n in want:
             if gtl._label_matches(cell, label):
                 n_tk += 1

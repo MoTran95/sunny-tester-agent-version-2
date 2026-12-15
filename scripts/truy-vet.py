@@ -50,11 +50,11 @@ def git(*args):
     return r.stdout.strip()
 
 
-def fmt_dt(iso, ngay=None):
+def fmt_dt(iso, date=None):
     """2026-11-18 14:32:05 (+07:00); mốc cũ chỉ có ngày thì ghi "không rõ giờ", không bịa giờ."""
     if iso:
         return datetime.datetime.fromisoformat(iso).strftime("%Y-%m-%d %H:%M:%S") + f" ({iso[-6:]})"
-    return f"{ngay} (không rõ giờ)"
+    return f"{date} (không rõ giờ)"
 
 
 def fmt_commit(e):
@@ -97,8 +97,8 @@ def parse_srs(text, prefix):
         code = m.group(1)
         c = cells(line)
         k = keep[code[0]]
-        nv = {"S": 4, "R": 2, "M": 2}[code[0]]
-        out[code] = dict(hash=h(c[:k]), nghia=c[1] if len(c) > 1 else "", nguyen_van=c[nv] if len(c) > nv else "", dong=n)
+        verbatim_col = {"S": 4, "R": 2, "M": 2}[code[0]]
+        out[code] = dict(hash=h(c[:k]), nghia=c[1] if len(c) > 1 else "", nguyen_van=c[verbatim_col] if len(c) > verbatim_col else "", dong=n)
     return out
 
 
@@ -128,7 +128,7 @@ def parse_ba(text, prefix):
         if len(c) < 6:
             continue
         s, o = c[3], out.setdefault(m.group(1), dict(ba=[], hien_tai=[], chua_chot=[], khac=False))
-        khac = "khác hệ thống" in s or "có thể khác" in s
+        differs = "khác hệ thống" in s or "có thể khác" in s
         refs = sorted(set(re.findall(r"TL-\d\d", s)))
         if s.startswith("❓"):
             q = re.search(r"\*\*([ABC]\d+)\.", c[4])
@@ -137,7 +137,7 @@ def parse_ba(text, prefix):
             o["hien_tai"].append(c[2])
         elif "Suy ra" in s or "theo TL" in s:
             o["ba"].append(dict(text=c[2], refs=refs, suy_ra="Suy ra" in s, stt=s))
-            o["khac"] = o["khac"] or khac
+            o["khac"] = o["khac"] or differs
     return out
 
 
@@ -205,14 +205,14 @@ def rel(frm_dir, target):
     return os.path.relpath(target, frm_dir).replace("\\", "/")
 
 
-def lookup_codes(a, cfg, srs_t, bs_t, cur, ba, tcs, ma_st, tc_st, tc_of, problems):
+def lookup_codes(a, cfg, srs_t, analysis_text, cur, ba, tcs, code_states, tc_st, tc_of, problems):
     """In gọn mọi thứ liên quan tới vài mã (SRS, theo BA, test case, trạng thái) để khỏi đọc cả file."""
     n = None if a.day_du else 420
     pre = cfg["tien_to"] + "-"
     want = [x.strip() for x in a.ma.split(",") if x.strip()]
     if not want:
         sys.exit("Cần --ma, ví dụ: --ma S02-AC07,R06,TL-11,TC-014")
-    tl_refs = lambda c: [k for k, v in cur.items() if k.startswith("TL") and re.search(re.escape(pre + c) + r"(?!\w)", v["nguyen_van"] + " " + row_dict(bs_t, v["dong"]).get("Áp dụng cho", ""))]
+    tl_refs = lambda c: [k for k, v in cur.items() if k.startswith("TL") and re.search(re.escape(pre + c) + r"(?!\w)", v["nguyen_van"] + " " + row_dict(analysis_text, v["dong"]).get("Áp dụng cho", ""))]
     for raw in want:
         c = raw.upper().removeprefix(pre.upper())
         mt = re.fullmatch(r"TC-?(\d+)", c)
@@ -225,14 +225,14 @@ def lookup_codes(a, cfg, srs_t, bs_t, cur, ba, tcs, ma_st, tc_st, tc_of, problem
             show_cells(t["cot"], n)
             for m in t["ma"]:
                 if m in cur:
-                    print(f"  → {m} ({cur[m]['ten']}): {ma_st.get(m)}")
+                    print(f"  → {m} ({cur[m]['ten']}): {code_states.get(m)}")
             continue
         if c.startswith("TL-") and c in cur:
             print(f"  Câu trả lời của BA (bảng soát dòng {cur[c]['dong']}):")
-            show_cells(row_dict(bs_t, cur[c]["dong"]), n)
-            ap_ = [m for m in cur if not m.startswith("TL") and re.search(re.escape(pre + m) + r"(?!\w)", row_dict(bs_t, cur[c]["dong"]).get("Áp dụng cho", ""))]
+            show_cells(row_dict(analysis_text, cur[c]["dong"]), n)
+            ap_ = [m for m in cur if not m.startswith("TL") and re.search(re.escape(pre + m) + r"(?!\w)", row_dict(analysis_text, cur[c]["dong"]).get("Áp dụng cho", ""))]
         elif c in cur:
-            print(f"  {cur[c]['ten']} — trạng thái requirement: {ma_st.get(c)} (SRS dòng {cur[c]['dong']})")
+            print(f"  {cur[c]['ten']} — trạng thái requirement: {code_states.get(c)} (SRS dòng {cur[c]['dong']})")
             show_cells(row_dict(srs_t, cur[c]["dong"]), n)
             o = ba.get(c)
             if o:
@@ -244,10 +244,10 @@ def lookup_codes(a, cfg, srs_t, bs_t, cur, ba, tcs, ma_st, tc_st, tc_of, problem
                     print("  ⚠️ Khác hệ thống hiện tại (nghi lỗi nếu BA xác nhận)")
                 if o["chua_chot"]:
                     print(f"  Còn mở: {', '.join(sorted(set(o['chua_chot'])))}")
-            qua_tl = set()
+            via_answers = set()
             for k in tl_refs(c):
-                print(f"  Câu trả lời liên quan {k}: {cut(row_dict(bs_t, cur[k]['dong']).get('Nội dung trả lời', ''), n or 99999)}")
-                qua_tl |= set(tc_of.get(k, []))
+                print(f"  Câu trả lời liên quan {k}: {cut(row_dict(analysis_text, cur[k]['dong']).get('Nội dung trả lời', ''), n or 99999)}")
+                via_answers |= set(tc_of.get(k, []))
             ap_ = []
         else:
             print("  Không có mã này trong SRS, bảng soát hay test case.")
@@ -256,8 +256,8 @@ def lookup_codes(a, cfg, srs_t, bs_t, cur, ba, tcs, ma_st, tc_st, tc_of, problem
         print(f"  Test case ({len(ts)}):" if ts else "  Test case: ⚠️ chưa có" if not c.startswith("TL") else "  Test case: —")
         for t in ts:
             print(f"    {t} [{tc_st.get(t)}] {cut(tcs[t]['tinh_huong'], 110)}")
-        if c in cur and not c.startswith("TL") and qua_tl - set(ts):
-            print("  Test case dùng câu trả lời liên quan (không ghi mã này): " + ", ".join(sorted(qua_tl - set(ts))))
+        if c in cur and not c.startswith("TL") and via_answers - set(ts):
+            print("  Test case dùng câu trả lời liên quan (không ghi mã này): " + ", ".join(sorted(via_answers - set(ts))))
     for p in problems:
         print("VẤN ĐỀ chung:", p)
     return 0
@@ -332,37 +332,37 @@ def main():
         sys.exit(f"Chưa có {cfg_p.relative_to(ROOT)}. Tạo bằng: python -X utf8 scripts/truy-vet.py khoi-tao "
                  f"{a.du_an} {a.tinh_nang} --tien-to <MÃ> --ten \"<Tên tính năng>\"")
     cfg = json.loads(read(cfg_p))
-    srs_t, bs_t = read(ROOT / cfg["srs"]), read(ROOT / cfg["bang_soat"])
+    srs_t, analysis_text = read(ROOT / cfg["srs"]), read(ROOT / cfg["bang_soat"])
     # Cấu hình không có khóa "checklist" = file gộp (checklist nằm chung bảng test case, từ 2026-11-18)
-    gop = not cfg.get("checklist")
+    merged = not cfg.get("checklist")
     tc_t = read(ROOT / cfg["test_case"])
-    ck_t = tc_t if gop else read(ROOT / cfg["checklist"])
+    checklist_text = tc_t if merged else read(ROOT / cfg["checklist"])
 
     cur = parse_srs(srs_t, cfg["tien_to"])
-    tls = parse_tl(bs_t)
-    ba = parse_ba(bs_t, cfg["tien_to"])
+    tls = parse_tl(analysis_text)
+    ba = parse_ba(analysis_text, cfg["tien_to"])
     for k, v in cur.items():
         if not k.startswith("TL"):
             v["ba_hash"] = h([x for e in ba.get(k, {}).get("ba", []) for x in (e["text"], e["stt"])])
     cur.update(tls)
     for k, v in cur.items():
         v["ten"] = cfg.get("ten_ngan", {}).get(k) or cut(v["nghia"] or v["nguyen_van"], 40)
-    ck = parse_tc(ck_t)
+    checklist_table = parse_tc(checklist_text)
     tcs = parse_tc(tc_t)
 
     state = json.loads(read(st_p)) if st_p.exists() else {"ma": {}, "tc": {}, "lich_su": [], "nguon_chot": {}}
-    dua_tren = dict(srs=date_in(srs_t, "Cập nhật lần cuối"), bang_soat=date_in(bs_t, "Cập nhật gần nhất"),
+    based_on = dict(srs=date_in(srs_t, "Cập nhật lần cuối"), bang_soat=date_in(analysis_text, "Cập nhật gần nhất"),
                     tl_cuoi=max(tls, default="?"))
 
     problems = []
     # Checklist và test case phải khớp nhau
-    if not gop and set(ck) != set(tcs):
-        problems.append(f"Checklist và test case lệch mã TC: chỉ ở checklist {sorted(set(ck)-set(tcs))}, chỉ ở test case {sorted(set(tcs)-set(ck))}")
-    for k in ([] if gop else sorted(set(ck) & set(tcs))):
-        if tcs[k]["uu_tien"] and ck[k]["uu_tien"] != tcs[k]["uu_tien"]:
-            problems.append(f"{k}: ưu tiên ở checklist \"{ck[k]['uu_tien']}\" khác test case \"{tcs[k]['uu_tien']}\"")
-        if ck[k]["ma"] != tcs[k]["ma"]:
-            problems.append(f"{k}: mã nguồn ở checklist {ck[k]['ma']} khác test case {tcs[k]['ma']}")
+    if not merged and set(checklist_table) != set(tcs):
+        problems.append(f"Checklist và test case lệch mã TC: chỉ ở checklist {sorted(set(checklist_table)-set(tcs))}, chỉ ở test case {sorted(set(tcs)-set(checklist_table))}")
+    for k in ([] if merged else sorted(set(checklist_table) & set(tcs))):
+        if tcs[k]["uu_tien"] and checklist_table[k]["uu_tien"] != tcs[k]["uu_tien"]:
+            problems.append(f"{k}: ưu tiên ở checklist \"{checklist_table[k]['uu_tien']}\" khác test case \"{tcs[k]['uu_tien']}\"")
+        if checklist_table[k]["ma"] != tcs[k]["ma"]:
+            problems.append(f"{k}: mã nguồn ở checklist {checklist_table[k]['ma']} khác test case {tcs[k]['ma']}")
     # Mã requirement trạng thái
     def code_status(code):
         base = state["ma"].get(code)
@@ -384,41 +384,41 @@ def main():
         return r
 
     all_codes = sorted(set(cur) | set(state["ma"]), key=lambda c: (c.startswith("TL"), c))
-    ma_st = {c: code_status(c) for c in all_codes}
+    code_states = {c: code_status(c) for c in all_codes}
     tc_of = {c: [] for c in all_codes}
     for t in sorted(tcs):
         for c in tcs[t]["ma"]:
             tc_of.setdefault(c, []).append(t)
-            ma_st.setdefault(c, "Không có trong nguồn")
+            code_states.setdefault(c, "Không có trong nguồn")
     # Mã dùng trong TC mà không có trong SRS/bảng soát
-    for c, v in ma_st.items():
+    for c, v in code_states.items():
         if v == "Không có trong nguồn":
             problems.append(f"Mã {c} được dùng ở test case nhưng không có trong SRS/bảng soát")
     srs_codes = [c for c in all_codes if not c.startswith("TL") and c in cur]
-    chua_co_tc = [c for c in srs_codes if not tc_of.get(c)]
+    uncovered = [c for c in srs_codes if not tc_of.get(c)]
 
     def row_h(t):
-        return h([ck.get(t, {}).get("row", ""), tcs.get(t, {}).get("row", "")])
+        return h([checklist_table.get(t, {}).get("row", ""), tcs.get(t, {}).get("row", "")])
 
     def case_status(t):
         b = state["tc"].get(t)
         if b is None or b.get("da_bo"):
             return "Mới, chưa chốt"
-        doi = [c for c in tcs[t]["ma"] if ma_st.get(c) in ("Đã đổi", "Đã bỏ khỏi nguồn")]
-        sua = b["row_hash"] != row_h(t)
-        if doi:
-            return "Cần xem lại" + (" (đã sửa, chưa chốt)" if sua else "")
-        if sua:
+        changed = [c for c in tcs[t]["ma"] if code_states.get(c) in ("Đã đổi", "Đã bỏ khỏi nguồn")]
+        edited = b["row_hash"] != row_h(t)
+        if changed:
+            return "Cần xem lại" + (" (đã sửa, chưa chốt)" if edited else "")
+        if edited:
             return "Đã sửa, chưa chốt"
         return "Còn đúng"
 
     tc_st = {t: case_status(t) for t in sorted(tcs)}
-    tc_bo = sorted(t for t in state["tc"] if t not in tcs and not state["tc"][t].get("da_bo"))
-    ma_doi = [c for c, v in ma_st.items() if v in ("Đã đổi", "Đã bỏ khỏi nguồn")]
-    ma_moi = [c for c, v in ma_st.items() if v == "Mới"]
+    tc_removed = sorted(t for t in state["tc"] if t not in tcs and not state["tc"][t].get("da_bo"))
+    changed_codes = [c for c, v in code_states.items() if v in ("Đã đổi", "Đã bỏ khỏi nguồn")]
+    new_codes = [c for c, v in code_states.items() if v == "Mới"]
 
     if a.lenh == "tra":
-        return lookup_codes(a, cfg, srs_t, bs_t, cur, ba, tcs, ma_st, tc_st, tc_of, problems)
+        return lookup_codes(a, cfg, srs_t, analysis_text, cur, ba, tcs, code_states, tc_st, tc_of, problems)
 
     now = None if a.ngay else datetime.datetime.now().astimezone()
     now_iso = now.isoformat(timespec="seconds") if now else None
@@ -431,12 +431,12 @@ def main():
             for p in problems:
                 print(" -", p)
             sys.exit(1)
-        tc_moi = [t for t in tcs if t not in state["tc"] or state["tc"][t].get("da_bo")]
-        tc_sua = [t for t in tcs if t in state["tc"] and not state["tc"][t].get("da_bo") and state["tc"][t]["row_hash"] != row_h(t)]
+        tc_new = [t for t in tcs if t not in state["tc"] or state["tc"][t].get("da_bo")]
+        tc_edited = [t for t in tcs if t in state["tc"] and not state["tc"][t].get("da_bo") and state["tc"][t]["row_hash"] != row_h(t)]
         for c, v in cur.items():
             old = state["ma"].get(c)
-            doi = not old or old["hash"] != v["hash"] or old.get("ba_hash") != v.get("ba_hash")
-            state["ma"][c] = dict(hash=v["hash"], ba_hash=v.get("ba_hash"), ngay_chot=today if doi else old["ngay_chot"])
+            changed = not old or old["hash"] != v["hash"] or old.get("ba_hash") != v.get("ba_hash")
+            state["ma"][c] = dict(hash=v["hash"], ba_hash=v.get("ba_hash"), ngay_chot=today if changed else old["ngay_chot"])
         for c in [c for c in state["ma"] if c not in cur]:
             del state["ma"][c]
         for t in tcs:
@@ -445,23 +445,23 @@ def main():
                 state["tc"][t] = dict(tao=today, sua=today, row_hash=row_h(t), ma=tcs[t]["ma"])
             else:
                 state["tc"][t] = dict(tao=old["tao"], sua=today if old["row_hash"] != row_h(t) else old["sua"], row_hash=row_h(t), ma=tcs[t]["ma"])
-        for t in tc_bo:
+        for t in tc_removed:
             state["tc"][t]["da_bo"] = today
         state["lich_su"].append(dict(ngay=today, thoi_diem=now_iso, commit_goc=git("rev-parse", "--short", "HEAD") or None, chua_commit=bool(git("status", "--porcelain")), ngay_ba=a.ngay_ba, doi=[x.strip() for x in a.doi.split(",") if x.strip()], noi_dung=a.mo_ta.strip(),
-                                     dua_tren=dua_tren, ma_doi=ma_doi, ma_moi=ma_moi, tc_moi=tc_moi, tc_sua=tc_sua, tc_bo=tc_bo))
-        state["nguon_chot"] = dua_tren
+                                     dua_tren=based_on, ma_doi=changed_codes, ma_moi=new_codes, tc_moi=tc_new, tc_sua=tc_edited, tc_bo=tc_removed))
+        state["nguon_chot"] = based_on
         st_p.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         # tính lại sau chốt
-        ma_st = {c: "Không đổi" for c in cur}
+        code_states = {c: "Không đổi" for c in cur}
         for c in tc_of:
-            ma_st.setdefault(c, "Không đổi")
+            code_states.setdefault(c, "Không đổi")
         tc_st = {t: "Còn đúng" for t in tcs}
-        ma_doi, ma_moi, tc_bo = [], [], []
+        changed_codes, new_codes, tc_removed = [], [], []
 
     # ---------- sinh truy-vet.md ----------
     out_dir = d
     link = lambda p, n: f"[{Path(p).name} dòng {n}]({rel(out_dir, ROOT / p)}#L{n})"
-    tc_neo = set(re.findall(r'<a id="([^"]+)"></a>', tc_t))
+    tc_anchors = set(re.findall(r'<a id="([^"]+)"></a>', tc_t))
 
     def link_requirement(c):
         """Mã requirement thành link tới đúng dòng trong SRS (hoặc bảng soát nếu là TL); không có thì để chữ thường."""
@@ -473,7 +473,7 @@ def main():
 
     def link_case(x):
         """Mã test case thành link tới đúng dòng trong test-case.md (cần thẻ neo ở ô Mã)."""
-        return f"[{x}]({rel(out_dir, ROOT / cfg['test_case'])}#{x.lower()})" if x.lower() in tc_neo else x
+        return f"[{x}]({rel(out_dir, ROOT / cfg['test_case'])}#{x.lower()})" if x.lower() in tc_anchors else x
     cnt = {}
     for v in tc_st.values():
         k = v.split(" (")[0]
@@ -483,8 +483,8 @@ def main():
     L.append("*File này do `scripts/truy-vet.py` tự sinh, đừng sửa tay. Muốn đổi thì sửa nguồn rồi chạy lại script.*\n")
     L.append("| | |\n|---|---|")
     L.append(f"| Lần chạy gần nhất | {fmt_dt(now_iso, today)} ({'chốt mốc mới' if a.lenh == 'chot' else 'chỉ kiểm, chưa đổi mốc'}) |")
-    L.append(f"| Requirement | {cfg['srs']} (cập nhật {dua_tren['srs']}); bảng soát (cập nhật {dua_tren['bang_soat']}), câu trả lời đến {dua_tren['tl_cuoi']} |")
-    if gop:
+    L.append(f"| Requirement | {cfg['srs']} (cập nhật {based_on['srs']}); bảng soát (cập nhật {based_on['bang_soat']}), câu trả lời đến {based_on['tl_cuoi']} |")
+    if merged:
         L.append(f"| Test case (đã gồm checklist) | [test-case.md]({rel(out_dir, ROOT / cfg['test_case'])}) |")
     else:
         L.append(f"| Checklist, test case | [checklist.md]({rel(out_dir, ROOT / cfg['checklist'])}), [test-case.md]({rel(out_dir, ROOT / cfg['test_case'])}) |")
@@ -494,14 +494,14 @@ def main():
     L.append("## 1. Tóm tắt")
     L.append(f"- Mã requirement: {len(srs_codes)} trong SRS, {len([c for c in cur if c.startswith('TL')])} câu trả lời (TL). Test case: {len(tcs)}.")
     L.append("- Trạng thái test case: " + (", ".join(f"{k} {v}" for k, v in sorted(cnt.items())) or "chưa có"))
-    L.append(f"- Mã requirement đã đổi so với mốc đã chốt: {', '.join(ma_doi) or 'không có'}; mã mới: {', '.join(ma_moi) or 'không có'}.")
-    L.append(f"- Mã SRS chưa có test case nào: {', '.join(chua_co_tc) or 'không có'}.")
-    L.append(f"- Test case đã bỏ khỏi file: {', '.join(tc_bo) or 'không có'}.")
+    L.append(f"- Mã requirement đã đổi so với mốc đã chốt: {', '.join(changed_codes) or 'không có'}; mã mới: {', '.join(new_codes) or 'không có'}.")
+    L.append(f"- Mã SRS chưa có test case nào: {', '.join(uncovered) or 'không có'}.")
+    L.append(f"- Test case đã bỏ khỏi file: {', '.join(tc_removed) or 'không có'}.")
     L.append("- Vấn đề khác: " + ("; ".join(problems) if problems else "không có") + "\n")
     L.append("## 2. Khi requirement đổi, làm gì")
     L.append(f"1. Sửa SRS hoặc ghi câu trả lời mới của BA vào bảng soát (như mọi lần).")
     L.append(f"2. Chạy `python -X utf8 scripts/truy-vet.py kiem {a.du_an} {a.tinh_nang}`. Script liệt kê mã đã đổi và các test case chuyển sang **Cần xem lại**.")
-    L.append(("3. Mở từng test case đó (bảng 6 dưới đây), sửa test case cho khớp (checklist nằm chung bảng)." if gop else "3. Mở từng test case đó (bảng 6 dưới đây), sửa checklist và test case cho khớp."))
+    L.append(("3. Mở từng test case đó (bảng 6 dưới đây), sửa test case cho khớp (checklist nằm chung bảng)." if merged else "3. Mở từng test case đó (bảng 6 dưới đây), sửa checklist và test case cho khớp."))
     L.append(f"4. Chạy `python -X utf8 scripts/truy-vet.py chot {a.du_an} {a.tinh_nang} -m \"đã làm gì, vì sao\"`. Script ghi một dòng lịch sử và chốt mốc mới.")
     L.append("5. Muốn xem từng chữ đã đổi, dùng lịch sử git (commit sau mỗi lần chốt).\n")
     L.append("## 3. Bảng tra mã")
@@ -537,7 +537,7 @@ def main():
     L.append("| Mã | Tên ngắn | Trạng thái requirement | Test case |\n|---|---|---|---|")
     for c in all_codes:
         ts = tc_of.get(c, [])
-        stt = ma_st.get(c) or ""
+        status_text = code_states.get(c) or ""
         if c in cur:
             tname = cur[c]["ten"]
         else:
@@ -546,7 +546,7 @@ def main():
             tshow = "⚠️ chưa có test case" if (not c.startswith("TL") and c in cur) else "—"
         else:
             tshow = f"{len(ts)}: " + ", ".join(link_case(x) for x in ts)
-        L.append(f"| {link_requirement(c)} | {tname} | {stt} | {tshow} |")
+        L.append(f"| {link_requirement(c)} | {tname} | {status_text} | {tshow} |")
     L.append("")
     L.append("## 6. Từ test case tới requirement")
     L.append("| Mã | Tình huống | Ưu tiên | Mã requirement dùng | Trạng thái | Tạo | Sửa lần cuối | Tự động hóa |\n|---|---|---|---|---|---|---|---|")
@@ -556,7 +556,7 @@ def main():
         if tc_st[t].startswith("Cần xem lại") and au.startswith("Có"):
             au = "⚠️ script cần xem lại · " + au
         ms = ", ".join(f"{link_requirement(c)} ({cur[c]['ten']})" if c in cur else c for c in tcs[t]["ma"]) or "—"
-        L.append(f"| {link_case(t)} | {cut(tcs[t]['tinh_huong'], 90)} | {ck.get(t, {}).get('uu_tien', '')} | {ms} | {tc_st[t]} | {b.get('tao', '—') if not b.get('da_bo') else '—'} | {b.get('sua', '—') if not b.get('da_bo') else '—'} | {au} |")
+        L.append(f"| {link_case(t)} | {cut(tcs[t]['tinh_huong'], 90)} | {checklist_table.get(t, {}).get('uu_tien', '')} | {ms} | {tc_st[t]} | {b.get('tao', '—') if not b.get('da_bo') else '—'} | {b.get('sua', '—') if not b.get('da_bo') else '—'} | {au} |")
     L.append("")
     L.append("## 7. Lịch sử thay đổi")
     L.append("Ghi mỗi lần chạy `chot`. **Thời điểm chốt** là giờ máy lúc bấm chốt (kèm múi giờ), không phải giờ BA trả lời hay giờ requirement đổi; mốc cũ chỉ có ngày thì ghi \"không rõ giờ\". **Commit gốc** là commit đang đứng lúc chốt (\"+ sửa chưa commit\" nghĩa là còn thay đổi chưa commit); muốn xem từng chữ đã đổi, dùng git. **Ngày BA trả lời** chỉ ghi khi biết.\n")
@@ -572,7 +572,7 @@ def main():
 
     # ---------- chèn khối lịch sử vào checklist / test case ----------
     for kind, key in (("checklist", "checklist"), ("test-case", "test_case")):
-        if gop and kind == "checklist":
+        if merged and kind == "checklist":
             continue
         p = ROOT / cfg[key]
         t = read(p)
@@ -583,7 +583,7 @@ def main():
                 base, _, tail = k.partition(" (")
                 return ngon_ngu.label(base, True) + (" (changed, not committed)" if tail else "")
             B = [START, "## Change history",
-                 f"Based on: SRS updated {dua_tren['srs']}; requirement analysis table updated {dua_tren['bang_soat']}; BA answers up to {dua_tren['tl_cuoi']}. "
+                 f"Based on: SRS updated {based_on['srs']}; requirement analysis table updated {based_on['bang_soat']}; BA answers up to {based_on['tl_cuoi']}. "
                  f"Traceability status (run {fmt_dt(now_iso, today).replace('không rõ giờ', 'time unknown')}): "
                  + (", ".join(f"{st_en(k)} {v}" for k, v in sorted(cnt.items())) or "none yet") +
                  ". Details of each test case and the code lookup table: [truy-vet.md](truy-vet.md) (Vietnamese working file).", "",
@@ -594,7 +594,7 @@ def main():
                 B.append("| (none yet) | | | |")
         else:
             B = [START, "## Lịch sử thay đổi",
-                 f"Dựa trên: SRS cập nhật {dua_tren['srs']}; bảng soát cập nhật {dua_tren['bang_soat']}; câu trả lời của BA đến {dua_tren['tl_cuoi']}. "
+                 f"Dựa trên: SRS cập nhật {based_on['srs']}; bảng soát cập nhật {based_on['bang_soat']}; câu trả lời của BA đến {based_on['tl_cuoi']}. "
                  f"Trạng thái truy vết (chạy {fmt_dt(now_iso, today)}): " + (", ".join(f"{k} {v}" for k, v in sorted(cnt.items())) or "chưa có") +
                  ". Chi tiết từng test case và bảng tra mã: [truy-vet.md](truy-vet.md).", "",
                  "| Thời điểm chốt (giờ máy) | Commit gốc | Nội dung | Test case mới / sửa / bỏ |", "|---|---|---|---|"]
@@ -613,29 +613,29 @@ def main():
     # ---------- in ra console ----------
     print(f"[{a.lenh}] {a.du_an}/{a.tinh_nang}  {fmt_dt(now_iso, today)}")
     print("  Trạng thái test case:", ", ".join(f"{k} {v}" for k, v in sorted(cnt.items())))
-    if ma_doi:
-        print("  Mã requirement đã đổi:", ", ".join(f"{c} ({'; '.join(why(c)) or 'đã bỏ khỏi nguồn'})" for c in ma_doi))
+    if changed_codes:
+        print("  Mã requirement đã đổi:", ", ".join(f"{c} ({'; '.join(why(c)) or 'đã bỏ khỏi nguồn'})" for c in changed_codes))
         for t in sorted(tcs):
             if tc_st.get(t, "").startswith("Cần xem lại"):
-                print("   -", t, "xem lại vì:", ", ".join(c for c in tcs[t]["ma"] if ma_st.get(c) in ("Đã đổi", "Đã bỏ khỏi nguồn")))
-    if ma_moi:
-        print("  Mã requirement mới:", ", ".join(ma_moi))
-    if chua_co_tc:
-        print("  Mã SRS chưa có test case:", ", ".join(chua_co_tc))
-    if tc_bo:
-        print("  Test case đã bỏ khỏi file:", ", ".join(tc_bo))
+                print("   -", t, "xem lại vì:", ", ".join(c for c in tcs[t]["ma"] if code_states.get(c) in ("Đã đổi", "Đã bỏ khỏi nguồn")))
+    if new_codes:
+        print("  Mã requirement mới:", ", ".join(new_codes))
+    if uncovered:
+        print("  Mã SRS chưa có test case:", ", ".join(uncovered))
+    if tc_removed:
+        print("  Test case đã bỏ khỏi file:", ", ".join(tc_removed))
     for p in problems:
         print("  VẤN ĐỀ:", p)
     print("  Chỉ đọc, không ghi file." if a.chi_doc else f"  truy-vet.md: {(d / 'truy-vet.md').relative_to(ROOT)}")
     sm = ROOT / "testing" / a.du_an / "smoke-test.md"
-    if sm.exists() and f"{a.tinh_nang}/test-case.md#" in read(sm) and (a.lenh == "chot" or ma_doi or any(v != "Còn đúng" for v in tc_st.values())):
+    if sm.exists() and f"{a.tinh_nang}/test-case.md#" in read(sm) and (a.lenh == "chot" or changed_codes or any(v != "Còn đúng" for v in tc_st.values())):
         print(f"  Smoke test có dùng test case của tính năng này: chạy `python -X utf8 scripts/truy-vet-smoke.py kiem {a.du_an}` để xem smoke có cần cập nhật không.")
     rg = ROOT / "testing" / a.du_an / "regression-test.md"
-    if rg.exists() and f"{a.tinh_nang}/test-case.md#" in read(rg) and (a.lenh == "chot" or ma_doi or any(v != "Còn đúng" for v in tc_st.values())):
+    if rg.exists() and f"{a.tinh_nang}/test-case.md#" in read(rg) and (a.lenh == "chot" or changed_codes or any(v != "Còn đúng" for v in tc_st.values())):
         print(f"  Bộ regression có dùng test case của tính năng này: chạy `python -X utf8 scripts/truy-vet-regression.py kiem {a.du_an}` để xem tầng/vùng nào cần chạy lại hoặc cập nhật.")
-    can_xem = sum(1 for v in tc_st.values() if v != "Còn đúng")
-    print(f"  TÓM TẮT: ma_doi={len(ma_doi)} can_xem_lai={can_xem} tc_bo={len(tc_bo)} van_de={len(problems)}")
-    bad = ma_doi or chua_co_tc or tc_bo or problems or any(v != "Còn đúng" for v in tc_st.values())
+    need_review = sum(1 for v in tc_st.values() if v != "Còn đúng")
+    print(f"  TÓM TẮT: ma_doi={len(changed_codes)} can_xem_lai={need_review} tc_bo={len(tc_removed)} van_de={len(problems)}")
+    bad = changed_codes or uncovered or tc_removed or problems or any(v != "Còn đúng" for v in tc_st.values())
     sys.exit(1 if bad and a.lenh == "kiem" else 0)
 
 

@@ -44,13 +44,13 @@ def read_smoke_table(cfg):
     entries, seen = [], set()
     for line in f.read_text(encoding="utf-8").splitlines():
         m_so = re.match(r"^\|\s*(\d+)\s*\|", line)
-        m_ca = re.search(r"\[([^\]]+)\]\(([\w-]+)/test-case\.md#(tc-\d+)\)", line)
-        if not (m_so and m_ca) or m_so.group(1) in seen:
+        m_case = re.search(r"\[([^\]]+)\]\(([\w-]+)/test-case\.md#(tc-\d+)\)", line)
+        if not (m_so and m_case) or m_so.group(1) in seen:
             continue
         o = _CELL_SPLIT.split(line)
         seen.add(m_so.group(1))
         entries.append({"number": m_so.group(1), "id": f"SM-{int(m_so.group(1)):02d}", "title": o[2].strip(),
-                   "source_ref": m_ca.group(1), "feature": m_ca.group(2), "tc": m_ca.group(3)})
+                   "source_ref": m_case.group(1), "feature": m_case.group(2), "tc": m_case.group(3)})
     return sorted(entries, key=lambda x: int(x["number"]))
 
 
@@ -80,17 +80,17 @@ def is_regression(suite):
 def read_regression_table(cfg, suite):
     """Các case của MỘT tầng trong regression-test.md: cùng dạng với read_smoke_table.
     Mỗi dòng tầng có link [Tên · TC-005](thư-mục/test-case.md#tc-005); ID là RG-01, RG-02… theo thứ tự trong bảng; vùng nằm ở source_ref."""
-    tang = f"Tầng {suite.rsplit('-', 1)[1]}"
+    tier = f"Tầng {suite.rsplit('-', 1)[1]}"
     f = cfg.project_dir / "regression-test.md"
     if not f.exists():
         raise config.ConfigError(f"Không có {f.relative_to(config.ROOT)}")
     names = feature_names(cfg.project)
     entries, seen, cache = [], set(), {}
     for line in f.read_text(encoding="utf-8").splitlines():
-        if not line.startswith(f"| {tang} |"):
+        if not line.startswith(f"| {tier} |"):
             continue
         o = _CELL_SPLIT.split(line)
-        vung = o[2].strip()
+        area = o[2].strip()
         for m in re.finditer(r"\[([^\]]+)\]\(([\w-]+)/test-case\.md#(tc-\d+)\)", o[3]):
             feature, tc = m.group(2), m.group(3)
             if (feature, tc) in seen:
@@ -98,11 +98,11 @@ def read_regression_table(cfg, suite):
             seen.add((feature, tc))
             if feature not in cache:
                 cache[feature] = {e["tc"]: e for e in read_feature_table(cfg, feature)}
-            goc = cache[feature].get(tc)
-            title = (goc["title"] if goc else m.group(1)).strip()
+            original = cache[feature].get(tc)
+            title = (original["title"] if original else m.group(1)).strip()
             n = len(entries) + 1
             entries.append({"number": str(n), "id": f"RG-{n:02d}", "title": f"[{names.get(feature, feature)} · {tc.upper()}] {title}",
-                            "source_ref": vung, "feature": feature, "tc": tc})
+                            "source_ref": area, "feature": feature, "tc": tc})
     return entries
 
 
@@ -175,20 +175,20 @@ def add_run(cfg, suite, build, case_results, run_by=None, run_method="Tự độ
     for b in table:  # một test case có thể đứng ở nhiều dòng smoke: ghi cho tất cả
         by_case.setdefault((b["feature"], b["tc"]), []).append(b["number"])
     results = {b["number"]: {"status": NOT_RUN, "evidence": [], "evidence_error": [], "evidence_error_captions": {}, "video": [], "bug": [], "blocked_by": [], "note": "", "actual": []} for b in table}
-    for kq in case_results:
-        feature, _, tc = kq["case_id"].partition("/")
+    for result in case_results:
+        feature, _, tc = result["case_id"].partition("/")
         for number in by_case.get((feature, tc), []):
             old = results[number]["status"]
-            if old in HAS_VERDICT and kq["verdict"] not in HAS_VERDICT:
+            if old in HAS_VERDICT and result["verdict"] not in HAS_VERDICT:
                 continue  # giữ kết quả đã có kết luận
             results[number] = {
-                "status": kq["verdict"] if kq["verdict"] not in (NO_SCRIPT,) else NOT_RUN,
-                "evidence": [_normalize_path(a) for a in kq.get("images", [])],
-                "evidence_error": [_normalize_path(a) for a in kq.get("error_images", [])],
-                "evidence_error_captions": {_normalize_path(k): t for k, t in kq.get("error_image_captions", {}).items()},
-                "video": [_normalize_path(a) for a in kq.get("videos", [])],
-                "bug": [], "blocked_by": [], "note": kq.get("reason", ""),
-                "actual": [{"kind": k["kind"], "title": k["title"], "passed": k["passed"], "note": k.get("note", "")} for k in kq.get("checks", [])],
+                "status": result["verdict"] if result["verdict"] not in (NO_SCRIPT,) else NOT_RUN,
+                "evidence": [_normalize_path(a) for a in result.get("images", [])],
+                "evidence_error": [_normalize_path(a) for a in result.get("error_images", [])],
+                "evidence_error_captions": {_normalize_path(k): t for k, t in result.get("error_image_captions", {}).items()},
+                "video": [_normalize_path(a) for a in result.get("videos", [])],
+                "bug": [], "blocked_by": [], "note": result.get("reason", ""),
+                "actual": [{"kind": k["kind"], "title": k["title"], "passed": k["passed"], "note": k.get("note", "")} for k in result.get("checks", [])],
             }
     for number, st in (status_override or {}).items():
         results[number]["status"] = st

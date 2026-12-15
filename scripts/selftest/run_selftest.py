@@ -205,8 +205,8 @@ def main():
         check("a feature run without a conclusion is not recorded", refused and not (project / "run-results" / "feature.json").exists())
         feature_table = report.read_table(cfg, "feature")
         feature_status = {}
-        for kq in data["results"]:
-            feature_status[kq["case_id"].partition("/")[2].upper()] = "Chưa chạy" if kq["verdict"] == results.NO_SCRIPT else kq["verdict"]
+        for result in data["results"]:
+            feature_status[result["case_id"].partition("/")[2].upper()] = "Chưa chạy" if result["verdict"] == results.NO_SCRIPT else result["verdict"]
         feature_status[[b["id"] for b in feature_table if b["number"] == "6"][0]] = "Bị chặn"
         pending = [(b["id"], feature_status.get(b["id"], "Chưa chạy")) for b in feature_table if feature_status.get(b["id"], "Chưa chạy") not in report.HAS_VERDICT]
         feature_conclusion = {
