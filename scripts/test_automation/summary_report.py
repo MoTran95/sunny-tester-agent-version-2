@@ -11,7 +11,7 @@ import json
 import os
 import re
 
-from . import bug_page, config, report as R
+from . import bug_page, config, khung_en, ngon_ngu, report as R
 
 MD_NAME = "test-summary-report.md"
 HTML_NAME = "test-summary-report.html"
@@ -96,11 +96,11 @@ def _requirement_coverage(cfg, feature, names):
         return info
     text = f.read_text(encoding="utf-8")
     info["href"] = f"{feature}/truy-vet.html"
-    m = re.search(r"Mã requirement: (.+)", text)
+    m = re.search(r"(?:Mã requirement|Requirement IDs): (.+)", text)  # truy-vet.md của dự án tiếng Anh có khung tiếng Anh
     info["requirements"] = m.group(1).strip().rstrip(".") if m else "—"
-    m = re.search(r"Mã SRS chưa có test case nào: (.+)", text)
+    m = re.search(r"(?:Mã SRS chưa có test case nào|SRS IDs without any test case): (.+)", text)
     info["uncovered"] = m.group(1).strip().rstrip(".") if m else "—"
-    m = re.search(r"Trạng thái test case: (.+)", text)
+    m = re.search(r"(?:Trạng thái test case|Test case status): (.+)", text)
     info["state"] = m.group(1).strip().rstrip(".") if m else "—"
     return info
 
@@ -564,7 +564,7 @@ def build_html(cfg, model):
         for a in sorted(model["approvals"], key=lambda x: (x["build"], (x.get("approver") or {}).get("date", "")), reverse=True):
             ap = a.get("approver") or {}
             state, _ = staleness(model, a)
-            rows.append((e(a["build"]), e(ap.get("name", "—")), _badge(ap["decision"], DECISION_CLASS.get(ap["decision"], "gray")) if ap.get("decision") else "—", e(ap.get("date", "—")),
+            rows.append((e(a["build"]), e(ap.get("name", "—")), _badge(ap["decision"], DECISION_CLASS.get(ngon_ngu.value_vi(ap["decision"]), "gray")) if ap.get("decision") else "—", e(ap.get("date", "—")),
                          _badge(_validity_text(state), {"current": "ok", "stale": "warn", "other_build": "gray"}[state])))
         out.append("<h3>Các lần duyệt đã ghi</h3>" + _table(["Build", "Người duyệt", "Quyết định", "Ngày", "Hiệu lực"], rows))
     out.append('<div class="khong-in"><h2>Phụ lục: trang kết quả từng lượt</h2><ul>' + "".join(f'<li><a href="{e(r["href"])}">{e(r["title"])}</a></li>' for r in model["suite_rows"]) + "</ul></div>")
@@ -581,7 +581,7 @@ def render_pages(cfg, build=None, author=None):
     if model["empty"]:
         return {}
     md_file, html_file = page_paths(cfg)
-    return {md_file: build_md(cfg, model), html_file: build_html(cfg, model)}
+    return khung_en.translate_pages({md_file: build_md(cfg, model), html_file: build_html(cfg, model)})
 
 
 def build_pages(cfg, build=None, author=None):

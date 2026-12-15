@@ -26,7 +26,7 @@ if hasattr(sys.stdout, "reconfigure"):
 import fake_server  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-from test_automation import bug_page, config, docs_pages, theme, context as context_module, failure_counter, report, results, runner, session  # noqa: E402
+from test_automation import bug_page, config, docs_pages, khung_en, theme, context as context_module, failure_counter, report, results, runner, session  # noqa: E402
 
 FAILED = []
 
@@ -318,6 +318,13 @@ def main():
         (project / "brand.json").write_text("not json", encoding="utf-8")
         check("a broken brand file falls back safely", theme.brand_html("demo") != "")
         (project / "brand.json").unlink()
+        print("8b. English page frame (project written in English)")
+        check("en frame: a Vietnamese project keeps its pages unchanged", khung_en.translate(project / "feature" / "test-case.html", "<h2>Kết luận</h2> Đạt") == "<h2>Kết luận</h2> Đạt")
+        en_page = khung_en.english_text('<html lang="vi"><h2>2. Kết luận</h2><td>Đạt</td><td>Cao</td> | Mở trang khi chưa đăng nhập | Tổng 3 test case của 1 tính năng: 3 đã có kết luận (100%), trong đó 2 Đạt, 0 Đạt kèm lỗi, 1 Không đạt;')
+        check("en frame: labels, values and counted sentences become English", 'lang="en"' in en_page and "2. Conclusion" in en_page and "<td>Passed</td><td>High</td>" in en_page
+              and "In total 3 test cases" in en_page, en_page)
+        check("en frame: short words inside requirement text are not translated word by word", "Mở trang khi chưa đăng nhập" in en_page, en_page)
+        check("en frame: leftover() finds Vietnamese left on a page", khung_en.leftover("ok <b>Chưa dịch</b>") != [] and khung_en.leftover("all English") == [])
         print("9. New project and other machines")
         (project / "ten-tinh-nang.json").write_text('{"feature": "Tính năng mẫu"}', encoding="utf-8")
         check("feature display names come from the project's own file",

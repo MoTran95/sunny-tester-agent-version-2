@@ -13,7 +13,7 @@ from pathlib import Path
 from . import report as report_mod
 from . import theme as theme_mod
 from . import config
-from . import ngon_ngu
+from . import khung_en, ngon_ngu
 
 _CSS_BUG = """
 .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 22px}
@@ -217,7 +217,7 @@ def render_one(md_path):
         p.append(f'<section class="muc"><header><h2>{e(title)}</h2>'
                  f'<button class="btn nho" type="button" onclick="sao(this)" data-copy="{e(title + chr(10) + plain)}">Sao chép</button></header>{body_html}</section>')
     p.append('<div id="toast" class="toast"></div></main></body></html>')
-    return md.with_suffix(".html"), "".join(p)
+    return md.with_suffix(".html"), khung_en.translate(md, "".join(p))
 
 
 def build_one(md_path):

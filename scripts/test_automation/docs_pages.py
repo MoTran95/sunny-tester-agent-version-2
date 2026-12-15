@@ -13,7 +13,7 @@ import os
 import re
 from pathlib import Path
 
-from . import bug_page, config, dieu_huong, ngon_ngu, theme
+from . import bug_page, config, dieu_huong, khung_en, ngon_ngu, theme
 from . import report as report_mod
 from . import summary_report as summary_mod
 
@@ -640,7 +640,7 @@ def render_all(project):
 
     for path in list(pages):
         pages[path] = dieu_huong.render(project, path, pages[path], exists, names, feature_tabs)
-    return pages, skipped
+    return khung_en.translate_pages(pages), skipped  # dự án viết tiếng Anh: khung trang tiếng Anh
 
 
 UNLINKED = {}  # dự án -> [trang HTML của dự án mà trang tổng chưa có link], do render_all tính

@@ -271,6 +271,9 @@ def _bo_gio(text):
 
 def write_if_changed(path, text, read_only=False):
     """Chỉ ghi khi nội dung đổi thật (không tính giờ chạy) để không tạo thay đổi giả trong git; read_only thì không ghi."""
+    from test_automation import khung_en
+    if path.name == "truy-vet.md":  # dự án viết tiếng Anh: khung truy-vet.md tiếng Anh (test-case.md tự lo khối của nó)
+        text = khung_en.translate(path, text)
     old = read(path) if path.exists() else None
     if read_only or (old is not None and _bo_gio(old) == _bo_gio(text)):
         return False

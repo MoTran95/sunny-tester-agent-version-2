@@ -13,7 +13,7 @@ import re
 import time
 from pathlib import Path
 
-from . import config, ngon_ngu
+from . import config, khung_en, ngon_ngu
 from . import theme as theme_mod
 from .theme import CSS_BASE as _CSS, JS_DRAG_SCROLL as _JS_DRAG_SCROLL, JS_THEME as _JS_THEME, LOGO_PATH, logo_data_uri as _logo_data_uri  # noqa: F401
 
@@ -622,7 +622,7 @@ def render_pages(cfg, suite="smoke"):
     data = read_results_data(cfg, suite)
     table = read_table(cfg, suite)
     md_file, html_file = page_files(cfg, suite)
-    return {md_file: build_md(cfg, suite, data, table), html_file: build_html(cfg, suite, data, table)}
+    return khung_en.translate_pages({md_file: build_md(cfg, suite, data, table), html_file: build_html(cfg, suite, data, table)})
 
 
 def build_pages(cfg, suite="smoke"):

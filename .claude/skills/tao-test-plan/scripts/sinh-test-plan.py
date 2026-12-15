@@ -82,13 +82,13 @@ def facts(slug):
         if tv.exists():
             t = read(tv)
             f["has_truyvet"] = True
-            m = re.search(r"Mã requirement: (\d+) trong SRS(?:, (\d+) câu trả lời)?", t)
+            m = re.search(r"(?:Mã requirement|Requirement IDs): (\d+) (?:trong SRS|in the SRS)(?:, (\d+) (?:câu trả lời|BA answers))?", t)  # truy-vet.md tiếng Anh (hướng 2)
             if m:
                 f["n_srs"], f["n_tl"] = int(m.group(1)), int(m.group(2) or 0)
-            m = re.search(r"Mã SRS chưa có test case nào: (.+)", t)
-            if m and not m.group(1).strip().lower().startswith("không"):
+            m = re.search(r"(?:Mã SRS chưa có test case nào|SRS IDs without any test case): (.+)", t)
+            if m and not m.group(1).strip().lower().startswith(("không", "none")):
                 f["uncovered"] = [c.strip() for c in m.group(1).strip().rstrip(".").split(",") if c.strip()]
-            m = re.search(r"Trạng thái test case: (.+)", t)
+            m = re.search(r"(?:Trạng thái test case|Test case status): (.+)", t)
             f["state"] = m.group(1).strip().rstrip(".") if m else None
         feats.append(f)
     link = re.compile(r"\]\(([^)#\s]*?)([\w-]+)/test-case\.md#tc-(\d+)\)")
