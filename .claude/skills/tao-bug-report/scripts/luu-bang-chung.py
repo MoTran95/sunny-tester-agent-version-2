@@ -21,7 +21,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))
-ATTACH = re.compile(r"^## Đính kèm")
+ATTACH = re.compile(r"^## (?:Đính kèm|Attachments)")  # bug tiếng Anh (hướng 2): ## Attachments
 
 
 def read(p):
@@ -50,6 +50,7 @@ def main():
     text, eol = read(bug)
     text = text.replace("\r\n", "\n")
     plan, new_lines = [], []   # (nguồn, đích); dòng thêm vào Đính kèm
+    en = bool(re.search(r"^## Attachments", text, re.M))  # bug viết tiếng Anh: dòng thêm vào cũng tiếng Anh
 
     # 1. video đang trỏ vào thư mục không vào git -> chép sang thư mục bug, đổi đường dẫn
     for m in sorted(set(re.findall(r"evidence/[^\s`)]+/video/[^\s`)]+\.webm", text))):
@@ -76,16 +77,19 @@ def main():
                 for img in r.get("error_images", []):
                     img_rel = img.replace("\\", "/")
                     if img_rel not in text:
-                        cap = caps.get(img) or caps.get(img_rel) or "lỗi ở bước … (ghi rõ)"
-                        new_lines.append(f"- [x] Ảnh lỗi đã tô đỏ ({cap}): `{img_rel}`")
+                        cap = caps.get(img) or caps.get(img_rel) or ("error at step … (state it)" if en else "lỗi ở bước … (ghi rõ)")
+                        new_lines.append(f"- [x] Screenshot with the error marked in red ({cap}): `{img_rel}`" if en
+                                         else f"- [x] Ảnh lỗi đã tô đỏ ({cap}): `{img_rel}`")
                 for v in r.get("videos", []):
                     v_rel = v.replace("\\", "/")
                     dst = os.path.join(dest_dir, os.path.basename(v_rel))
                     if rel(dst) not in text:
                         plan.append((os.path.join(ROOT, v_rel), dst))
-                        new_lines.append(f"- [x] Video quay lại các bước của ca {a.ca} (lượt {data.get('timestamp', '')}): `{rel(dst)}`")
+                        new_lines.append(f"- [x] Video of the steps of case {a.ca} (run {data.get('timestamp', '')}): `{rel(dst)}`" if en
+                                         else f"- [x] Video quay lại các bước của ca {a.ca} (lượt {data.get('timestamp', '')}): `{rel(dst)}`")
                 if not r.get("videos"):
-                    new_lines.append(f"- [ ] Video của ca {a.ca} — `Cần bổ sung` (lượt chạy không quay video, ví dụ do --no-video)")
+                    new_lines.append(f"- [ ] Video of case {a.ca}: `Needed` (the run recorded no video, for example --no-video)" if en
+                                     else f"- [ ] Video của ca {a.ca} — `Cần bổ sung` (lượt chạy không quay video, ví dụ do --no-video)")
         if not found:
             sys.exit(f"Không thấy ca {a.ca} trong file kết quả")
 
@@ -93,7 +97,7 @@ def main():
         lines = text.split("\n")
         idx = next((i for i, l in enumerate(lines) if ATTACH.match(l)), None)
         if idx is None:
-            sys.exit("File bug không có mục '## Đính kèm cần có' (khuôn assets/mau-bug-report.md)")
+            sys.exit("File bug không có mục '## Đính kèm cần có' (bug tiếng Anh: '## Attachments') (khuôn assets/mau-bug-report.md)")
         end = next((j for j in range(idx + 1, len(lines)) if lines[j].startswith("## ")), len(lines))
         while end > idx + 1 and not lines[end - 1].strip():
             end -= 1
