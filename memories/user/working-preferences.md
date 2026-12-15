@@ -12,7 +12,7 @@ Chi tiết viết tài liệu: `document-preferences.md`. Quy tắc đã có ở
 - **Bug (chốt 2026-11-19):** chạy test ra **Không đạt** thật → tạo bug luôn kèm ảnh + video (skill `tao-bug-report`, tra bug trùng trước); **Jira chỉ khi người dùng nhờ**. Bug lọt production chưa có case chặn → viết case mới vào regression (skill `de-xuat-regression`).
 - **Khám phá xong (và mỗi lần khám phá thêm) tự cập nhật nhật ký + báo cáo khám phá HTML cùng lượt, đưa link** (2026-11-20). Chi tiết: `CLAUDE.md`, skill `feature-exploration-report`.
 - **Truy vết:** mọi mã requirement/TC trong tài liệu phải là link bấm được; chữ không link là lỗi.
-- **Commit/push chỉ khi người dùng nhờ.** Kết quả dài lưu file, chat chỉ tóm tắt + link.
+- **Commit/push chỉ khi người dùng nhờ.** Trước mỗi lần push chạy `python -X utf8 scripts/kiem-truoc-khi-push.py` (khoảng 2–3 phút: các lệnh kiểm + smoke thật bản Việt và Anh trên bản sao của HEAD); chỉ push khi in `NÊN PUSH`, không thì báo người dùng mục không đạt. Commit nhỏ trên máy sau mỗi phần sửa, kiểm một lần trước khi push (Sunny chốt 15/12). Kết quả dài lưu file, chat chỉ tóm tắt + link.
 - Tài liệu **đọc là hiểu**: tiếng Việt thường, câu đủ ý; không Given/When/Then, FR/BR hay mã nội bộ làm nhãn/nội dung chính.
 - Connector/plugin mặc định tắt, **hỏi trước khi bật** (`connectors-and-plugins.md`).
 - **Tự làm, đừng hỏi (2026-11-20, mọi dự án):** việc tự làm được thì làm luôn, chỉ hỏi khi có nguy cơ **khóa tài khoản** hoặc **sửa dữ liệu người khác**. Ca cần ngưỡng chưa có: bỏ qua, ghi "Chưa làm" + lý do, không dồn thành câu hỏi. Giữ nguyên: không tự đặt ngưỡng; hỏi trước khi tạo dữ liệu thật/tài khoản mới. Ví dụ: `decision-log.md`.
