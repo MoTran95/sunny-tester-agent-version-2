@@ -31,7 +31,7 @@ def cells(line):
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
-def doc(path):
+def parse_file(path):
     names, out = None, []
     for line in path.read_text(encoding="utf-8").splitlines():
         if names is None:
@@ -49,7 +49,7 @@ def doc(path):
     return out
 
 
-def srs_nhap(test_case_file):
+def srs_is_draft(test_case_file):
     """SRS của tính năng ghi Tình trạng là nháp hoặc chưa xác nhận (bảng đầu SRS theo khuôn srs/_template.md)."""
     import json
     srs = None
@@ -84,9 +84,9 @@ def main():
     if not files:
         sys.exit(f"Không thấy testing/{a.du_an}/*/test-case.md")
     for f in files:
-        rows = doc(f)
+        rows = parse_file(f)
         nhap = (" | NGUỒN NHÁP (requirement chưa BA xác nhận)"
-                if re.search(r"chưa BA xác nhận|\(nháp", f.read_text(encoding="utf-8")[:3000]) or srs_nhap(f) else "")
+                if re.search(r"chưa BA xác nhận|\(nháp", f.read_text(encoding="utf-8")[:3000]) or srs_is_draft(f) else "")
         chay = sum(1 for r in rows if r.get("Trạng thái") in ("Đạt", "Không đạt"))
         print(f"== {f.parent.name} ({len(rows)} test case, đã chạy thật {chay}) — {f.relative_to(ROOT).as_posix()}{nhap}")
         for r in rows:

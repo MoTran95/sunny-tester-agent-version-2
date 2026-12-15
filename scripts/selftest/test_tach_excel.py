@@ -51,7 +51,7 @@ def sp(i, ten, prst, chu, txbox=False):
             f'<xdr:spPr><a:prstGeom prst="{prst}"/></xdr:spPr><xdr:txBody><a:bodyPr/>{doan}</xdr:txBody></xdr:sp>')
 
 
-def cxn(i, st, en, chu=""):
+def connector(i, st, en, chu=""):
     noi = (f'<a:stCxn id="{st}" idx="0"/><a:endCxn id="{en}" idx="0"/>') if st else ""
     tx = f"<xdr:txBody><a:bodyPr/><a:p><a:r><a:t>{chu}</a:t></a:r></a:p></xdr:txBody>" if chu else ""
     return (f'<xdr:cxnSp><xdr:nvCxnSpPr><xdr:cNvPr id="{i}" name="Mui ten {i}"/><xdr:cNvCxnSpPr>{noi}'
@@ -63,17 +63,17 @@ def pic(i, rid, mo_ta):
             f'<xdr:blipFill><a:blip r:embed="{rid}"/></xdr:blipFill><xdr:spPr/></xdr:pic>')
 
 
-def dung_file(duong):
+def build_file(duong):
     drawing = (f'<?xml version="1.0" encoding="UTF-8"?><xdr:wsDr {X}>'
                + anchor(1, 1, 5, 4, sp(2, "TextBox 1", "rect", ["Ghi chú màn hình:", "Ô Mật khẩu luôn che ký tự."], txbox=True))
                + anchor(1, 6, 3, 8, sp(3, "Bat dau", "flowChartTerminator", ["Mở trang Đăng nhập"]))
                + anchor(1, 10, 3, 13, sp(4, "Dieu kien", "flowChartDecision", ["Tên và mật khẩu đúng?"]))
                + anchor(5, 10, 7, 12, sp(5, "Xu ly", "flowChartProcess", ["Vào trang chủ"]))
                + anchor(1, 15, 3, 17, sp(6, "Bao loi", "flowChartProcess", ["Báo sai tên hoặc mật khẩu"]))
-               + anchor(1, 8, 1, 10, cxn(7, "3", "4"))
-               + anchor(3, 11, 5, 11, cxn(8, "4", "5", "Đúng"))
-               + anchor(1, 13, 1, 15, cxn(9, "4", "6", "Sai"))
-               + anchor(8, 1, 9, 3, cxn(10, None, None))
+               + anchor(1, 8, 1, 10, connector(7, "3", "4"))
+               + anchor(3, 11, 5, 11, connector(8, "4", "5", "Đúng"))
+               + anchor(1, 13, 1, 15, connector(9, "4", "6", "Sai"))
+               + anchor(8, 1, 9, 3, connector(10, None, None))
                + anchor(8, 6, 12, 14, pic(11, "rId1", "Ảnh chụp màn hình Đăng nhập"))
                + anchor(8, 15, 12, 20, pic(12, "rId2", ""))
                # Ảnh mẫu lặp lại ở cột N (5 chỗ, 2 lần chồng lên N30) và ảnh Excel Online lưu đuôi .tmp
@@ -132,7 +132,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         xlsx = tmp / "requirement-gia.xlsx"
-        dung_file(xlsx)
+        build_file(xlsx)
         ra = tmp / "ra"
         r = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT), str(xlsx), "-o", str(ra)],
                            capture_output=True, text=True, encoding="utf-8")

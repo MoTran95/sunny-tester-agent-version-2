@@ -32,7 +32,7 @@ def venv_python():
 PY_MIN, PY_MAX = (3, 10), (3, 14)   # MarkItDown 0.1.9 yêu cầu Python >=3.10,<3.15
 
 
-def phien_ban(cmd):
+def python_version(cmd):
     """(major, minor) của một lệnh Python, hoặc None nếu không chạy được."""
     try:
         out = subprocess.run(cmd + ["-c", "import sys; print(sys.version_info[0], sys.version_info[1])"],
@@ -48,13 +48,13 @@ def phien_ban(cmd):
         return None
 
 
-def hop_le(ver):
+def is_supported(ver):
     return ver is not None and PY_MIN <= ver <= PY_MAX
 
 
-def tim_python_hop_le():
+def find_supported_python():
     """Lệnh Python 3.10–3.14 để tạo venv: Python đang chạy nếu hợp lệ, không thì tìm bản khác trên máy."""
-    if hop_le(sys.version_info[:2]):
+    if is_supported(sys.version_info[:2]):
         return [sys.executable]
     ung_vien = []
     for minor in range(PY_MAX[1], PY_MIN[1] - 1, -1):
@@ -64,7 +64,7 @@ def tim_python_hop_le():
         if exe:
             ung_vien.append([exe])
     for cmd in ung_vien:
-        if hop_le(phien_ban(cmd)):
+        if is_supported(python_version(cmd)):
             return cmd
     return None
 
@@ -90,17 +90,17 @@ def main():
     if any(a in ("-h", "--help") for a in sys.argv[1:]):
         print(__doc__)
         return 0
-    py_tao = tim_python_hop_le()
+    py_tao = find_supported_python()
     if py_tao is None:
         print(f"Python đang chạy là {sys.version.split()[0]}. Thư viện đọc file Office/PDF (MarkItDown) cần Python 3.10 đến 3.14,"
               " và script không tìm thấy bản nào như vậy trên máy.")
         print("Cách sửa: cài thêm Python 3.14 (hoặc 3.13) từ python.org, KHÔNG cần gỡ bản đang có,"
               " rồi chạy lại lệnh này. Windows: khi cài, tick \"Add python.exe to PATH\" và giữ \"py launcher\".")
         return 1
-    ver_tao = phien_ban(py_tao)
+    ver_tao = python_version(py_tao)
     ten_tao = " ".join(py_tao) if py_tao != [sys.executable] else f"Python {sys.version.split()[0]}"
     print(f"1. Tạo venv .venv ({platform.system()}, {ten_tao}, bản {ver_tao[0]}.{ver_tao[1]})")
-    if venv_python().exists() and not hop_le(phien_ban([str(venv_python())])):
+    if venv_python().exists() and not is_supported(python_version([str(venv_python())])):
         print("  .venv cũ dùng Python không hợp (cần 3.10–3.14): xóa để tạo lại")
         shutil.rmtree(ROOT / ".venv")
     if not venv_python().exists():

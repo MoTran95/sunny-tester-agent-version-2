@@ -90,7 +90,7 @@ def header_for(lines, i):
 UNIT_CODE = re.compile(r'^(?:<a id="[^"]*"></a>\s*)?`?[A-Z][A-Z0-9]*-(S\d\d-AC\d\d|R\d\d|M\d\d)`?$')
 
 
-def dem_tong_ket(lines, sec=None):
+def count_summary(lines, sec=None):
     """Đếm các số của mục Tổng kết từ bảng soát (mục 5, 6). Trả [(nhãn, số)], rỗng nếu không thấy đơn vị có mã nào.
     Dùng chung cho ghi-tl.py (sửa số) và kiem-tra.py (báo lệch)."""
     sec = sec or sections(lines)
@@ -122,7 +122,7 @@ def dem_tong_ket(lines, sec=None):
             ("AC chỉ có phần ✅", ok_ac), ("AC có cả ✅ và ❓", both_ac), ("AC chỉ có ❓", only_q_ac), ("Tổng AC", len(ac))]
 
 
-def so_trong_tong_ket(lines, sec=None):
+def summary_numbers(lines, sec=None):
     """{nhãn trong want: (số dòng, ô số)} các dòng mục 4 khớp nhãn (nhãn 'Tổng' khớp cả 'Tổng (đơn vị có mã)')."""
     sec = sec or sections(lines)
     found = {}
@@ -135,15 +135,15 @@ def so_trong_tong_ket(lines, sec=None):
     return found
 
 
-def _khop_nhan(cell, label):
+def _label_matches(cell, label):
     if label == "Tổng":
         return cell == "Tổng" or cell.startswith("Tổng (")
     return cell == label or cell.startswith(label + " ") or cell.startswith(label + "(")
 
 
-def tong_ket(lines, sec, notes):
+def update_summary(lines, sec, notes):
     """Tính lại các số đã kiểm được và sửa số đầu ô ở mục Tổng kết."""
-    want = dem_tong_ket(lines, sec)
+    want = count_summary(lines, sec)
     if not want:
         notes.append("Tổng kết: không thấy dòng nào có mã requirement ở bảng soát (mục 5, 6) nên KHÔNG sửa số nào; kiểm khuôn bảng")
         return
@@ -153,7 +153,7 @@ def tong_ket(lines, sec, notes):
             continue
         c = cells(l)
         for label, val in want:
-            if c and _khop_nhan(c[0], label) and len(c) > 1 and re.match(r"^\d+", c[1]):
+            if c and _label_matches(c[0], label) and len(c) > 1 and re.match(r"^\d+", c[1]):
                 if int(re.match(r"^\d+", c[1]).group(0)) != val:
                     lines[i] = set_cell(l, 1, re.sub(r"^\d+", str(val), c[1], count=1))
                     n_doi += 1
@@ -165,7 +165,7 @@ def tong_ket(lines, sec, notes):
     notes.append("Hai số 'dòng suy ra' và 'mục không mã ở phụ lục' không tính tự động: đếm tay nếu có đổi.")
 
 
-def tao_bang_tl(lines, notes):
+def create_answer_table(lines, notes):
     """Bảng soát chưa có câu trả lời nào: bỏ dòng "Chưa có câu trả lời nào.", bảo đảm mục 3 có tiêu đề bảng.
     Trả số dòng mà dòng TL mới sẽ chèn NGAY SAU (dòng gạch phân cách của bảng)."""
     sec = sections(lines)
@@ -218,7 +218,7 @@ def main():
         # ---- 1. dòng TL ở mục 3 ----
         rows = [i for i, l in enumerate(lines) if re.match(r"^\| TL-\d\d \|", l)]
         if not rows:
-            rows = [tao_bang_tl(lines, notes)]  # câu trả lời đầu tiên: dựng bảng mục 3 (chỉ có dòng tiêu đề)
+            rows = [create_answer_table(lines, notes)]  # câu trả lời đầu tiên: dựng bảng mục 3 (chỉ có dòng tiêu đề)
             sec = sections(lines)
         have = {re.match(r"^\| (TL-\d\d) \|", lines[i]).group(1) for i in rows if re.match(r"^\| TL-\d\d \|", lines[i])}
         tid = tl.get("id") or "TL-%02d" % (max([int(x[3:]) for x in have] or [0]) + 1)
@@ -302,7 +302,7 @@ def main():
 
     # ---- 5. tổng kết ----
     sec = sections(lines)
-    tong_ket(lines, sec, notes)
+    update_summary(lines, sec, notes)
     # ---- 6. lịch sử ----
     if data.get("lich_su"):
         hit = next((i for i, l in enumerate(lines) if l.startswith("## ") and "Lịch sử" in l), None)

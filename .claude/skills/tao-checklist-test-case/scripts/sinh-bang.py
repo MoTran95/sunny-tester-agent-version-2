@@ -51,7 +51,7 @@ def cells(line):
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
-def neo(ma):
+def anchor_cell(ma):
     """Ô Mã của test case: thẻ neo để link tới đúng dòng (smoke-test.md, truy vết), script truy vết không tính thẻ này là nội dung."""
     return f'<a id="{ma.lower()}"></a>{ma}'
 
@@ -108,7 +108,7 @@ def write_file(path, content, ghi_de, bang_lines):
     return "ghi file mới"
 
 
-def lenh_checklist(a):
+def cmd_checklist(a):
     d = json.loads(Path(a.du_lieu).read_text(encoding="utf-8"))
     dong = d["dong"]
     for i, r in enumerate(dong, 1):
@@ -136,7 +136,7 @@ def lenh_checklist(a):
     print(write_file(a.ra, "\n".join(L), a.ghi_de, bang), f"({len(rows)} dòng) → {a.ra}")
 
 
-def lenh_test_case(a):
+def cmd_test_case(a):
     d = json.loads(Path(a.du_lieu).read_text(encoding="utf-8"))
     ck_text = Path(a.checklist).read_text(encoding="utf-8")
     _, ck = read_table(ck_text)
@@ -156,7 +156,7 @@ def lenh_test_case(a):
     for ma in sorted(ck):
         c, k = ca[ma], ck[ma]
         tt, tv, nv, au = keep.get(ma, (" ", "Chưa chạy", a.nguoi_viet, "Chưa có"))
-        rows.append([neo(ma), k["Tình huống"], k["Ưu tiên"], "<br>".join(esc(x) for x in c["dieu_kien"]),
+        rows.append([anchor_cell(ma), k["Tình huống"], k["Ưu tiên"], "<br>".join(esc(x) for x in c["dieu_kien"]),
                      "<br>".join(f"{i}. {esc(x)}" for i, x in enumerate(c["buoc"], 1)),
                      "<br>".join(esc(x) for x in c["du_lieu"]), "<br>".join(esc(x) for x in c["ket_qua"]),
                      k["Nguồn"], tt or " ", tv, nv, au or "Chưa có"])
@@ -174,7 +174,7 @@ def lenh_test_case(a):
     print(write_file(a.ra, "\n".join(L), a.ghi_de, bang), f"({len(rows)} test case, giữ {len(keep)} bộ ba cột ghi khi chạy) → {a.ra}")
 
 
-def lenh_gop(a):
+def cmd_merge(a):
     d = json.loads(Path(a.du_lieu).read_text(encoding="utf-8"))
     ca = d["ca"]
     en = ngon_ngu.path_english(a.ra)
@@ -213,7 +213,7 @@ def lenh_gop(a):
     rows = []
     for c in ca:
         tt, tv, nv, au = keep.get(c["ma"], (" ", T("Chưa chạy"), a.nguoi_viet, T("Chưa có")))
-        rows.append([neo(c["ma"]), esc(c["tinh_huong"]), T(c["uu_tien"]), T(c["ky_thuat"]), "<br>".join(esc(x) for x in c["dieu_kien"]),
+        rows.append([anchor_cell(c["ma"]), esc(c["tinh_huong"]), T(c["uu_tien"]), T(c["ky_thuat"]), "<br>".join(esc(x) for x in c["dieu_kien"]),
                      "<br>".join(f"{i}. {esc(x)}" for i, x in enumerate(c["buoc"], 1)),
                      "<br>".join(esc(x) for x in c["du_lieu"]), "<br>".join(esc(x) for x in c["ket_qua"]),
                      esc(c["nguon"]), tt or " ", tv, nv, au or T("Chưa có")])
@@ -266,7 +266,7 @@ def main():
         sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
         from test_automation.config import default_author
         a.nguoi_viet = default_author()
-    {"gop": lenh_gop, "checklist": lenh_checklist, "test-case": lenh_test_case}[a.lenh](a)
+    {"gop": cmd_merge, "checklist": cmd_checklist, "test-case": cmd_test_case}[a.lenh](a)
 
 
 if __name__ == "__main__":

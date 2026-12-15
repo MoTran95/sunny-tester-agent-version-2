@@ -422,7 +422,7 @@ def feature_docs(project, feature, exists):
     for md in sorted(t.glob("*.md")) if t.exists() else []:
         page = md.with_suffix(".html")
         if page.name not in known and exists(page):
-            out.append((_doc_title(md), page))
+            out.append((_md_title(md), page))
     fdir = root / "evidence" / project / "features" / feature
     # báo cáo khám phá dạng HTML (sơ đồ, ảnh khoanh nút) của tính năng: đặt ngay trong thẻ tính năng, nhãn dễ nhận
     for rep in sorted(fdir.glob("*.html")) if fdir.exists() else []:
@@ -434,7 +434,7 @@ def feature_docs(project, feature, exists):
     return out
 
 
-def _doc_title(md):
+def _md_title(md):
     """Tiêu đề cấp 1 của file md (bỏ dấu #), không có thì tên file."""
     try:
         for line in md.read_text(encoding="utf-8").splitlines()[:15]:
@@ -546,7 +546,7 @@ def render_index(project, exists):
         regression_card = (f'<div class="card" id="regression"><h3>Bộ regression test</h3><div class="small">Ba tầng: lõi ({n_t1} case), vùng bị ảnh hưởng, toàn bộ</div>'
                            f'<h4>Tài liệu</h4>{_links(tdir, [x for x in rg_links if exists(x[1])])}<h4>Lượt chạy gần nhất</h4><div>{rg_run}</div></div>')
     plan_pages = sorted({p.with_suffix(".html") for p in tdir.glob("test-plan*.md")} | set(tdir.glob("test-plan*.html")))
-    plan_items = [(("Phiếu điền thông tin test plan" if p.stem.endswith("-phieu") else _doc_title(p.with_suffix(".md"))), p)
+    plan_items = [(("Phiếu điền thông tin test plan" if p.stem.endswith("-phieu") else _md_title(p.with_suffix(".md"))), p)
                   for p in plan_pages if exists(p)]
     plan_card = (f'<div class="card" id="test-plan"><h3>Kế hoạch kiểm thử (test plan)</h3><div class="small">Bản đầy đủ, bản gọn, phiếu điền thông tin</div>'
                  f'<h4>Tài liệu</h4>{_links(tdir, plan_items)}</div>') if plan_items else ""
@@ -571,10 +571,10 @@ def render_index(project, exists):
             ev_unique.append((label, p))
     # Hướng dẫn chung cho người đọc: chỉ hai trang này (người dùng chốt 2026-11-19; tài liệu nội bộ, khuôn,
     # đánh giá skill không đưa lên trang tổng vì người khác không cần đọc)
-    guide = [(_doc_title(root / "docs" / f"{name}.md"), root / "docs" / f"{name}.html") for name in GUIDE_PAGES]
+    guide = [(_md_title(root / "docs" / f"{name}.md"), root / "docs" / f"{name}.html") for name in GUIDE_PAGES]
     # tài liệu khác ở gốc testing/<dự-án>/ (ví dụ file đối chiếu sách với một tính năng) chưa có link ở thẻ nào khác
     linked = "".join(cards) + plan_card + summary_card + smoke_card + regression_card
-    extra = [(_doc_title(p), p.with_suffix(".html")) for p in sorted(tdir.glob("*.md"))
+    extra = [(_md_title(p), p.with_suffix(".html")) for p in sorted(tdir.glob("*.md"))
              if exists(p.with_suffix(".html")) and f'href="{_rel(tdir, p.with_suffix(".html"))}' not in linked]
     other = (f'<div class="card" id="huong-dan"><h3>Khám phá hệ thống và hướng dẫn</h3><h4>Báo cáo khám phá</h4>{_links(tdir, ev_unique)}'
              + (f'<h4>Tài liệu khác của dự án</h4>{_links(tdir, extra)}' if extra else "")

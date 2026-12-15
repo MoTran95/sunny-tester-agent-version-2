@@ -171,11 +171,11 @@ def venv_python(*parts):
     return None
 
 
-def tu_hien_thi(path):
+def display_path(path):
     return os.path.relpath(path, ROOT) if path.startswith(ROOT) else path
 
 
-def tim_goi(ten_goi, thu_muc_venv):
+def find_package(ten_goi, thu_muc_venv):
     """(python, thông tin) của venv đầu tiên import được gói, hoặc (None, None)."""
     for base in thu_muc_venv:
         py = venv_python(*base)
@@ -188,14 +188,14 @@ def tim_goi(ten_goi, thu_muc_venv):
 
 
 CAI = ("python" if sys.platform == "win32" else "python3") + " scripts/cai-dat-may-moi.py"
-py_pw, ver_pw = tim_goi("playwright", [(ROOT, ".venv"), (HOME_VENVS, "playwright")])
+py_pw, ver_pw = find_package("playwright", [(ROOT, ".venv"), (HOME_VENVS, "playwright")])
 if py_pw:
-    ok(f"Playwright {ver_pw} trong {tu_hien_thi(py_pw)} (script tự chạy lại bằng venv này)")
+    ok(f"Playwright {ver_pw} trong {display_path(py_pw)} (script tự chạy lại bằng venv này)")
 else:
     miss("chưa có venv chứa Playwright (.venv trong repo)", CAI)
-py_md, ver_md = tim_goi("markitdown", [(ROOT, ".venv"), (HOME_VENVS, "markitdown"), (HOME_VENVS, "playwright")])
+py_md, ver_md = find_package("markitdown", [(ROOT, ".venv"), (HOME_VENVS, "markitdown"), (HOME_VENVS, "playwright")])
 if py_md:
-    ok(f"MarkItDown {ver_md} trong {tu_hien_thi(py_md)} (đọc Word/PowerPoint/PDF/Excel thành Markdown)")
+    ok(f"MarkItDown {ver_md} trong {display_path(py_md)} (đọc Word/PowerPoint/PDF/Excel thành Markdown)")
 else:
     warn("chưa có MarkItDown (chỉ cần khi đọc file Office/PDF)", CAI)
 if py_pw:

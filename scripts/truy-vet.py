@@ -205,7 +205,7 @@ def rel(frm_dir, target):
     return os.path.relpath(target, frm_dir).replace("\\", "/")
 
 
-def tra(a, cfg, srs_t, bs_t, cur, ba, tcs, ma_st, tc_st, tc_of, problems):
+def lookup_codes(a, cfg, srs_t, bs_t, cur, ba, tcs, ma_st, tc_st, tc_of, problems):
     """In gọn mọi thứ liên quan tới vài mã (SRS, theo BA, test case, trạng thái) để khỏi đọc cả file."""
     n = None if a.day_du else 420
     pre = cfg["tien_to"] + "-"
@@ -263,7 +263,7 @@ def tra(a, cfg, srs_t, bs_t, cur, ba, tcs, ma_st, tc_st, tc_of, problems):
     return 0
 
 
-def _bo_gio(text):
+def _strip_times(text):
     """Bỏ phần chỉ đổi theo giờ chạy (dòng 'Lần chạy gần nhất', '(chạy <giờ>)') để biết nội dung có đổi thật không."""
     text = re.sub(r"(?m)^\| Lần chạy gần nhất \|.*$", "", text)
     return re.sub(r"\(chạy [^)]*\)", "(chạy)", text)
@@ -275,13 +275,13 @@ def write_if_changed(path, text, read_only=False):
     if path.name == "truy-vet.md":  # dự án viết tiếng Anh: khung truy-vet.md tiếng Anh (test-case.md tự lo khối của nó)
         text = khung_en.translate(path, text)
     old = read(path) if path.exists() else None
-    if read_only or (old is not None and _bo_gio(old) == _bo_gio(text)):
+    if read_only or (old is not None and _strip_times(old) == _strip_times(text)):
         return False
     path.write_text(text, encoding="utf-8")
     return True
 
 
-def khoi_tao(a, d, cfg_p):
+def init_feature(a, d, cfg_p):
     """Tạo cấu hình truy vết cho một tính năng; ghi tên tính năng vào ten-tinh-nang.json của dự án."""
     if not a.tien_to or not a.ten:
         sys.exit("khoi-tao cần --tien-to <MÃ> và --ten \"<Tên tính năng>\"")
@@ -327,7 +327,7 @@ def main():
     cfg_p = d / "truy-vet-cau-hinh.json"
     st_p = d / "truy-vet-trang-thai.json"
     if a.lenh == "khoi-tao":
-        return khoi_tao(a, d, cfg_p)
+        return init_feature(a, d, cfg_p)
     if not cfg_p.exists():
         sys.exit(f"Chưa có {cfg_p.relative_to(ROOT)}. Tạo bằng: python -X utf8 scripts/truy-vet.py khoi-tao "
                  f"{a.du_an} {a.tinh_nang} --tien-to <MÃ> --ten \"<Tên tính năng>\"")
@@ -364,7 +364,7 @@ def main():
         if ck[k]["ma"] != tcs[k]["ma"]:
             problems.append(f"{k}: mã nguồn ở checklist {ck[k]['ma']} khác test case {tcs[k]['ma']}")
     # Mã requirement trạng thái
-    def st_ma(code):
+    def code_status(code):
         base = state["ma"].get(code)
         if code not in cur:
             return "Đã bỏ khỏi nguồn" if base else None
@@ -384,7 +384,7 @@ def main():
         return r
 
     all_codes = sorted(set(cur) | set(state["ma"]), key=lambda c: (c.startswith("TL"), c))
-    ma_st = {c: st_ma(c) for c in all_codes}
+    ma_st = {c: code_status(c) for c in all_codes}
     tc_of = {c: [] for c in all_codes}
     for t in sorted(tcs):
         for c in tcs[t]["ma"]:
@@ -400,7 +400,7 @@ def main():
     def row_h(t):
         return h([ck.get(t, {}).get("row", ""), tcs.get(t, {}).get("row", "")])
 
-    def st_tc(t):
+    def case_status(t):
         b = state["tc"].get(t)
         if b is None or b.get("da_bo"):
             return "Mới, chưa chốt"
@@ -412,13 +412,13 @@ def main():
             return "Đã sửa, chưa chốt"
         return "Còn đúng"
 
-    tc_st = {t: st_tc(t) for t in sorted(tcs)}
+    tc_st = {t: case_status(t) for t in sorted(tcs)}
     tc_bo = sorted(t for t in state["tc"] if t not in tcs and not state["tc"][t].get("da_bo"))
     ma_doi = [c for c, v in ma_st.items() if v in ("Đã đổi", "Đã bỏ khỏi nguồn")]
     ma_moi = [c for c, v in ma_st.items() if v == "Mới"]
 
     if a.lenh == "tra":
-        return tra(a, cfg, srs_t, bs_t, cur, ba, tcs, ma_st, tc_st, tc_of, problems)
+        return lookup_codes(a, cfg, srs_t, bs_t, cur, ba, tcs, ma_st, tc_st, tc_of, problems)
 
     now = None if a.ngay else datetime.datetime.now().astimezone()
     now_iso = now.isoformat(timespec="seconds") if now else None
@@ -463,7 +463,7 @@ def main():
     link = lambda p, n: f"[{Path(p).name} dòng {n}]({rel(out_dir, ROOT / p)}#L{n})"
     tc_neo = set(re.findall(r'<a id="([^"]+)"></a>', tc_t))
 
-    def lk_ma(c):
+    def link_requirement(c):
         """Mã requirement thành link tới đúng dòng trong SRS (hoặc bảng soát nếu là TL); không có thì để chữ thường."""
         v = cur.get(c)
         if not v:
@@ -471,7 +471,7 @@ def main():
         p = cfg["bang_soat"] if c.startswith("TL") else cfg["srs"]
         return f"[{c}]({rel(out_dir, ROOT / p)}#L{v['dong']})"
 
-    def lk_tc(x):
+    def link_case(x):
         """Mã test case thành link tới đúng dòng trong test-case.md (cần thẻ neo ở ô Mã)."""
         return f"[{x}]({rel(out_dir, ROOT / cfg['test_case'])}#{x.lower()})" if x.lower() in tc_neo else x
     cnt = {}
@@ -531,7 +531,7 @@ def main():
             ht = "⚠️ Khác. " + ("<br>".join(cut(x, 260) for x in o["hien_tai"]) if o["hien_tai"] else "Xem dòng theo BA ở cột bên cạnh")
         else:
             ht = "Không có điểm khác đã biết"
-        L.append(f"| {lk_ma(c)} | {cur[c]['ten']} | {tb} | {ht} | {', '.join(sorted(set(o['chua_chot']))) or '—'} |")
+        L.append(f"| {link_requirement(c)} | {cur[c]['ten']} | {tb} | {ht} | {', '.join(sorted(set(o['chua_chot']))) or '—'} |")
     L.append("")
     L.append("## 5. Từ requirement tới test case")
     L.append("| Mã | Tên ngắn | Trạng thái requirement | Test case |\n|---|---|---|---|")
@@ -545,8 +545,8 @@ def main():
         if not ts:
             tshow = "⚠️ chưa có test case" if (not c.startswith("TL") and c in cur) else "—"
         else:
-            tshow = f"{len(ts)}: " + ", ".join(lk_tc(x) for x in ts)
-        L.append(f"| {lk_ma(c)} | {tname} | {stt} | {tshow} |")
+            tshow = f"{len(ts)}: " + ", ".join(link_case(x) for x in ts)
+        L.append(f"| {link_requirement(c)} | {tname} | {stt} | {tshow} |")
     L.append("")
     L.append("## 6. Từ test case tới requirement")
     L.append("| Mã | Tình huống | Ưu tiên | Mã requirement dùng | Trạng thái | Tạo | Sửa lần cuối | Tự động hóa |\n|---|---|---|---|---|---|---|---|")
@@ -555,8 +555,8 @@ def main():
         au = (tcs[t].get("auto") or "—").replace("|", "¦")
         if tc_st[t].startswith("Cần xem lại") and au.startswith("Có"):
             au = "⚠️ script cần xem lại · " + au
-        ms = ", ".join(f"{lk_ma(c)} ({cur[c]['ten']})" if c in cur else c for c in tcs[t]["ma"]) or "—"
-        L.append(f"| {lk_tc(t)} | {cut(tcs[t]['tinh_huong'], 90)} | {ck.get(t, {}).get('uu_tien', '')} | {ms} | {tc_st[t]} | {b.get('tao', '—') if not b.get('da_bo') else '—'} | {b.get('sua', '—') if not b.get('da_bo') else '—'} | {au} |")
+        ms = ", ".join(f"{link_requirement(c)} ({cur[c]['ten']})" if c in cur else c for c in tcs[t]["ma"]) or "—"
+        L.append(f"| {link_case(t)} | {cut(tcs[t]['tinh_huong'], 90)} | {ck.get(t, {}).get('uu_tien', '')} | {ms} | {tc_st[t]} | {b.get('tao', '—') if not b.get('da_bo') else '—'} | {b.get('sua', '—') if not b.get('da_bo') else '—'} | {au} |")
     L.append("")
     L.append("## 7. Lịch sử thay đổi")
     L.append("Ghi mỗi lần chạy `chot`. **Thời điểm chốt** là giờ máy lúc bấm chốt (kèm múi giờ), không phải giờ BA trả lời hay giờ requirement đổi; mốc cũ chỉ có ngày thì ghi \"không rõ giờ\". **Commit gốc** là commit đang đứng lúc chốt (\"+ sửa chưa commit\" nghĩa là còn thay đổi chưa commit); muốn xem từng chữ đã đổi, dùng git. **Ngày BA trả lời** chỉ ghi khi biết.\n")

@@ -116,7 +116,7 @@ def code_changed(f, base):
     return ch
 
 
-def ghi_file(path, text, rows, cache, moc_moi, hang_moi, du_an_dir):
+def write_regression_file(path, text, rows, cache, moc_moi, hang_moi, du_an_dir):
     gom = {}
     for r in rows:
         if r["tang"] == "Tầng 3":
@@ -127,7 +127,7 @@ def ghi_file(path, text, rows, cache, moc_moi, hang_moi, du_an_dir):
             g["ma"].update((rd, c) for c in cache[rd]["tcs"][t]["ma"])
     T = ["| Tầng | Vùng | Số case | Mã requirement mà các case dựa vào (bấm để mở đúng dòng trong tài liệu) |", "|---|---|---|---|"]
     for (tang, vung), g in gom.items():
-        codes = "<br>".join(sm.link_ma(cache[rd], c, du_an_dir) for rd, c in sorted(g["ma"], key=lambda x: (x[0], x[1]))) or "—"
+        codes = "<br>".join(sm.link_code(cache[rd], c, du_an_dir) for rd, c in sorted(g["ma"], key=lambda x: (x[0], x[1]))) or "—"
         T.append(f"| {tang} | {vung} | {g['n']} | {codes} |")
     new = re.sub(re.escape(TV_START) + r".*?" + re.escape(TV_END), lambda m: "\n".join([TV_START] + T + [TV_END]), text, flags=re.S)
     cu = [l for l in new.split(LS_START)[1].split(LS_END)[0].splitlines() if HANG_LS.match(l)]
@@ -144,7 +144,7 @@ def ghi_file(path, text, rows, cache, moc_moi, hang_moi, du_an_dir):
     path.write_text(new, encoding="utf-8")
 
 
-def ghi_luot(a, text, rows, rg_p):
+def record_run(a, text, rows, rg_p):
     """Ghi MỘT lượt chạy của một tầng vào mục "Lượt chạy" (không đụng mốc và lịch sử)."""
     if LC_START not in text:
         sys.exit('regression-test.md chưa có mục "Lượt chạy" (cặp dấu LUOT-CHAY): thêm từ khuôn mẫu của skill de-xuat-regression')
@@ -184,7 +184,7 @@ def ghi_luot(a, text, rows, rg_p):
     print(f"[ghi-luot] {a.tang}, build {a.build.strip()}: {qd}")
 
 
-def luot_gan_nhat(text):
+def latest_run(text):
     if LC_START not in text:
         return None
     for l in text.split(LC_START)[1].split(LC_END)[0].splitlines():
@@ -214,7 +214,7 @@ def main():
     text = tv.read(rg_p)
     rows, problems = parse_regression(text, du_an_dir)
     if a.lenh == "ghi-luot":
-        return ghi_luot(a, text, rows, rg_p)
+        return record_run(a, text, rows, rg_p)
     mm = MOC.search(text)
     state = json.loads(mm.group(1)) if mm else {"f": {}}
     cache, luu_y = {}, []
@@ -303,7 +303,7 @@ def main():
         e = dict(commit_goc=tv.git("rev-parse", "--short", "HEAD") or None, chua_commit=bool(tv.git("status", "--porcelain")))
         tong = sum(1 for k in (f"{rd}/{t}" for rd, f in cache.items() for t in f["tcs"]))
         hang_moi = f"| {tv.fmt_dt(now_iso, today)} | {loai} | {a.nguoi} | {nd} | {dem.get('Tầng 1', 0)} · {sum(v for k, v in dem.items() if k == 'Tầng 2')} · {tong} | {tv.fmt_commit(e)} |"
-        ghi_file(rg_p, text, rows, cache, {rd: snapshot(f) for rd, f in cache.items()}, hang_moi, du_an_dir)
+        write_regression_file(rg_p, text, rows, cache, {rd: snapshot(f) for rd, f in cache.items()}, hang_moi, du_an_dir)
         print(f"[chot] {a.du_an}/regression-test.md: đã ghi mốc, lịch sử và mục Truy vết")
         return
 
@@ -313,7 +313,7 @@ def main():
     print(f"[kiem] {a.du_an}/regression-test.md: Tầng 1 {dem.get('Tầng 1', 0)} case, Tầng 2 {dem.get('Tầng 2', 0)} case, tất cả {sum(len(f['tcs']) for f in cache.values())} case"
           + (f"; {n_bug} dòng có case sinh từ bug lọt production" if n_bug else ""))
     viec = False
-    lg = luot_gan_nhat(text)
+    lg = latest_run(text)
     if lg:
         print(f"  Lượt chạy gần nhất: {lg}")
     for rd in feats:

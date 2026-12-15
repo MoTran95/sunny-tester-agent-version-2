@@ -85,7 +85,7 @@ TEN_HINH = {
 }
 
 
-def duoi_that(du_lieu, duoi):
+def real_extension(du_lieu, duoi):
     """Đuôi theo nội dung (Excel Online lưu ảnh đuôi .tmp, có file đuôi .bin)."""
     dau = du_lieu[:48]
     if dau.startswith(b"\x89PNG"):
@@ -105,7 +105,7 @@ def duoi_that(du_lieu, duoi):
     return duoi
 
 
-def ten_o(ref):
+def cell_position(ref):
     """'G45' → (44, 6) để xếp ghi chú theo vị trí."""
     m = re.match(r"([A-Z]+)(\d+)", ref or "")
     if not m:
@@ -116,7 +116,7 @@ def ten_o(ref):
     return (int(m.group(2)) - 1, cot - 1)
 
 
-def cot_chu(n):
+def column_letter(n):
     """0 → A, 25 → Z, 26 → AA."""
     s = ""
     n += 1
@@ -126,17 +126,17 @@ def cot_chu(n):
     return s
 
 
-def doc_xml(z, ten):
+def read_xml(z, ten):
     try:
         return ET.fromstring(z.read(ten))
     except KeyError:
         return None
 
 
-def doc_rels(z, ten_file):
+def read_rels(z, ten_file):
     """Trả {rId: (đích tuyệt đối trong zip, loại)} cho file `ten_file`."""
     thu_muc, ten = posixpath.split(ten_file)
-    goc = doc_xml(z, posixpath.join(thu_muc, "_rels", ten + ".rels"))
+    goc = read_xml(z, posixpath.join(thu_muc, "_rels", ten + ".rels"))
     kq = {}
     if goc is None:
         return kq
@@ -150,7 +150,7 @@ def doc_rels(z, ten_file):
     return kq
 
 
-def chu_trong(el):
+def shape_text(el):
     """Chữ trong txBody: mỗi đoạn một dòng."""
     if el is None:
         return ""
@@ -160,17 +160,17 @@ def chu_trong(el):
     return "\n".join(dong).strip()
 
 
-def vi_tri(anchor):
+def anchor_position(anchor):
     """(hàng, cột, chữ mô tả) của góc trên trái; absoluteAnchor không có ô."""
     f = anchor.find("xdr:from", NS)
     if f is None:
         return (10**9, 10**9, "không gắn ô")
     cot = int(f.findtext("xdr:col", "0", NS))
     hang = int(f.findtext("xdr:row", "0", NS))
-    o = f"{cot_chu(cot)}{hang + 1}"
+    o = f"{column_letter(cot)}{hang + 1}"
     t = anchor.find("xdr:to", NS)
     if t is not None:
-        o2 = f"{cot_chu(int(t.findtext('xdr:col', '0', NS)))}{int(t.findtext('xdr:row', '0', NS)) + 1}"
+        o2 = f"{column_letter(int(t.findtext('xdr:col', '0', NS)))}{int(t.findtext('xdr:row', '0', NS)) + 1}"
         if o2 != o:
             o = f"{o}:{o2}"
     return (hang, cot, o)
@@ -187,21 +187,21 @@ class Sheet:
         self.anh = {}          # tên file ảnh → các chỗ đặt (một ảnh có thể đặt hàng nghìn ô)
 
 
-def ten_ngan(chu, mac_dinh):
+def short_name(chu, mac_dinh):
     chu = " ".join(chu.split())
     if not chu:
         return mac_dinh
     return chu if len(chu) <= 60 else chu[:57] + "…"
 
 
-def doi_toa_do(bien, x, y):
+def to_sheet_coords(bien, x, y):
     """Đổi tọa độ trong nhóm hình về tọa độ sheet. bien = [(ox, oy, chx, chy, sx, sy), ...] từ trong ra ngoài."""
     for ox, oy, chx, chy, sx, sy in bien:
         x, y = ox + (x - chx) * sx, oy + (y - chy) * sy
     return x, y
 
 
-def khung(el, bien):
+def shape_frame(el, bien):
     """Vị trí hình trên sheet: (điểm đầu, điểm cuối, hộp bao (x1, y1, x2, y2)), tính cả lật, xoay, nhóm.
     Điểm đầu/cuối là hai đầu đường chéo theo hướng vẽ (dùng cho mũi tên). None nếu file không ghi vị trí."""
     xf = el.find("xdr:spPr/a:xfrm", NS)
@@ -217,34 +217,34 @@ def khung(el, bien):
     goc = math.radians(int(xf.get("rot", "0")) / 60000)  # rot: 1/60000 độ, chiều kim đồng hồ
     cos, sin = math.cos(goc), math.sin(goc)
 
-    def diem(dx, dy):  # dx, dy tính từ tâm, trước khi xoay
-        return doi_toa_do(bien, tx + dx * cos - dy * sin, ty + dx * sin + dy * cos)
+    def point(dx, dy):  # dx, dy tính từ tâm, trước khi xoay
+        return to_sheet_coords(bien, tx + dx * cos - dy * sin, ty + dx * sin + dy * cos)
 
     sx = -1 if xf.get("flipH") in ("1", "true") else 1
     sy = -1 if xf.get("flipV") in ("1", "true") else 1
-    dau, cuoi = diem(-sx * w / 2, -sy * h / 2), diem(sx * w / 2, sy * h / 2)
-    goc4 = [diem(i * w / 2, j * h / 2) for i in (-1, 1) for j in (-1, 1)]
+    dau, cuoi = point(-sx * w / 2, -sy * h / 2), point(sx * w / 2, sy * h / 2)
+    goc4 = [point(i * w / 2, j * h / 2) for i in (-1, 1) for j in (-1, 1)]
     hop = (min(p[0] for p in goc4), min(p[1] for p in goc4), max(p[0] for p in goc4), max(p[1] for p in goc4))
     return dau, cuoi, hop
 
 
-def bien_nhom(el, bien):
+def group_transform(el, bien):
     xf = el.find("xdr:grpSpPr/a:xfrm", NS)
     try:
         off, ext = xf.find("a:off", NS), xf.find("a:ext", NS)
-        cho, che = xf.find("a:chOff", NS), xf.find("a:chExt", NS)
+        position_key, che = xf.find("a:chOff", NS), xf.find("a:chExt", NS)
         sx = int(ext.get("cx")) / max(int(che.get("cx")), 1)
         sy = int(ext.get("cy")) / max(int(che.get("cy")), 1)
-        return [(int(off.get("x")), int(off.get("y")), int(cho.get("x")), int(cho.get("y")), sx, sy)] + bien
+        return [(int(off.get("x")), int(off.get("y")), int(position_key.get("x")), int(position_key.get("y")), sx, sy)] + bien
     except (AttributeError, TypeError, ValueError):
         return bien
 
 
-def ghi_duong(el, sh, vt, lui, nhan_an, thu_tu, bien):
+def record_connector(el, sh, vt, lui, nhan_an, thu_tu, bien):
     """Mũi tên/đường nối: ghi lại, nối với hình sau khi đã biết hết hình của sheet."""
     st = el.find(".//a:stCxn", NS)
     en = el.find(".//a:endCxn", NS)
-    k = khung(el, bien)
+    k = shape_frame(el, bien)
     dau = cuoi = None
     if k:
         dau, cuoi, _ = k
@@ -255,15 +255,15 @@ def ghi_duong(el, sh, vt, lui, nhan_an, thu_tu, bien):
             dau, cuoi = cuoi, dau  # mũi tên vẽ ngược: đầu nhọn ở điểm đầu
     sh.duong.append({
         "st": st.get("id") if st is not None else None, "en": en.get("id") if en is not None else None,
-        "dau": dau, "cuoi": cuoi, "chu": ten_ngan(chu_trong(el.find("xdr:txBody", NS)), ""),
+        "dau": dau, "cuoi": cuoi, "chu": short_name(shape_text(el.find("xdr:txBody", NS)), ""),
         "vt": vt, "lui": lui, "an": nhan_an, "tt": next(thu_tu)})
 
 
-def gan_hinh(sh, diem, bo_qua=None):
+def nearest_shape(sh, point, bo_qua=None):
     """Hình gần điểm nhất (trong sai số), hoặc None."""
-    if diem is None:
+    if point is None:
         return None
-    x, y = diem
+    x, y = point
     tot, kc_tot = None, SAI_SO
     for hid, (x1, y1, x2, y2) in sh.hop.items():
         if hid == bo_qua:
@@ -276,15 +276,15 @@ def gan_hinh(sh, diem, bo_qua=None):
     return tot
 
 
-def noi_duong(sh):
+def connect_lines(sh):
     """Trả danh sách (tên đầu, tên cuối, chữ, ghi chú); mũi tên không nối được thì thêm dòng vào sh.muc."""
     kq = []
     for d in sh.duong:
         if d["st"] in sh.hinh and d["en"] in sh.hinh:
             kq.append((sh.hinh[d["st"]], sh.hinh[d["en"]], d["chu"], ""))
             continue
-        a = gan_hinh(sh, d["dau"])
-        b = gan_hinh(sh, d["cuoi"], bo_qua=a)
+        a = nearest_shape(sh, d["dau"])
+        b = nearest_shape(sh, d["cuoi"], bo_qua=a)
         if a and b:
             ly_do = "mã hình trong file không khớp" if d["st"] or d["en"] else "mũi tên không gắn vào hình"
             kq.append((sh.hinh[a], sh.hinh[b], d["chu"], f" *(đoán theo vị trí hai đầu mũi tên, {ly_do}: soát lại)*"))
@@ -298,7 +298,7 @@ def noi_duong(sh):
     return kq
 
 
-def duyet_hinh(el, sh, z, rels, ra_anh, dem, nhom, vt, thu_tu, canh_bao, bien=()):
+def walk_shape(el, sh, z, rels, ra_anh, dem, nhom, vt, thu_tu, canh_bao, bien=()):
     """Đi qua một hình (sp, pic, cxnSp, grpSp, graphicFrame); thêm dòng vào sh.muc."""
     bien = list(bien)
     tag = el.tag.split("}")[1]
@@ -313,14 +313,14 @@ def duyet_hinh(el, sh, z, rels, ra_anh, dem, nhom, vt, thu_tu, canh_bao, bien=()
 
     if tag == "grpSp":
         sh.muc.append((hang, cot, next(thu_tu), f"{lui}- `{o}` **Nhóm hình** \"{ten_goc}\"{nhan_an}:"))
-        bien_con = bien_nhom(el, bien)
+        bien_con = group_transform(el, bien)
         cac_con = [c for c in el if c.tag.split("}")[1] in ("sp", "pic", "cxnSp", "grpSp", "graphicFrame")]
 
-        def cho(c):  # trên xuống, trái sang
-            k = khung(c, bien_con)
+        def position_key(c):  # trên xuống, trái sang
+            k = shape_frame(c, bien_con)
             return (k[2][1], k[2][0]) if k else (0, 0)
-        for con in sorted(cac_con, key=cho):
-            duyet_hinh(con, sh, z, rels, ra_anh, dem, nhom + [ten_goc], vt, thu_tu, canh_bao, bien_con)
+        for con in sorted(cac_con, key=position_key):
+            walk_shape(con, sh, z, rels, ra_anh, dem, nhom + [ten_goc], vt, thu_tu, canh_bao, bien_con)
         return
 
     if tag == "pic":
@@ -333,7 +333,7 @@ def duyet_hinh(el, sh, z, rels, ra_anh, dem, nhom, vt, thu_tu, canh_bao, bien=()
             ten_anh = dem["chep"].get(nguon)
             if ten_anh is None:  # chép mỗi ảnh một lần, dù đặt ở bao nhiêu ô
                 du_lieu = z.read(nguon)
-                duoi = duoi_that(du_lieu, Path(nguon).suffix.lower() or ".bin")
+                duoi = real_extension(du_lieu, Path(nguon).suffix.lower() or ".bin")
                 dem["so"] += 1
                 ten_sheet = re.sub(r"[^\w\-]+", "-", sh.ten, flags=re.UNICODE).strip("-") or "sheet"
                 ten_anh = f"{sh.so:02d}-{ten_sheet}-{dem['so']:02d}{duoi}"
@@ -351,7 +351,7 @@ def duyet_hinh(el, sh, z, rels, ra_anh, dem, nhom, vt, thu_tu, canh_bao, bien=()
         if hid:
             nhan = mo or ten_goc or ten_anh or ""
             sh.hinh[hid] = f"ảnh \"{nhan}\"" if nhan else "ảnh"
-            k = khung(el, bien)
+            k = shape_frame(el, bien)
             if k:
                 sh.hop[hid] = k[2]
         return
@@ -359,7 +359,7 @@ def duyet_hinh(el, sh, z, rels, ra_anh, dem, nhom, vt, thu_tu, canh_bao, bien=()
     geom = el.find(".//a:prstGeom", NS)
     kieu = geom.get("prst") if geom is not None else ("tự vẽ" if el.find(".//a:custGeom", NS) is not None else "")
     if tag == "cxnSp" or (tag == "sp" and kieu in KIEU_DUONG):
-        ghi_duong(el, sh, vt, lui, nhan_an, thu_tu, bien)
+        record_connector(el, sh, vt, lui, nhan_an, thu_tu, bien)
         return
 
     if tag == "graphicFrame":
@@ -367,10 +367,10 @@ def duyet_hinh(el, sh, z, rels, ra_anh, dem, nhom, vt, thu_tu, canh_bao, bien=()
         if chart is not None:
             nguon, _ = rels.get(chart.get(R_ID), (None, None))
             tieu_de = ""
-            goc = doc_xml(z, nguon) if nguon else None
+            goc = read_xml(z, nguon) if nguon else None
             if goc is not None:
                 tt = goc.find(".//c:title", NS)
-                tieu_de = chu_trong(tt) if tt is not None else ""
+                tieu_de = shape_text(tt) if tt is not None else ""
             sh.muc.append((hang, cot, next(thu_tu), f"{lui}- `{o}` **Biểu đồ**{nhan_an}"
                            + (f" \"{tieu_de}\"" if tieu_de else "") + " — số liệu nằm ở ô nguồn; muốn xem hình thì xuất PDF"))
             canh_bao.add(f"Sheet \"{sh.ten}\" có biểu đồ: chỉ ghi tiêu đề, xem hình bằng PDF.")
@@ -382,7 +382,7 @@ def duyet_hinh(el, sh, z, rels, ra_anh, dem, nhom, vt, thu_tu, canh_bao, bien=()
     # sp: text box hoặc hình vẽ
     cnv = el.find("xdr:nvSpPr/xdr:cNvSpPr", NS)
     la_textbox = cnv is not None and cnv.get("txBox") in ("1", "true")
-    chu = chu_trong(el.find("xdr:txBody", NS))
+    chu = shape_text(el.find("xdr:txBody", NS))
     if la_textbox:
         loai = "Text box"
     else:
@@ -398,8 +398,8 @@ def duyet_hinh(el, sh, z, rels, ra_anh, dem, nhom, vt, thu_tu, canh_bao, bien=()
         dong = f"{lui}- `{o}` **{loai}**{nhan_an}{lien_ket} (không có chữ)"
     sh.muc.append((hang, cot, next(thu_tu), dong))
     if hid:
-        sh.hinh[hid] = ten_ngan(chu, f"{TEN_HINH.get(kieu, 'hình')} {ten_goc}".strip())
-        k = khung(el, bien)
+        sh.hinh[hid] = short_name(chu, f"{TEN_HINH.get(kieu, 'hình')} {ten_goc}".strip())
+        k = shape_frame(el, bien)
         if k:
             sh.hop[hid] = k[2]
 
@@ -407,37 +407,37 @@ def duyet_hinh(el, sh, z, rels, ra_anh, dem, nhom, vt, thu_tu, canh_bao, bien=()
 LAP_TOI_DA = 3  # một ảnh đặt quá số chỗ này trên một sheet thì gom thành một dòng
 
 
-def gom_anh(sh):
+def collect_images(sh):
     """Đưa ảnh vào sh.muc: ảnh đặt ít chỗ thì mỗi chỗ một dòng; đặt nhiều chỗ (biểu tượng trong ô) thì một dòng."""
     so_cho = 0
-    for ten_anh, cho in sh.anh.items():
-        so_cho += len(cho)
+    for ten_anh, position_key in sh.anh.items():
+        so_cho += len(position_key)
         duoi = Path(ten_anh).suffix
         lien_ket = f"[anh/{ten_anh}](anh/{ten_anh})"
         if duoi not in DOC_ANH_DUOC:
             lien_ket += f" — định dạng {duoi} không xem trực tiếp được: xuất sheet này ra PDF để xem"
-        trong_nhom = [c for c in cho if c[3]]   # ảnh nằm trong nhóm hình: giữ đúng chỗ trong nhóm
-        cho = [c for c in cho if not c[3]]
+        trong_nhom = [c for c in position_key if c[3]]   # ảnh nằm trong nhóm hình: giữ đúng chỗ trong nhóm
+        position_key = [c for c in position_key if not c[3]]
         for hang, cot, o, lui, an, mo, tt in trong_nhom:
             sh.muc.append((hang, cot, tt, f"{lui}- `{o}` **Ảnh**{an}: {lien_ket}"
                            + (f" — mô tả kèm ảnh: \"{mo}\"" if mo else "")))
-        if not cho:
+        if not position_key:
             continue
-        if len(cho) <= LAP_TOI_DA:
-            for hang, cot, o, lui, an, mo, tt in cho:
+        if len(position_key) <= LAP_TOI_DA:
+            for hang, cot, o, lui, an, mo, tt in position_key:
                 sh.muc.append((hang, cot, tt, f"{lui}- `{o}` **Ảnh**{an}: {lien_ket}"
                                + (f" — mô tả kèm ảnh: \"{mo}\"" if mo else "")))
             continue
-        cho = sorted(cho)
-        h1, c1 = min(c[0] for c in cho), min(c[1] for c in cho)
-        h2, c2 = max(c[0] for c in cho), max(c[1] for c in cho)
-        o_rieng = list(dict.fromkeys(c[2].split(":")[0] for c in cho))
+        position_key = sorted(position_key)
+        h1, c1 = min(c[0] for c in position_key), min(c[1] for c in position_key)
+        h2, c2 = max(c[0] for c in position_key), max(c[1] for c in position_key)
+        o_rieng = list(dict.fromkeys(c[2].split(":")[0] for c in position_key))
         vi_du = ", ".join(o_rieng[:5])
         chong = (f" Chỉ có {len(o_rieng)} ô khác nhau: ảnh chồng nhiều lớp lên cùng ô (hay gặp khi copy dòng có ảnh), "
-                 "không phải mỗi lần là một ý.") if len(o_rieng) < len(cho) else ""
-        mo = next((c[5] for c in cho if c[5]), "")
-        sh.muc.append((cho[0][0], cho[0][1], cho[0][6],
-                       f"- `{cot_chu(c1)}{h1 + 1}:{cot_chu(c2)}{h2 + 1}` **Ảnh lặp lại {len(cho)} lần**: {lien_ket}"
+                 "không phải mỗi lần là một ý.") if len(o_rieng) < len(position_key) else ""
+        mo = next((c[5] for c in position_key if c[5]), "")
+        sh.muc.append((position_key[0][0], position_key[0][1], position_key[0][6],
+                       f"- `{column_letter(c1)}{h1 + 1}:{column_letter(c2)}{h2 + 1}` **Ảnh lặp lại {len(position_key)} lần**: {lien_ket}"
                        + (f" — mô tả kèm ảnh: \"{mo}\"" if mo else "")
                        + f" — cùng một ảnh đặt ở nhiều ô (biểu tượng, ảnh mẫu…), mở ảnh xem một lần là đủ; ví dụ ô {vi_du}. "
                          "Ảnh này mang ý gì (trạng thái, dữ liệu mẫu…) thì xem chú thích trên sheet hoặc hỏi BA." + chong))
@@ -447,25 +447,25 @@ def gom_anh(sh):
 GOOGLE_GHI_CHU = re.compile(r"=+\s*ID#\S+\s+(?:.*?\s+)?\((\d{4}-\d\d-\d\d)[^)]*\)\s*")
 
 
-def lam_sach_ghi_chu(chu):
+def clean_note(chu):
     """Ghi chú Google Sheets xuất ra có tiền tố '====== ID#… Tên (ngày giờ)': chỉ giữ ngày."""
     return GOOGLE_GHI_CHU.sub(lambda m: f"[{m.group(1)}] ", chu).strip()
 
 
-def doc_ghi_chu(z, nguon, sh):
-    goc = doc_xml(z, nguon)
+def read_notes(z, nguon, sh):
+    goc = read_xml(z, nguon)
     if goc is None:
         return
     tac_gia = [a.text or "" for a in goc.findall("m:authors/m:author", NS)]
     for c in goc.findall("m:commentList/m:comment", NS):
         chu = "".join(t.text or "" for t in c.iter(f"{{{NS['m']}}}t")).strip()
         i = int(c.get("authorId", "-1"))
-        sh.ghi_chu.append((c.get("ref", "?"), tac_gia[i] if 0 <= i < len(tac_gia) else "", lam_sach_ghi_chu(chu)))
+        sh.ghi_chu.append((c.get("ref", "?"), tac_gia[i] if 0 <= i < len(tac_gia) else "", clean_note(chu)))
 
 
-def doc_ghi_chu_moi(z, nguon, sh):
+def read_threaded_comments(z, nguon, sh):
     """Threaded comments (Excel 365): chữ nằm ở <text>."""
-    goc = doc_xml(z, nguon)
+    goc = read_xml(z, nguon)
     if goc is None:
         return
     for c in goc:
@@ -474,15 +474,15 @@ def doc_ghi_chu_moi(z, nguon, sh):
             sh.ghi_chu.append((c.get("ref", "?"), "", (t.text or "").strip() if t is not None else ""))
 
 
-def tach(file, ra):
+def split_workbook(file, ra):
     ra_anh = ra / "anh"
     ra_anh.mkdir(parents=True, exist_ok=True)
     canh_bao = set()
     with zipfile.ZipFile(file) as z:
-        wb = doc_xml(z, "xl/workbook.xml")
+        wb = read_xml(z, "xl/workbook.xml")
         if wb is None:
             raise SystemExit("Không thấy xl/workbook.xml: file không phải .xlsx/.xlsm (file .xls cũ: mở Excel, Lưu thành .xlsx).")
-        wb_rels = doc_rels(z, "xl/workbook.xml")
+        wb_rels = read_rels(z, "xl/workbook.xml")
         cac_sheet = []
         kho_anh = {"so": 0, "chep": {}}  # ảnh đã chép, dùng chung cả file
         for so, s in enumerate(wb.findall("m:sheets/m:sheet", NS), 1):
@@ -493,26 +493,26 @@ def tach(file, ra):
             if not nguon:
                 continue
             thu_tu = iter(range(10**9))
-            for rid, (dich, loai) in doc_rels(z, nguon).items():
+            for rid, (dich, loai) in read_rels(z, nguon).items():
                 if loai == "drawing":
-                    goc = doc_xml(z, dich)
+                    goc = read_xml(z, dich)
                     if goc is None:
                         continue
-                    rels = doc_rels(z, dich)
+                    rels = read_rels(z, dich)
                     dem = kho_anh
                     for anchor in goc:
-                        vt = vi_tri(anchor)
+                        vt = anchor_position(anchor)
                         for con in anchor:
                             if con.tag.split("}")[1] in ("sp", "pic", "cxnSp", "grpSp", "graphicFrame"):
-                                duyet_hinh(con, sh, z, rels, ra_anh, dem, [], vt, thu_tu, canh_bao)
+                                walk_shape(con, sh, z, rels, ra_anh, dem, [], vt, thu_tu, canh_bao)
                 elif loai == "comments":
-                    doc_ghi_chu(z, dich, sh)
+                    read_notes(z, dich, sh)
                 elif loai == "threadedComment":
-                    doc_ghi_chu_moi(z, dich, sh)
+                    read_threaded_comments(z, dich, sh)
                 elif loai == "vmlDrawing":
                     pass  # hộp ghi chú cũ: chữ đã có ở comments
             # Ảnh nền, ảnh trong ô (Excel 365 "Place in cell") không nằm ở drawing: báo để xem PDF.
-            ws = doc_xml(z, nguon)
+            ws = read_xml(z, nguon)
             if ws is not None and ws.find("m:picture", NS) is not None:
                 canh_bao.add(f"Sheet \"{sh.ten}\" có ảnh nền: xuất PDF để xem.")
         if any(n.startswith("xl/richData/") for n in z.namelist()):
@@ -524,8 +524,8 @@ def tach(file, ra):
             "`doi-sang-markdown.py`. Thứ tự: trên xuống, trái sang, theo vị trí trên sheet. Đây là bản đọc máy: "
             "flow vẽ bằng ảnh thì phải mở ảnh xem; chỗ nào nghi ngờ thì so với file gốc hoặc bản PDF.", ""]
     for sh, trang_thai in cac_sheet:
-        noi = noi_duong(sh)
-        _, so_cho = gom_anh(sh)
+        noi = connect_lines(sh)
+        _, so_cho = collect_images(sh)
         tong["cho_anh"] += so_cho
         if not (sh.muc or noi or sh.ghi_chu):
             continue
@@ -544,7 +544,7 @@ def tach(file, ra):
                 canh_bao.add(f"Sheet \"{sh.ten}\" có mũi tên nối đoán theo vị trí: so với bản PDF.")
         if sh.ghi_chu:
             dong += ["", "**Ghi chú gắn vào ô:**", ""]
-            for o, ai, chu in sorted(sh.ghi_chu, key=lambda x: ten_o(x[0])):
+            for o, ai, chu in sorted(sh.ghi_chu, key=lambda x: cell_position(x[0])):
                 nguoi = f" ({ai})" if ai and ai.lower() not in ("unknown author", "author", "tác giả") else ""
                 dong.append(f"- `{o}`{nguoi}: \"{' '.join(chu.split())}\"")
             tong["ghi_chu"] += len(sh.ghi_chu)
@@ -570,7 +570,7 @@ def main():
         print("File .xls đời cũ: mở bằng Excel, Lưu thành .xlsx rồi chạy lại.", file=sys.stderr)
         return 2
     try:
-        tong, canh_bao = tach(a.file, a.ra)
+        tong, canh_bao = split_workbook(a.file, a.ra)
     except zipfile.BadZipFile:
         print("File không mở được như .xlsx (hỏng, có mật khẩu, hoặc không phải Excel).", file=sys.stderr)
         return 2

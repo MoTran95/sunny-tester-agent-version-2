@@ -113,7 +113,7 @@ def svg_wrap(W, H, label, body):
 # =====================================================================================
 # 1) SƠ ĐỒ TỔNG QUAN
 # =====================================================================================
-def ve_tong_quan(d, mid):
+def draw_overview(d, mid):
     he = d['he-thong']; roles = d['vai-tro']; exts = d.get('ben-ngoai', []); steps = d['buoc']
     rid = {r['id']: r for r in roles}; eid = {e['id']: e for e in exts}
     for s in steps:
@@ -272,7 +272,7 @@ def ve_tong_quan(d, mid):
 # =====================================================================================
 # 2) SƠ ĐỒ TUẦN TỰ
 # =====================================================================================
-def ve_tuan_tu(d, mid):
+def draw_sequence(d, mid):
     lanes = d['lan']; steps = d['buoc']
     idx = {l['id']: i for i, l in enumerate(lanes)}
     for s in steps:
@@ -352,7 +352,7 @@ def ve_tuan_tu(d, mid):
 # =====================================================================================
 # 3) SƠ ĐỒ TRẠNG THÁI
 # =====================================================================================
-def ve_trang_thai(d, mid):
+def draw_state(d, mid):
     sts = d['trang-thai']; trs = d['chuyen']
     by = {s['id']: s for s in sts}
     for t in trs:
@@ -486,9 +486,9 @@ def ve_trang_thai(d, mid):
     return svg_wrap(W, H, d.get('mo-ta', 'Sơ đồ trạng thái'), body)
 
 
-VE = {'tong-quan': ve_tong_quan, 'tuan-tu': ve_tuan_tu, 'trang-thai': ve_trang_thai}
+VE = {'tong-quan': draw_overview, 'tuan-tu': draw_sequence, 'trang-thai': draw_state}
 
-def ve(path, mid=None):
+def draw(path, mid=None):
     """Đọc file JSON và trả về chuỗi <svg>. mid: tiền tố id mũi tên (phải khác nhau giữa các sơ đồ trong 1 trang)."""
     d = json.load(io.open(path, encoding='utf-8'))
     loai = d.get('loai')
@@ -498,7 +498,7 @@ def ve(path, mid=None):
     return VE[loai](d, mid)
 
 
-def trang_xem_thu(svgs):
+def preview_page(svgs):
     """Trang HTML độc lập có font + CSS chuẩn, để xem thử sơ đồ."""
     import giao_dien
     divs = '\n'.join('<h3>%s</h3><div class="diag">%s</div>' % (esc(t), s) for t, s in svgs)
@@ -514,7 +514,7 @@ if __name__ == '__main__':
     a = ap.parse_args()
     out = []
     for i, p in enumerate(a.json):
-        out.append((os.path.basename(p), ve(p, 'm%d' % i)))
-    io.open(a.out, 'w', encoding='utf-8').write(trang_xem_thu(out))
+        out.append((os.path.basename(p), draw(p, 'm%d' % i)))
+    io.open(a.out, 'w', encoding='utf-8').write(preview_page(out))
     for w in CANH_BAO: print('Cảnh báo:', w)
     print('Đã vẽ %d sơ đồ → %s' % (len(out), a.out))

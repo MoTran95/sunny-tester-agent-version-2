@@ -184,14 +184,14 @@ def expand(src, info, answers, used):
     def n_unc():
         return str(sum(len(f["uncovered"]) for f in feats))
 
-    def do_phu():
+    def coverage_section():
         parts = []
         for f in feats:
             if f["n_srs"]:
                 parts.append(f"{f['name']} {f['n_srs'] - len(f['uncovered'])}/{f['n_srs']}")
         return "; ".join(parts) + " mã requirement có test case" if parts else "Chưa có số liệu truy vết"
 
-    def truy_vet():
+    def traceability_section():
         rows = ["| Tính năng | Requirement | Test case | Chưa có test case | Smoke | Regression Tầng 1 | Truy vết |", "|---|---|---|---|---|---|---|"]
         for f in feats:
             req = f"{f['n_srs']} mã, {f['n_tl']} câu trả lời của BA" if f["n_srs"] is not None else "Chưa có truy vết"
@@ -210,8 +210,8 @@ def expand(src, info, answers, used):
             return o(tok[2:])
         if tok.startswith("tc:"):
             return tc(tok[3:])
-        simple = {"smoke": smoke, "regression": regression, "tong-case": lambda: str(total), "do-phu": do_phu,
-                  "n-chua-co-case": n_unc, "truy-vet": truy_vet}
+        simple = {"smoke": smoke, "regression": regression, "tong-case": lambda: str(total), "do-phu": coverage_section,
+                  "n-chua-co-case": n_unc, "truy-vet": traceability_section}
         if tok not in simple:
             sys.exit(f"Dấu không biết: {{{{{tok}}}}}")
         return simple[tok]()
@@ -238,7 +238,7 @@ def render(slug, ten="test-plan"):
     return text.strip("\n") + "\n", info, used   # bỏ cả dòng trống đầu file (sau khi xóa khối chú thích)
 
 
-def gon(text, ten="test-plan"):
+def short_version(text, ten="test-plan"):
     """Giữ phần trước mục 1 (tiêu đề + bảng đầu) và các mục trong GON_SECTIONS, giữ số mục của bản đầy đủ."""
     parts = re.split(r"(?m)^(?=## \d+\. )", text)
     out = [parts[0].rstrip("\n") + "\n\n*Bản gọn của kế hoạch đầy đủ ([bản đầy đủ](" + ten + ".md)); các mục giữ số của bản đầy đủ để dễ đối chiếu.*\n"]
@@ -250,7 +250,7 @@ def gon(text, ten="test-plan"):
 
 
 # ---------------------------------------------------------------- phiếu thông tin
-def phieu(slug, used_keys, answers, ten="test-plan"):
+def question_form(slug, used_keys, answers, ten="test-plan"):
     meta = json.loads(read(KHOA_FILE))
     groups = {"A": "A. Yêu cầu của đợt test", "B": "B. Tiêu chí kết thúc (do sếp hoặc công ty quyết)", "C": "C. Người và lịch", "D": "D. Môi trường và công cụ", "Z": "Khác"}
     by_group = {}
@@ -340,10 +340,10 @@ def main():
             return 1
         print(f"Khớp: {a.ten}.md đúng bản sinh từ nguồn, số liệu và câu trả lời.")
     elif a.lenh == "gon":
-        (pdir / f"{a.ten}-gon.md").write_text(gon(text, a.ten), encoding="utf-8", newline="\n")
+        (pdir / f"{a.ten}-gon.md").write_text(short_version(text, a.ten), encoding="utf-8", newline="\n")
         print(f"Đã ghi {pdir / (a.ten + '-gon.md')}")
     else:
-        print(f"Đã ghi {phieu(a.project, used, load_answers(a.project, a.ten), a.ten)}")
+        print(f"Đã ghi {question_form(a.project, used, load_answers(a.project, a.ten), a.ten)}")
     return 0
 
 

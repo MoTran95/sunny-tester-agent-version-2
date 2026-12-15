@@ -259,11 +259,11 @@ def main():
     gtl = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gtl)
     bs_lines = bs.replace("\r\n", "\n").split("\n")
-    want = gtl.dem_tong_ket(bs_lines)
+    want = gtl.count_summary(bs_lines)
     n_tk = 0
-    for cell, (i, val) in gtl.so_trong_tong_ket(bs_lines).items():
+    for cell, (i, val) in gtl.summary_numbers(bs_lines).items():
         for label, n in want:
-            if gtl._khop_nhan(cell, label):
+            if gtl._label_matches(cell, label):
                 n_tk += 1
                 have = int(re.match(r"^\d+", val).group(0))
                 if have != n:

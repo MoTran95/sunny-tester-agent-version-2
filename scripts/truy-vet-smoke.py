@@ -132,7 +132,7 @@ def parse_smoke(text, du_an_dir):
     return rows, problems, tong, ngoai, tat_ca
 
 
-def link_ma(f, c, du_an_dir, ten=True):
+def link_code(f, c, du_an_dir, ten=True):
     """Mã requirement thành link: ưu tiên thẻ neo theo mã; chưa có neo thì link tới đúng dòng (#L<số dòng>, trang HTML có neo này)."""
     v = f["cur"].get(c)
     t = f" {v['ten']}" if v and ten else ""
@@ -144,12 +144,12 @@ def link_ma(f, c, du_an_dir, ten=True):
     return f"[{c}]({tv.rel(du_an_dir, f['srs'])}#{low if low in f['srs_ids'] else 'L' + str(v['dong'])}){t}"
 
 
-def ghi_file(sm_p, text, rows, info, cache, du_an_dir, moc_moi, hang_moi):
+def write_smoke_file(sm_p, text, rows, info, cache, du_an_dir, moc_moi, hang_moi):
     """Chỉ chạy khi chốt: làm mới mục Truy vết, mốc (một dòng chú thích), thêm dòng lịch sử, dòng Cập nhật lần cuối."""
     T = ["| # | Test case gốc | Requirement mà test case dựa vào |", "|---|---|---|"]
     for r in rows:
         f = cache[r["rel_dir"]]
-        codes = "<br>".join(link_ma(f, c, du_an_dir) for c in info[r["key"]]["ma"]) or "—"
+        codes = "<br>".join(link_code(f, c, du_an_dir) for c in info[r["key"]]["ma"]) or "—"
         T.append(f"| {r['n']} | [{r['nhan']}]({r['rel_dir']}/test-case.md#{r['tc'].lower()}) | {codes} |")
     new = re.sub(re.escape(TV_START) + r".*?" + re.escape(TV_END), lambda m: "\n".join([TV_START] + T + [TV_END]), text, flags=re.S)
     cu = new.split(LS_START)[1].split(LS_END)[0]
@@ -167,7 +167,7 @@ def ghi_file(sm_p, text, rows, info, cache, du_an_dir, moc_moi, hang_moi):
     sm_p.write_text(new, encoding="utf-8")
 
 
-def ghi_luot(a, text, tat_ca, sm_p):
+def record_run(a, text, tat_ca, sm_p):
     if LC_START not in text or LC_END not in text:
         sys.exit('smoke-test.md chưa có mục "Lượt chạy" (cặp dấu LUOT-CHAY): thêm từ khuôn mẫu của skill tao-smoke-test')
     if not a.build.strip():
@@ -215,7 +215,7 @@ def ghi_luot(a, text, tat_ca, sm_p):
         print("  (lưu ý)", c)
 
 
-def luot_gan_nhat(text):
+def latest_run(text):
     if LC_START not in text or LC_END not in text:
         return None
     for l in text.split(LC_START)[1].split(LC_END)[0].splitlines():
@@ -244,7 +244,7 @@ def main():
     text = tv.read(sm_p)
     rows, problems, tong, ngoai, tat_ca = parse_smoke(text, du_an_dir)
     if a.lenh == "ghi-luot":
-        return ghi_luot(a, text, tat_ca, sm_p)
+        return record_run(a, text, tat_ca, sm_p)
     mm = MOC.search(text)
     state = json.loads(mm.group(1)) if mm else {"case": {}}
     cache = {}
@@ -334,7 +334,7 @@ def main():
         hang_moi = f"| {tv.fmt_dt(now_iso, today)} | {loai} | {a.nguoi} | {nd} | {len(rows)} case · {tong:g} phút | {tv.fmt_commit(e)} |"
         info = {k: dict(st="Còn đúng", doi=[], ma=v["ma"]) for k, v in info.items()}
         bo = []
-        ghi_file(sm_p, text, rows, info, cache, du_an_dir, moc_moi, hang_moi)
+        write_smoke_file(sm_p, text, rows, info, cache, du_an_dir, moc_moi, hang_moi)
 
     cnt = {}
     for i in info.values():
@@ -345,7 +345,7 @@ def main():
     for r in viec:
         i = info[r["key"]]
         print(f"  - Dòng {r['n']} ({r['key']}): {i['st']}" + (f" — đổi {', '.join(i['doi'])}" if i["doi"] else ""))
-    lg = luot_gan_nhat(text)
+    lg = latest_run(text)
     if lg and a.lenh == "kiem":
         print(f"  Lượt chạy gần nhất: {lg}")
     for k in bo:

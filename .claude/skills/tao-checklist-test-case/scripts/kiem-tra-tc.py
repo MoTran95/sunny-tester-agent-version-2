@@ -85,7 +85,7 @@ def read_table(text, where):
     return names, rows, order
 
 
-def doc(path):
+def read_doc(path):
     """Đọc file; file tiếng Anh đổi nhãn về tiếng Việt. Ngôn ngữ file phải khớp ngôn ngữ dự án."""
     raw = Path(path).read_text(encoding="utf-8")
     en_file, en_project = ngon_ngu.is_english(raw), ngon_ngu.path_english(path)
@@ -97,8 +97,8 @@ def doc(path):
     return ngon_ngu.to_vi(raw)
 
 
-def kiem_checklist(path, nguon, ma_re, tien_to, gop=False):
-    t = doc(path)
+def check_checklist(path, nguon, ma_re, tien_to, gop=False):
+    t = read_doc(path)
     names, rows, order = read_table(t, "Test case (gộp)" if gop else "Checklist")
     dau = GOP_HEAD if gop else CK_HEAD
     if names is not None and names != dau:
@@ -143,8 +143,8 @@ def kiem_checklist(path, nguon, ma_re, tien_to, gop=False):
     return rows, order
 
 
-def kiem_test_case(path, ck_rows, ck_order, t=None):
-    t = t if t is not None else doc(path)
+def check_test_case(path, ck_rows, ck_order, t=None):
+    t = t if t is not None else read_doc(path)
     names, rows, order = read_table(t, "Test case")
     if names is not None:
         thieu = [c for c in TC_HEAD if c not in names]
@@ -230,12 +230,12 @@ def main():
     if not a.checklist:
         if not a.test_case:
             sys.exit("Cần --test-case (file gộp) hoặc --checklist")
-        _, gop_order = kiem_checklist(a.test_case, a.nguon, a.ma, a.tien_to, gop=True)
-        kiem_test_case(a.test_case, None, gop_order, ngon_ngu.to_vi(Path(a.test_case).read_text(encoding="utf-8")))
+        _, gop_order = check_checklist(a.test_case, a.nguon, a.ma, a.tien_to, gop=True)
+        check_test_case(a.test_case, None, gop_order, ngon_ngu.to_vi(Path(a.test_case).read_text(encoding="utf-8")))
     else:
-        ck_rows, ck_order = kiem_checklist(a.checklist, a.nguon, a.ma, a.tien_to)
+        ck_rows, ck_order = check_checklist(a.checklist, a.nguon, a.ma, a.tien_to)
         if a.test_case:
-            kiem_test_case(a.test_case, ck_rows, ck_order)
+            check_test_case(a.test_case, ck_rows, ck_order)
     doi = english_hint if tieng_anh else (lambda x: x)
     for w in canh_bao:
         print("  CẢNH BÁO:", doi(w))

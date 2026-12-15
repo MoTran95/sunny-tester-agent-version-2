@@ -37,7 +37,7 @@ CỐT_LOI = [
 ]
 
 
-def doc(p):
+def read_file(p):
     with io.open(p, encoding="utf-8") as f:
         return f.read()
 
@@ -50,7 +50,7 @@ def main():
             if f.endswith(".md"):
                 files.append(os.path.relpath(os.path.join(d, f), MEM).replace("\\", "/"))
     files.sort()
-    mm = doc(os.path.join(MEM, "MEMORY.md"))
+    mm = read_file(os.path.join(MEM, "MEMORY.md"))
     nhac = set(re.findall(r"`([A-Za-z0-9_./-]+\.md)`", mm))
     for f in files:
         if f != "MEMORY.md" and f not in mm:
@@ -65,7 +65,7 @@ def main():
             loi.append(f"MEMORY.md nêu {n} nhưng không có trong memories/")
     # đường dẫn tới file repo trong các file memory
     for f in files:
-        txt = doc(os.path.join(MEM, f))
+        txt = read_file(os.path.join(MEM, f))
         for m in re.findall(r"`((?:srs|testing|evidence|docs|scripts)/[A-Za-z0-9_./-]+\.(?:md|py|json|html))`", txt):
             if "<" in m:
                 continue
@@ -77,7 +77,7 @@ def main():
                 loi.append(f"{f}: link gãy: {m}")
     for f, cum, y in CỐT_LOI:
         p = os.path.join(MEM, f)
-        if not os.path.exists(p) or cum not in doc(p):
+        if not os.path.exists(p) or cum not in read_file(p):
             loi.append(f"mất quy tắc cốt lõi ({y}): cần cụm \"{cum}\" trong {f}")
 
     tong = 0

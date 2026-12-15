@@ -66,7 +66,7 @@ _k = [0]
 def diag_sub(m):
     _k[0] += 1
     path = os.path.join(os.path.dirname(SRC), m.group(1))
-    return '<div class="diag">' + VSD.ve(path, 'sd%d' % _k[0]) + '</div>'
+    return '<div class="diag">' + VSD.draw(path, 'sd%d' % _k[0]) + '</div>'
 html, n_diag = re.subn(r'<div class="diag" data-so-do="([^"]+)">.*?</div>', diag_sub, html, flags=re.S)
 WARN += ['sơ đồ: ' + w for w in VSD.CANH_BAO]
 n_hand = len(re.findall(r'<svg (?![^>]*data-ve-boi)[^>]*viewBox', html))
