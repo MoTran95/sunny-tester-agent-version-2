@@ -61,6 +61,8 @@ class Config:
         self._env = env
         self.env_prefix = data["env_prefix"]
         self.url = (env.get(f"{self.env_prefix}_URL") or data["default_url"]).rstrip("/")
+        # Tùy chọn: API ở địa chỉ riêng (ví dụ api.staging…). Không khai thì API cùng địa chỉ với trang.
+        self.api_url = (env.get(f"{self.env_prefix}_API_URL") or data.get("api_url") or self.url).rstrip("/")
         # Tùy chọn: nơi đọc số phiên bản hệ thống (GET, không cần đăng nhập), ví dụ "/api/health" và "version".
         self.health_api = data.get("health_api", "")
         self.version_field = data.get("version_field", "version")

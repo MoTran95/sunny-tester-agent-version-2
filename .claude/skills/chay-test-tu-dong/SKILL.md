@@ -29,9 +29,10 @@ Sau `CLAUDE.md` và `memories/MEMORY.md` (đọc `.du-an-hien-tai`); chỉ file 
 |---|---|
 | Lần đầu dùng skill trong phiên, hoặc không chắc quy tắc | `references/quy-tac-da-chot.md` (ngắn, đọc hết) |
 | **Tính năng mới** (test case viết từ requirement, dev vừa làm xong, chưa từng chạy) | `references/chay-tinh-nang-moi.md` (làm theo thứ tự trước khi viết script) |
+| **Viết hoặc sửa script ca** | `references/danh-muc-ham.md`: hàm `ctx` có sẵn cho web (điền form, chọn, bảng, thông báo, hộp thoại, chờ) và API (gọi, theo dõi, kiểm mã và JSON). Dùng hàm có sẵn, không viết Playwright thô, không đọc code thư viện |
 | Dự án mới / máy mới | `references/them-du-an-moi.md` |
 | Cần cờ lệnh đầy đủ | `docs/chay-test-tu-dong.md` (chỉ mục cần) |
-| Sửa thư viện `test_automation` | `memories/project/tu-dong-hoa-test.md`, rồi chạy `python -X utf8 scripts/selftest/run_selftest.py` (mong đợi `RESULT: ALL OK`) |
+| Sửa thư viện `test_automation` | `memories/project/tu-dong-hoa-test.md`, rồi chạy `python -X utf8 scripts/selftest/run_selftest.py` (mong đợi `RESULT: ALL OK`) và `python -X utf8 scripts/danh-muc-ham.py` (sinh lại danh mục) |
 
 ## Quy trình
 0. **Tính năng mới chưa từng chạy?** Làm `references/chay-tinh-nang-moi.md` trước (cổng luồng chính, đối chiếu giao diện thật, phân loại khác biệt requirement, phân ca tự động/không), rồi mới sang bước 1–8 dưới đây.

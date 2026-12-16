@@ -15,14 +15,16 @@ CASE_INFO = {
 
 
 def run(ctx):
+    # Hàm có sẵn: references/danh-muc-ham.md (điền form, chọn, bảng, thông báo, API…). Dùng hàm có sẵn, không viết Playwright thô.
     ctx.goto("/")                                  # mở trang (đường dẫn tính từ địa chỉ gốc)
     ctx.wait_text("Danh sách việc")                # chờ chữ hiện, không chờ giây cố định
     body = ctx.page_text()
-    ctx.screenshot("man-hinh-chinh")               # ảnh gốc làm evidence
+    ctx.screenshot("man-hinh-chinh")               # ảnh gốc làm evidence (hide="<bộ chọn>" để che vùng nhạy cảm)
 
     # Ý chính sai = Không đạt; ý phụ sai = Đạt kèm ý phụ sai.
-    # mark_text: chữ trên trang để khoanh (xanh khi đạt, đỏ khi sai); error_note: "Lỗi ở bước N (…): thấy <gì>, đáng ra <gì>."
-    ctx.check_main("Bước 4: vào Danh sách việc", "Danh sách việc" in body, mark_text="Danh sách việc")
+    # Kiểm chữ hiện: một dòng, tự khoanh chữ và tự viết câu lỗi.
+    ctx.check_text("Danh sách việc", "Bước 4")
+    # Kiểm khác: mark_text là chữ trên trang để khoanh (xanh khi đạt, đỏ khi sai); error_note: "Lỗi ở bước N (…): thấy <gì>, đáng ra <gì>."
     ctx.check_minor("Bước 5: không có chữ thừa", "DEFAULT" not in body, mark_text="DEFAULT",
                     error_note="Lỗi ở bước 5 (nhìn thanh điều hướng): hiện chữ DEFAULT, đáng ra không có.")
     # Điều kiện trước chưa đúng (dữ liệu, trạng thái): ctx.precondition("<mô tả>", điều_kiện) → ca ra Không kết luận, không phải Không đạt.

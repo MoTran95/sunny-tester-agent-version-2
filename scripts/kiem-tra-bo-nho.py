@@ -95,6 +95,10 @@ def main():
     if r.returncode != 0:
         details = " | ".join(x.strip() for x in (r.stdout or r.stderr).strip().splitlines())[:500]
         errors.append("trang HTML cũ hơn file md hoặc dữ liệu. Chạy: python -X utf8 scripts/build_docs.py --all (" + details + ")")
+    # danh mục hàm ctx cho AI phải khớp docstring của thư viện (sửa bằng python -X utf8 scripts/danh-muc-ham.py)
+    rc = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "scripts", "danh-muc-ham.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
+    if rc.returncode != 0:
+        errors.append((rc.stdout or rc.stderr).strip()[:300])
     # thông tin dự án không được lẫn sang skill dùng chung hoặc sang dự án khác
     r2 = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "scripts", "kiem-tra-lan-du-an.py")], capture_output=True, text=True, encoding="utf-8")
     if r2.returncode != 0:

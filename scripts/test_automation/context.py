@@ -7,15 +7,10 @@ import time
 from pathlib import Path
 
 from . import failure_counter, session
+from .api import ApiActions
+from .errors import PreconditionNotMet, SessionExpired, WaitTimeout  # noqa: F401  (runner và script cũ nhập từ đây)
 from .results import Check
-
-
-class SessionExpired(Exception):
-    """Phiên đã lưu không còn dùng được: không kết luận ca, cần đăng nhập lại."""
-
-
-class WaitTimeout(Exception):
-    """Chờ một phần tử quá hạn: có thể do trang chậm hoặc script chờ sai, chưa phải lỗi hệ thống."""
+from .web import WebActions
 
 
 def _as_list(v):
@@ -50,10 +45,6 @@ _JS_MARK = """(items) => {
 }"""
 
 
-class PreconditionNotMet(Exception):
-    """Điều kiện trước của ca chưa có (dữ liệu test, hồ sơ đúng trạng thái…): không kết luận ca."""
-
-
 def _vary_password(password, variant):
     if variant == "as_is":
         return password
@@ -67,7 +58,8 @@ def _vary_password(password, variant):
     raise ValueError(f"variant không hợp lệ: {variant}")
 
 
-class Context:
+class Context(WebActions, ApiActions):
+    """`ctx` của script ca: phần lõi ở đây (đăng nhập, mở trang, chụp ảnh, ghi ý kiểm); hàm web ở `web.py`, hàm API ở `api.py`."""
     _warned_no_ffmpeg = False
 
     def __init__(self, cfg, browser, info, case_results, image_prefix):
@@ -121,6 +113,7 @@ class Context:
                 Context._warned_no_ffmpeg = True
                 print("  (chưa cài ffmpeg cho Playwright nên không quay video; cài bằng: python -m playwright install ffmpeg)")
         self._pages[account] = page
+        self._track_network(page)   # để wait_settled thấy cả yêu cầu bắt đầu trước khi gọi nó
         if self._record_video:
             self._videos.append((account, page.video))
         return page
@@ -245,10 +238,12 @@ class Context:
 
     # --- thao tác ---
     def goto(self, path="/", account=None):
+        """Mở địa chỉ `path` tính từ địa chỉ gốc của dự án.
+        Ví dụ: `ctx.goto("/")`"""
         self.page_for(account).goto(self.cfg.url + path, wait_until="domcontentloaded")
 
     def wait_text(self, plain, account=None, timeout_ms=20_000):
-        """Chờ chữ hiện trên trang (trang hay ở 'Đang tải…' vài giây). Quá hạn → HetGio."""
+        """Chờ chữ hiện trên trang (trang hay ở 'Đang tải…' vài giây). Quá hạn → WaitTimeout (ca ra Không kết luận)."""
         try:
             self.page_for(account).get_by_text(plain).first.wait_for(state="visible", timeout=timeout_ms)
         except Exception as error:  # noqa: BLE001
@@ -269,12 +264,17 @@ class Context:
         return value
 
     def page_text(self, account=None):
+        """Toàn bộ chữ đang hiện trên trang (một chuỗi)."""
         return self.page_for(account).inner_text("body")
 
-    def screenshot(self, title="man-hinh", account=None):
+    def screenshot(self, title="man-hinh", account=None, hide=None):
+        """Chụp ảnh bằng chứng của trang. `hide`: bộ chọn hoặc Locator (một hay danh sách) bị che bằng ô màu trong ảnh này.
+        Ví dụ: `ctx.screenshot("sau-dang-nhap", hide="#demo-password")`"""
         self.cfg.screenshots_dir.mkdir(parents=True, exist_ok=True)
         f = self.cfg.screenshots_dir / f"{self._image_prefix}-{title}-{time.strftime('%Y%m%d-%H%M%S')}.png"
-        self.page_for(account).screenshot(path=str(f))
+        page = self._pg(account)
+        masks = [page.locator(t) if isinstance(t, str) else t for t in _as_list(hide)] if hide is not None else []
+        page.screenshot(path=str(f), mask=masks) if masks else page.screenshot(path=str(f))
         path = str(f.relative_to(self.cfg.screenshots_dir.parents[2]))
         self._result.images.append(path)
         return path

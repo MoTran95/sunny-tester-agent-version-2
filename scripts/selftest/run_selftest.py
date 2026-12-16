@@ -88,6 +88,181 @@ CASES = {
         ctx.submit_login("P1", f"wrong-{i}", expect_success=False)
         ctx.page.wait_for_timeout(200)
 """),
+    # Hàm web dùng chung (web.py): mọi ý phải đạt
+    "tc-011": ('{"code": "TC-011", "title": "web helpers", "accounts": []}', """
+    ctx.goto("/form"); ctx.check_text("Đơn thử", "Bước 1")
+    ctx.check_main("wait_text_gone: Đang tải… biến mất", ctx.wait_text_gone("Đang tải…", 5))
+    ctx.click("Lưu")
+    ctx.check_equal("field_error: bỏ trống email báo lỗi dưới ô", ctx.field_error("Email"), "Nhập email.")
+    ds = ctx.watch_api("POST", "/api/echo")
+    ctx.fill_form({"Email": "khach@vi-du.test", "Thành phố": "Huế", "Đồng ý điều khoản": True})
+    ctx.type_text("Tìm kiếm", "áo")
+    ctx.fill("Mật khẩu", "abc")
+    ctx.check_equal("type_text vào ô theo placeholder", ctx.field_value("Tìm kiếm"), "áo")
+    ctx.check_equal("field_type/field_length ô mật khẩu", (ctx.field_type("Mật khẩu"), ctx.field_length("Mật khẩu")), ("password", 3))
+    kq = ctx.expect_api("POST", "/api/echo", lambda: ctx.click("Lưu"))
+    ctx.check_status("expect_api: Lưu gửi POST /api/echo trả 201", kq, 201)
+    ctx.check_json("fill_form gửi đúng email, thành phố, ô đồng ý", kq, {"email": "khach@vi-du.test", "city": "hue", "agree": True})
+    ctx.check_text("Đã lưu khach@vi-du.test · hue", "Bước 3")
+    ctx.check_main("watch_api ghi đúng 1 yêu cầu", ds.statuses == [201], str(ds))
+    ctx.check_main("read_messages thấy thông báo", any("Đã lưu" in m for m in ctx.read_messages()), str(ctx.read_messages()))
+    ctx.check_equal("read_table theo chữ trong bảng", ctx.read_table("Mã đơn"),
+                    [{"Mã đơn": "DH-1", "Trạng thái": "Mới"}, {"Mã đơn": "DH-2", "Trạng thái": "Đã giao"}])
+    ctx.check_equal("is_enabled: nút Đặt hàng bị vô hiệu", ctx.is_enabled("Đặt hàng"), False)
+    hd = ctx.handle_dialogs(accept=True)
+    ctx.click("Xóa")
+    ctx.check_text("Đã xóa", "Bước 4")
+    ctx.check_equal("handle_dialogs ghi chữ hộp thoại", hd, ["Bạn chắc chắn muốn xóa?"])
+    ctx.check_equal("blur làm mờ 1 vùng", ctx.blur("#demo"), 1)
+    ctx.screenshot("form", hide="#demo")
+    ctx.check_main("page_outline có tên nút Lưu", "Lưu" in ctx.page_outline())
+    ctx.check_texts(["Email", "Thành phố"], "check_texts: có đủ nhãn", main=False)
+    ctx.open_route("#tab-2")
+    ctx.check_main("open_route đổi phần sau dấu #", ctx.wait_url("#tab-2", 3))
+"""),
+    # Hàm API dùng chung (api.py): mọi ý phải đạt
+    "tc-012": ('{"code": "TC-012", "title": "api helpers", "accounts": ["P1"]}', """
+    ctx.goto("/"); ctx.wait_text("Danh sách việc")
+    me = ctx.api_get("/api/me")
+    ctx.check_status("api_get dùng phiên đăng nhập của trang", me, 200)
+    ctx.check_json("check_json đúng người", me, {"employeeId": "P1"})
+    items = ctx.api_get("/api/items")
+    ctx.check_equal("get theo đường dẫn chấm", items.get("items.1.name"), "Vở")
+    ctx.check_equal("không có trường thì trả mặc định", items.get("items.5.name", "-"), "-")
+    try:
+        ctx.api_post("/api/echo", {"a": 1}); refused = ""
+    except Exception as error:
+        refused = str(error)
+    ctx.check_main("POST chưa có allow_write bị từ chối", "allow_write" in refused, refused)
+    echo = ctx.api_post("/api/echo", {"a": 1}, allow_write=True)
+    ctx.check_equal("allow_write=True thì gửi được", (echo.status, echo.get("a")), (201, 1))
+    try:
+        ctx.api_get("http://example.invalid/x"); outside = ""
+    except Exception as error:
+        outside = str(error)
+    ctx.check_main("không gọi địa chỉ ngoài dự án", "địa chỉ test" in outside, outside)
+    tab = ctx.new_tab("/", account="P1")
+    ctx.check_main("new_tab cùng phiên đăng nhập", ctx.has_text("Danh sách việc", 10, account=tab))
+"""),
+    "tc-013": ('{"code": "TC-013", "title": "check_text fails when text is missing", "accounts": []}', """
+    ctx.goto("/form"); ctx.wait_text("Đơn thử")
+    ctx.check_text("Chữ không bao giờ có", "Bước 2", seconds=1)
+"""),
+    "tc-014": ('{"code": "TC-014", "title": "missing field gives no verdict", "accounts": []}', """
+    ctx.goto("/form"); ctx.wait_text("Đơn thử")
+    ctx.fill("Ô không tồn tại", "x", seconds=1)
+"""),
+    # Các thành phần web thường gặp trên trang /lab: mọi ý phải đạt
+    "tc-015": ('{"code": "TC-015", "title": "common web patterns", "accounts": []}', """
+    from test_automation.web import to_number
+    ctx.goto("/lab"); ctx.check_text("Phòng thử", "Bước 1")
+    ctx.has_text("Bút bi")
+    ctx.check_equal("table_column trang 1", ctx.table_column(0, "Tên"), ["Bút bi", "Vở kẻ ngang", "Áo thun"])
+    ctx.check_equal("to_number giá kiểu Việt", to_number(ctx.table_column(0, "Giá")[2], decimal=","), 150000)
+    rows = ctx.read_all_pages(0, pager=ctx.region("Phân trang"))
+    ctx.check_equal("read_all_pages đọc đủ 7 dòng qua 3 trang", len(rows), 7)
+    ctx.sort_by("Tên")
+    ctx.check_sorted("sort_by + check_sorted: tên tăng dần", ctx.table_column(0, "Tên"))
+    ctx.search("áo", "Tìm sản phẩm")
+    ctx.has_text("Áo mưa")
+    ctx.check_all("search + check_all: mọi dòng có chữ áo", ctx.table_column(0, "Tên"), lambda t: "áo" in t.lower())
+    ctx.click("Chọn", account=ctx.row("Áo mưa"))
+    ctx.check_text("Đã chọn Áo mưa", "Bước 5")
+    ctx.click("Xem", account=ctx.card("Thẻ B"))
+    ctx.open_menu("Tài khoản", "Hồ sơ")
+    ctx.check_text("Mở Hồ sơ", "Bước 6")
+    ctx.choose_suggestion("Thành phố gợi ý", "H", "Huế")
+    ctx.check_equal("choose_suggestion", ctx.field_value("Thành phố gợi ý"), "Huế")
+    ctx.fill_date("Ngày giao", "2026-12-20")
+    ctx.check_equal("fill_date", ctx.field_value("Ngày giao"), "2026-12-20")
+    ctx.check_equal("field_attr", ctx.field_attr("Tìm sản phẩm", "type"), "search")
+    ctx.click("Mở hộp thoại")
+    ctx.click("Đồng ý", account=ctx.dialog("Xác nhận đơn"))
+    ctx.check_text("Đã đặt đơn", "Bước 7")
+    ctx.click("Mở hộp thoại")
+    ctx.check_main("close_dialog bằng Escape", ctx.close_dialog())
+    tb = ctx.watch_messages()
+    ctx.click("Báo nhanh")
+    ctx.check_main("watch_messages bắt toast chỉ hiện 0,3 giây", ctx.poll_until(lambda: "Đã gửi yêu cầu" in tb, seconds=3), str(tb))
+    ctx.hover("Gợi ý")
+    ctx.check_text("Giá đã gồm thuế", "Bước 8")
+    f = ctx.expect_download(lambda: ctx.click("Tải CSV"), allow_download=True)
+    ctx.check_equal("expect_download lưu tệp", (f["name"], f["size"] > 0), ("san-pham.csv", True))
+    tab = ctx.expect_popup(lambda: ctx.click("Mở tab đơn"))
+    ctx.check_text("Đơn thử", "Bước 9", account=tab)
+    fr = ctx.frame('iframe[title="Khung thanh toán"]')
+    ctx.fill("Số thẻ thử", "4242", account=fr)
+    ctx.click("Thanh toán", account=fr)
+    ctx.check_text("Đã nhận 4 số", "Bước 10", account=fr)
+    n = ctx.load_more_by_scroll()
+    ctx.check_equal("load_more_by_scroll tải thêm 2 lần, đủ 15 bài", (n, ctx.page.locator("#feed .item").count()), (2, 15))
+    ctx.check_visible("field", "Ngày giao", "check_visible ô")
+    ctx.check_visible("button", "Tiếp", "check_visible nút")
+    ctx.set_viewport("mobile")
+    ctx.check_equal("set_viewport", ctx.page.viewport_size, {"width": 375, "height": 812})
+"""),
+    # Các kiểu gọi và kiểm API thường gặp: mọi ý phải đạt
+    "tc-016": ('{"code": "TC-016", "title": "common api patterns", "accounts": ["P1"]}', """
+    import re
+    ctx.goto("/"); ctx.wait_text("Danh sách việc")
+    ctx.check_status("anonymous=True gọi như chưa đăng nhập", ctx.api_get("/api/me", anonymous=True), 401)
+    ctx.check_status("có phiên thì 200", ctx.api_get("/api/me"), 200)
+    ctx.check_status("thiếu token thì 401", ctx.api_get("/api/secure"), 401)
+    ctx.set_api_headers({"Authorization": "Bearer test-token"})
+    ctx.check_status("set_api_headers gửi token", ctx.api_get("/api/secure"), 200)
+    one = ctx.api_get("/api/products/3")
+    ctx.check_json("check_json: giá trị, regex, hàm", one, {"name": "Áo thun", "createdAt": re.compile("2026-12-.*Z"), "price": lambda v: v > 100000})
+    ctx.check_types("check_types: hợp đồng", ctx.api_get("/api/products", params={"page": 1}),
+                    {"items.*.id": int, "items.*.price": int, "items.*.createdAt": "iso-datetime", "items.*.name": "non-empty", "total": int})
+    ctx.check_equal("api_get_all đọc đủ 7", len(ctx.api_get_all("/api/products", params={"size": 3})), 7)
+    ctx.check_status("404 khi không có", ctx.api_get("/api/products/99"), 404)
+    ctx.check_header("check_header", one, "content-type", re.compile("^application/json"))
+    ctx.check_json("api_put", ctx.api_put("/api/products/1", {"price": 1}, allow_write=True), {"price": 1})
+    ctx.check_status("api_patch", ctx.api_patch("/api/products/1", {"price": 2}, allow_write=True), 200)
+    ctx.check_status("api_delete", ctx.api_delete("/api/products/1", allow_write=True), 204)
+    try:
+        ctx.api_delete("/api/products/1"); refused = ""
+    except Exception as error:
+        refused = str(error)
+    ctx.check_main("DELETE thiếu allow_write bị từ chối", "allow_write" in refused, refused)
+"""),
+    # Kiểm chặt: MỌI ý dưới đây phải SAI (bài thử ngược: hàm kiểm phải bắt được điều sai)
+    "tc-017": ('{"code": "TC-017", "title": "strict checks must catch wrong things", "accounts": []}', """
+    ctx.goto("/form"); ctx.wait_text("Đơn thử")
+    ctx.check_text("đơn thử", "SAI 1", seconds=1)
+    ctx.check_texts(["Email", "Không có chữ này"], "SAI 2", seconds=1)
+    ctx.check_text("Đơn thử", "SAI 3", absent=True, seconds=1)
+    ctx.check_equal("SAI 4: chữ '5' khác số 5", "5", 5)
+    ctx.check_sorted("SAI 5", ["b", "a", "c"])
+    ctx.check_all("SAI 6", [1, 2, 3], lambda x: x < 3)
+    ctx.check_visible("field", "Ô không có", "SAI 7", seconds=1)
+    ctx.click("Lưu")
+    ctx.check_field_error("Email", "", "SAI 8", seconds=1)
+    ctx.check_field_error("Email", "Nhập email đúng.", "SAI 9", seconds=1)
+    items = ctx.api_get("/api/items")
+    ctx.check_json("SAI 10: trường không có", items, {"missing.field": None})
+    ctx.check_json("SAI 11: chữ '2' khác số 2", items, {"total": "2"})
+    ctx.check_types("SAI 12: sai kiểu", items, {"items.*.id": str})
+    ctx.check_status("SAI 13", items, 201)
+    ctx.check_header("SAI 14", items, "content-type", "text/html")
+"""),
+    "tc-018": ('{"code": "TC-018", "title": "ambiguous click gives no verdict", "accounts": []}', """
+    ctx.goto("/lab"); ctx.wait_text("Phòng thử")
+    ctx.click("Xem")
+"""),
+    "tc-019": ('{"code": "TC-019", "title": "check_all on empty list gives no verdict", "accounts": []}', """
+    ctx.goto("/lab"); ctx.has_text("Bút bi")
+    ctx.search("không có sản phẩm này", "Tìm sản phẩm")
+    ctx.check_all("mọi dòng đúng", ctx.table_column(0, "Tên"), lambda t: True)
+"""),
+    "tc-020": ('{"code": "TC-020", "title": "download without permission gives no verdict", "accounts": []}', """
+    ctx.goto("/lab"); ctx.wait_text("Phòng thử")
+    ctx.expect_download(lambda: ctx.click("Tải CSV"))
+"""),
+    "tc-021": ('{"code": "TC-021", "title": "error text not tied to the field gives no verdict", "accounts": []}', """
+    ctx.goto("/lab"); ctx.has_text("Bút bi")
+    ctx.check_field_error("Tìm sản phẩm", "Trang 1", "Bước 2", seconds=1)
+"""),
 }
 
 
@@ -148,11 +323,24 @@ def main():
         by_case = {r["case_id"].split("/")[-1]: r for r in data["results"]}
         expected = {"tc-001": results.PASS_MINOR_FAIL, "tc-002": results.NO_VERDICT, "tc-003": results.NO_VERDICT, "tc-004": results.NO_VERDICT,
                     "tc-005": results.PASS, "tc-006": results.FAIL, "tc-007": results.PASS, "tc-008": results.PASS,
-                    "tc-009": results.PASS, "tc-010": results.NO_VERDICT}
+                    "tc-009": results.PASS, "tc-010": results.NO_VERDICT, "tc-011": results.PASS, "tc-012": results.PASS,
+                    "tc-013": results.FAIL, "tc-014": results.NO_VERDICT, "tc-015": results.PASS, "tc-016": results.PASS,
+                    "tc-017": results.FAIL, "tc-018": results.NO_VERDICT, "tc-019": results.NO_VERDICT, "tc-020": results.NO_VERDICT,
+                    "tc-021": results.NO_VERDICT}
         for name, verdict in expected.items():
             check(f"verdict {name} = {verdict}", by_case[name]["verdict"] == verdict, by_case[name]["verdict"])
         check("tc-003 says test data is missing", "missing_key" in by_case["tc-003"]["reason"])
         check("tc-004 says wait timed out", "quá" in by_case["tc-004"]["reason"])
+        check("tc-014 says which field was not found", "Ô không tồn tại" in by_case["tc-014"]["reason"], by_case["tc-014"]["reason"])
+        strict = by_case["tc-017"]["checks"]
+        check("tc-017: all 14 strict checks report wrong things as wrong", len(strict) == 14 and not any(c["passed"] for c in strict),
+              str([c["title"] for c in strict if c["passed"]]))
+        for name, words in (("tc-018", "Có 2 nút 'Xem'"), ("tc-019", "danh sách rỗng"), ("tc-020", "Từ chối tải tệp"), ("tc-021", "không xác định được")):
+            check(f"{name} says why there is no verdict", words in by_case[name]["reason"], by_case[name]["reason"])
+        for name in ("tc-011", "tc-012", "tc-015", "tc-016"):   # in ý sai để dễ sửa khi hàm web/api hỏng
+            wrong = [c for c in by_case[name].get("checks", []) if not c.get("passed", True)]
+            if wrong:
+                print(f"    {name} ý sai: {wrong}")
         t1 = by_case["tc-001"]
         check("tc-001 has a red-box screenshot with caption", len(t1["error_images"]) == 1 and "bước 2" in next(iter(t1["error_image_captions"].values()), ""))
         check("red-box image file exists", (root / t1["error_images"][0]).exists())
@@ -207,7 +395,9 @@ def main():
         feature_status = {}
         for result in data["results"]:
             feature_status[result["case_id"].partition("/")[2].upper()] = "Chưa chạy" if result["verdict"] == results.NO_SCRIPT else result["verdict"]
-        feature_status[[b["id"] for b in feature_table if b["number"] == "6"][0]] = "Bị chặn"
+        # tc-006 và tc-013 (ca cố ý Không đạt) ghi là Bị chặn để lượt này ra "chưa chạy hết", không phải "trả bản"
+        for number in ("6", "13", "17"):
+            feature_status[[b["id"] for b in feature_table if b["number"] == number][0]] = "Bị chặn"
         pending = [(b["id"], feature_status.get(b["id"], "Chưa chạy")) for b in feature_table if feature_status.get(b["id"], "Chưa chạy") not in report.HAS_VERDICT]
         feature_conclusion = {
             "headline": "Chưa thể nhận bản 9.9.9: có ca Không đạt và có ca chưa có kết quả, nêu từng ca bên dưới.",
@@ -216,7 +406,8 @@ def main():
             "risks": [{"title": "Kết quả chỉ trên giao diện giả", "detail": "Đây là bài tự kiểm thư viện, không phản ánh hệ thống thật; không dùng để quyết nhận hay trả bản."}],
             "suggestion": "Đề xuất chỉ dùng bài này để kiểm thư viện; quyết nhận hay trả bản là việc của người kiểm thử.",
         }
-        feature_run = report.add_run(cfg, "feature", "9.9.9", data["results"], status_override={"6": "Bị chặn"}, bug={"1": ["BUG-001"]}, blocked_by={"6": ["BUG-001"]}, conclusion=feature_conclusion)
+        feature_run = report.add_run(cfg, "feature", "9.9.9", data["results"], status_override={"6": "Bị chặn", "13": "Bị chặn", "17": "Bị chặn"}, bug={"1": ["BUG-001"]},
+                                     blocked_by={"6": ["BUG-001"], "13": ["BUG-001"], "17": ["BUG-001"]}, conclusion=feature_conclusion)
         feature_page = (project / "feature" / "ket-qua-test-case.html").read_text(encoding="utf-8")
         check("feature page lists every test case of the feature", feature_page.count("<tr><td class=\"nw\">TC-") >= 10, str(feature_page.count("<tr><td class=\"nw\">TC-")))
         check("feature page shows blocked-by link and bug table", "Bị chặn bởi" in feature_page and "Bug đã mở" in feature_page)
