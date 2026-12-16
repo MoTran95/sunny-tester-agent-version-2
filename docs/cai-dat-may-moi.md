@@ -26,8 +26,9 @@ Claude đọc mục này và làm theo thứ tự. Mỗi lệnh chạy riêng, �
 2. **Lấy repo:** chạy lệnh clone người dùng đưa. Windows: trước đó chạy `git config --global core.longpaths true`.
 3. **Python 3.10–3.14** (MarkItDown chưa hỗ trợ 3.15): Windows chạy `py -0`, Mac chạy `python3 --version` và `ls /opt/homebrew/bin/python3.1* /usr/local/bin/python3.1*`. Chưa có bản 3.10–3.14 thì xin phép cài 3.14: Windows `winget install --id Python.Python.3.14 -e --source winget`; Mac `brew install python@3.14` (không có brew thì gửi link python.org, người dùng tự cài). Không gỡ bản Python đang có. Mã gói không đúng thì tìm bằng `winget search Python.Python`.
 4. **Thư viện:** trong thư mục `sunny-testing-toolkit` chạy `python scripts/cai-dat-may-moi.py` (Windows chưa có lệnh `python` thì `py -3.14 scripts/cai-dat-may-moi.py`; Mac `python3`). Script tự chọn Python 3.10–3.14 cho `.venv`.
-5. **Kiểm tra:** `python -X utf8 scripts/kiem-tra-may-moi.py`. Còn mục THIẾU thì làm theo "cách sửa" script in ra, rồi chạy lại. Mục LƯU Ý về dự án, tên người test, `.env` thì bỏ qua: làm sau khi mở repo.
-6. **Báo người dùng:** kết quả kiểm tra (số mục THIẾU), những gì đã cài, và nhắc mở thư mục `sunny-testing-toolkit` trong tab Code. Không tự commit, push, không sửa `.claude/settings.json`.
+5. **Kiểm tra:** `python -X utf8 scripts/kiem-tra-may-moi.py`. Còn mục THIẾU thì làm theo "cách sửa" script in ra, rồi chạy lại. Mục LƯU Ý về dự án, `.env` thì bỏ qua: làm sau khi mở repo.
+6. **Tên người test:** chưa có `.nguoi-test` thì hỏi tên người dùng, ghi một dòng vào `.nguoi-test` ở gốc `sunny-testing-toolkit`. Không tự điền tên ai, không lấy tên tài khoản Git.
+7. **Báo người dùng:** kết quả kiểm tra (số mục THIẾU), những gì đã cài, tên đã ghi vào `.nguoi-test`, và nhắc mở thư mục `sunny-testing-toolkit` trong tab Code. Không tự commit, push, không sửa `.claude/settings.json`.
 
 Muốn tự làm bằng tay thì theo mục 1 đến 7 dưới đây.
 

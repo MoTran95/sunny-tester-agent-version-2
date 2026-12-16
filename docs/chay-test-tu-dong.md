@@ -10,7 +10,7 @@ Mật khẩu chỉ nằm trong file `.env` trên máy bạn. Script test case **
 
 ## Cài một lần
 
-Cần Python 3.10 trở lên và Chrome hoặc Edge trên máy (không phải tải thêm trình duyệt). Cài thư viện bằng một lệnh, từ thư mục repo (tạo `.venv` trong repo, cần mạng; Mac gõ `python3`):
+Cần Python 3.10 đến 3.14 và Chrome hoặc Edge trên máy (không phải tải thêm trình duyệt). Cài thư viện bằng một lệnh, từ thư mục repo (tạo `.venv` trong repo, cần mạng; Mac gõ `python3`):
 
 ```powershell
 python scripts/cai-dat-may-moi.py
@@ -71,6 +71,8 @@ python -X utf8 scripts/build_report.py add-run --build 1.3.0 --results-files evi
 ```
 
 Chỉ sinh lại md và HTML từ dữ liệu đã có: `python -X utf8 scripts/build_report.py build`.
+
+**Gom lỗi trước khi tạo bug.** Lượt có nhiều ca lỗi: `python -X utf8 scripts/group_failures.py` (bộ smoke, lượt mới nhất), `--suite dang-nhap` (một tính năng), `--suite all` (mọi bộ), `--run 2` (lượt khác), `--reps 2` (hai ca đại diện mỗi nhóm), `--file <json>` (file cùng khuôn, dùng cho dữ liệu thử). Chỉ đọc `testing/<dự-án>/run-results/*.json`, không ghi gì. Gom ca Không đạt (cùng ý kiểm tra sai), Không kết luận (cùng lý do), Bị chặn (cùng bug gây chặn), Đạt kèm ý phụ sai; thông báo được bỏ số, ID, ngày giờ, địa chỉ, đường dẫn, email trước khi so (mã lỗi HTTP giữ nguyên), chuỗi giống mật khẩu/token bị che. Dòng "Đối chiếu" cuối bảng cho biết mọi ca không Đạt đều nằm trong một nhóm. Kiểm script: `python -X utf8 scripts/selftest/test_group_failures.py` (dữ liệu thử `scripts/selftest/du-lieu-thu-gom-loi.json`, không phải lượt chạy thật).
 
 "Số lần chạy" của mỗi case là số lượt có kết luận Đạt hoặc Không đạt (đếm từ lịch sử). Lượt "Không kết luận" hoặc "Chưa chạy" không tính. Kết luận của lượt: **Nhận build** khi mọi case có kết luận Đạt (kể cả kèm lỗi đã biết), **Trả build** khi có ca Không đạt, **Chưa đủ kết luận** khi còn ca chưa chạy được.
 
@@ -235,6 +237,7 @@ Hệ thống đăng nhập khác kiểu (đăng nhập qua trang ngoài, mã xá
 |---|---|
 | `scripts/auto_login.py` | Lệnh đăng nhập, lưu phiên (người dùng tự chạy) |
 | `scripts/run_tests.py` | Lệnh chạy test |
+| `scripts/group_failures.py` | Gom ca lỗi của một lượt thành bảng ngắn trước khi tạo bug |
 | `scripts/test_automation/` | Thư viện dùng chung (cấu hình, phiên, ngữ cảnh, kết quả, chạy) |
 | `scripts/inspect_page.py` | In cấu trúc một trang để viết selector |
 | `testing/<dự-án>/auto-config.json` | Cấu hình từng dự án |
