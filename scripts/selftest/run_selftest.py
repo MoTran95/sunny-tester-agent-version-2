@@ -7,6 +7,8 @@ Checks: config loading, login + saved sessions, runner verdicts (pass / pass wit
 red-box error screenshot with caption, session invalidation, run recording, report page and bug page.
 Run it after any change to scripts/test_automation. Exit code 0 = all checks passed.
 """
+import contextlib
+import io
 import json
 import re
 import shutil
@@ -310,6 +312,29 @@ def main():
             for account in ("P1", "P2"):
                 exit_code, _, _ = session.login(p, cfg, account, headless=True)
                 check(f"login {account}", exit_code == 0 and session.session_file(cfg, account).exists())
+
+        print("2b. Explore page (read-only)")
+        from test_automation import explore
+
+        def run_explore(argv):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                code = explore.main(["--project", "demo"] + argv)
+            return code, buf.getvalue()
+
+        code, lab = run_explore(["/lab", "--no-login"])
+        check("explore /lab exits 0", code == 0, lab[-300:])
+        check("explore lists the API the page calls, query values hidden", "GET /api/products?page=&size=&sort=&q= → 200" in lab, lab[:600])
+        check("explore shows JSON field names and types", "`items.*.price`: int" in lab and "`total`: int" in lab)
+        check("explore lists fields by accessible name", "searchbox “Tìm sản phẩm”" in lab and "combobox “Thành phố gợi ý”" in lab)
+        check("explore warns about duplicate names", "“Xem”: 2 button" in lab)
+        check("explore lists tables with columns", "“Sản phẩm”: 3 dòng; cột: Tên, Giá, Thao tác" in lab)
+        check("explore suggests ctx calls", 'ctx.fill("Tìm sản phẩm"' in lab and "ctx.check_types(" in lab)
+        code, form = run_explore(["/form", "--no-login"])
+        check("explore never prints the demo password shown on the page", code == 0 and "fake-demo" not in form and "Email" in form)
+        code, home = run_explore(["/", "--account", "P1"])
+        check("explore with a saved session sees the signed-in API", code == 0 and "GET /api/me → 200" in home, home[:400])
+        check("explore refuses --account together with --no-login", run_explore(["/", "--account", "P1", "--no-login"])[0] == 2)
 
         print("3. Runner")
         argv = ["--project", "demo"]

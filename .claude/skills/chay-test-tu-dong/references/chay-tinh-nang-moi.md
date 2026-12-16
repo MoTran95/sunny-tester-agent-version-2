@@ -5,7 +5,7 @@ Test case chưa từng gặp giao diện thật, nên **lượt đầu là lư�
 ## Thứ tự
 1. **Chốt phạm vi** (bước 1 của `SKILL.md`): địa chỉ có nhãn môi trường thử, số bản build, tài khoản, dữ liệu cần. Thiếu thì hỏi; dữ liệu thật hỏi trước khi tạo.
 2. **Cổng vào:** có bộ smoke của tính năng → chạy trước; **Trả build** thì dừng và báo. Chưa có smoke → ca luồng chính (đường vui) làm cổng; hỏng ngay thì dừng, báo, tạo bug.
-3. **Giao diện thật:** `srs-from-website/scripts/kiem-tra-bang-phu.py`. Đã có nhật ký đủ cho các ca sắp chạy → dùng luôn, **không khám phá lại**; tính năng đã có mà đổi một phần → hỏi phần nào đổi. Chưa có → khám phá lần đầu **chỉ phạm vi các ca sắp chạy**, rồi tự dựng báo cáo khám phá (CLAUDE.md).
+3. **Giao diện thật:** `srs-from-website/scripts/kiem-tra-bang-phu.py`. Đã có nhật ký đủ cho các ca sắp chạy → dùng luôn, **không khám phá lại**; tính năng đã có mà đổi một phần → hỏi phần nào đổi. Chưa có → khám phá lần đầu **chỉ phạm vi các ca sắp chạy**, rồi tự dựng báo cáo khám phá (CLAUDE.md). Mỗi trang sắp viết script: `python -X utf8 scripts/explore_page.py <đường-dẫn> --account <MÃ>` (hoặc `--no-login`; chỉ đọc) cho API trang tự gọi kèm tên trường và kiểu, ô/nút theo tên đọc được, tên trùng, bảng, khổ điện thoại, gợi ý hàm `ctx`. Chạy từ Git Bash thì đặt `MSYS_NO_PATHCONV=1` trước lệnh.
 4. **Đối chiếu requirement với hệ thống TRƯỚC khi viết script**, mỗi chỗ khác thuộc một loại:
    | Loại | Xử lý |
    |---|---|

@@ -29,7 +29,7 @@ Sau `CLAUDE.md` và `memories/MEMORY.md` (đọc `.du-an-hien-tai`); chỉ file 
 | Việc | Đọc |
 |---|---|
 | Lần đầu dùng skill trong phiên, hoặc không chắc quy tắc | `references/quy-tac-da-chot.md` (ngắn, đọc hết) |
-| **Viết hoặc sửa script ca** | `references/danh-muc-ham.md`: hàm `ctx` có sẵn cho web (điền form, chọn, bảng, thông báo, hộp thoại, chờ) và API (gọi, theo dõi, kiểm mã và JSON). Dùng hàm có sẵn, không viết Playwright thô, không đọc code thư viện |
+| **Viết hoặc sửa script ca** | `references/danh-muc-ham.md`: hàm `ctx` có sẵn cho web (điền form, chọn, bảng, thông báo, hộp thoại, chờ) và API (gọi, theo dõi, kiểm mã và JSON). Dùng hàm có sẵn, không viết Playwright thô, không đọc code thư viện. Chưa biết tên ô/nút, API của trang: `scripts/explore_page.py` (chỉ đọc) |
 | **Tính năng mới** (test case viết từ requirement, dev vừa làm xong, chưa từng chạy) | `references/chay-tinh-nang-moi.md` (làm theo thứ tự trước khi viết script) |
 | Dự án mới / máy mới | `references/them-du-an-moi.md` |
 | Cần cờ lệnh đầy đủ | `docs/chay-test-tu-dong.md` (chỉ mục cần) |
