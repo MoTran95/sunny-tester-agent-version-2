@@ -9,6 +9,7 @@ CASE_INFO = {
     "code": "TC-xxx",
     "title": "<tình huống>",
     "accounts": ["<MÃ_TÀI_KHOẢN>"],          # tài khoản dùng phiên đã lưu; [] nếu ca chưa đăng nhập
+    "draft": True,   # script mới: bỏ dòng này sau khi chạy thử và xem ảnh thấy đúng (còn dòng này thì kết quả có lưu ý)
     # "invalidates_sessions": ["<MÃ_TÀI_KHOẢN>"],   # ca làm mất phiên máy chủ (đăng xuất) → runner xóa file phiên đó
     # "ready_account": "<MÃ_TÀI_KHOẢN>", "wrong_attempts": 1,   # ca có cố ý nhập sai: tối đa bao nhiêu lần (trần do dự án khai trong auto-config.json, cộng dồn)
 }

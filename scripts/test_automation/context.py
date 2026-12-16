@@ -75,6 +75,7 @@ class Context(WebActions, ApiActions):
         self._record_video = info.get("record_video", True)
         self._video_dir = cfg.screenshots_dir / "video-tmp" / image_prefix
         self._videos = []
+        self._responses = []   # phản hồi fetch/xhr trong ca, đọc tên trường và kiểu ở _collect_apis()
 
     # --- trang theo tài khoản ---
     def page_for(self, account=None):
@@ -114,6 +115,7 @@ class Context(WebActions, ApiActions):
                 print("  (chưa cài ffmpeg cho Playwright nên không quay video; cài bằng: python -m playwright install ffmpeg)")
         self._pages[account] = page
         self._track_network(page)   # để wait_settled thấy cả yêu cầu bắt đầu trước khi gọi nó
+        page.on("response", lambda r: self._responses.append(r) if r.request.resource_type in ("fetch", "xhr") else None)
         if self._record_video:
             self._videos.append((account, page.video))
         return page
@@ -203,6 +205,30 @@ class Context(WebActions, ApiActions):
             if status in (400, 401):
                 self._failures_used += 1
         return status
+
+    def _collect_apis(self, limit=40):
+        """Ghi vào kết quả ca các API trang đã gọi (mỗi phương thức + đường dẫn một lần): mã trả về, tên trường và kiểu JSON.
+        Không ghi giá trị, không ghi API ngoài dự án. Runner gọi trước khi đóng trang."""
+        from urllib.parse import urlparse
+
+        from .explore import _short_url, json_shape, mask
+        hosts = {urlparse(self.cfg.url).netloc, urlparse(self.cfg.api_url).netloc}
+        seen = set()
+        for r in self._responses:
+            if urlparse(r.url).netloc not in hosts:
+                continue
+            url = mask(_short_url(r.url, urlparse(self.cfg.url).netloc))
+            key = (r.request.method, url)
+            if key in seen or len(seen) >= limit:
+                continue
+            seen.add(key)
+            shape = None
+            if "json" in (r.headers.get("content-type") or "") and r.status < 300:
+                try:
+                    shape = [f"{path}: {kind}" for path, kind in json_shape(r.json())]
+                except Exception:  # noqa: BLE001
+                    shape = None
+            self._result.apis.append({"method": r.request.method, "url": url, "status": r.status, "shape": shape})
 
     def line(self):
         for pg in self._pages.values():

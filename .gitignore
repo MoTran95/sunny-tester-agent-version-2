@@ -9,3 +9,4 @@ __pycache__/
 evidence/**/video/
 evidence/**/video-tmp/
 .nguoi-test
+.playwright-da-kiem

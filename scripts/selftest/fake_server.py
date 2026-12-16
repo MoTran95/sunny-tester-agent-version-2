@@ -81,6 +81,9 @@ LAB_PAGE = """<!doctype html><meta charset=utf-8><title>Lab</title>
 <table aria-label="Sản phẩm"><thead><tr><th role=columnheader><button id=sortname>Tên</button></th><th>Giá</th><th>Thao tác</th></tr></thead><tbody id=tb></tbody></table>
 <nav aria-label="Phân trang"><button id=prev>Trước</button> <span id=pg></span> <button id=next>Tiếp</button></nav>
 <ul aria-label="Thẻ"><li>Thẻ A <button>Xem</button></li><li>Thẻ B <button>Xem</button></li></ul>
+<div role=tablist aria-label="Chi tiết"><button role=tab id=t1 aria-selected=true>Mô tả</button><button role=tab id=t2 aria-selected=false>Đánh giá</button></div>
+<div id=p1>Hàng mẫu để thử.</div><div id=p2 hidden><label>Viết đánh giá <textarea id=rv></textarea></label></div>
+<details><summary>Bộ lọc nâng cao</summary><label>Giá tối đa <input type=number id=gmax></label></details>
 <button id=open>Mở hộp thoại</button>
 <div role=dialog aria-label="Xác nhận đơn" id=dlg hidden><p>Bạn muốn đặt đơn?</p><button id=ok>Đồng ý</button><button id=no>Hủy</button></div>
 <button id=toast>Báo nhanh</button><div id=toasts></div>
@@ -125,6 +128,9 @@ tip.onmouseenter = () => document.getElementById('tt').hidden = false; tip.onmou
 let fed = 0; const feed = document.getElementById('feed');
 const more = () => { for (let i = 0; i < 5 && fed < 15; i++) { const d = document.createElement('div'); d.className = 'item'; d.textContent = 'Bài ' + (++fed); feed.appendChild(d); } };
 more(); window.onscroll = () => { if (innerHeight + scrollY >= document.documentElement.scrollHeight - 5) setTimeout(more, 200); };
+document.getElementById('t2').onclick = () => { document.getElementById('t1').setAttribute('aria-selected', 'false');
+  document.getElementById('t2').setAttribute('aria-selected', 'true'); document.getElementById('p1').hidden = true;
+  document.getElementById('p2').hidden = false; fetch('/api/products/1'); };
 load();
 </script>"""
 

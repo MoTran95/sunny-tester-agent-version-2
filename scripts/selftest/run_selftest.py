@@ -70,7 +70,7 @@ CASES = {
     ctx.page.get_by_role("button", name="Đăng xuất").click()
     ctx.check_main("Về form đăng nhập", ctx.poll_until(lambda: ctx.page.locator("input[type=password]").count() > 0, seconds=8))
 """),
-    "tc-008": ('{"code": "TC-008", "title": "sign in from the form with ctx.sign_in", "accounts": []}', """
+    "tc-008": ('{"code": "TC-008", "title": "sign in from the form with ctx.sign_in", "accounts": [], "draft": True}', """
     ctx.goto("/"); ctx.sign_in("P1")
     ctx.wait_text("Danh sách việc")
     ctx.check_main("Vào Danh sách việc sau khi sign_in", "Danh sách việc" in ctx.page_text())
@@ -335,6 +335,53 @@ def main():
         code, home = run_explore(["/", "--account", "P1"])
         check("explore with a saved session sees the signed-in API", code == 0 and "GET /api/me → 200" in home, home[:400])
         check("explore refuses --account together with --no-login", run_explore(["/", "--account", "P1", "--no-login"])[0] == 2)
+        check("explore lists what only shows after a click",
+              'tab “Đánh giá”: xem bằng --open "Đánh giá"' in lab and "phần thu gọn “Bộ lọc nâng cao”" in lab and "menu/popup “Tài khoản”" in lab, lab[-1500:])
+        code, opened = run_explore(["/lab", "--no-login", "--fast", "--open", "Đánh giá", "--open", "Bộ lọc nâng cao", "--open", "Tài khoản",
+                                    "--open", "Xóa", "--open", "Mở hộp thoại"])
+        part = lambda name: opened.split(f"## Sau khi mở “{name}”", 1)[-1].split("\n## ", 1)[0]
+        check("--open a tab shows its new field and the API it calls",
+              code == 0 and "textbox “Viết đánh giá”" in part("Đánh giá") and "API: GET /api/products/1 → 200" in part("Đánh giá"), opened[-2500:])
+        check("--open a collapsed part and a menu shows what appears", "spinbutton “Giá tối đa”" in part("Bộ lọc nâng cao")
+              and "menuitem “Hồ sơ”" in part("Tài khoản"))
+        check("--open refuses names that look like writing data", "Không mở: tên giống thao tác ghi dữ liệu" in part("Xóa"))
+        check("--open refuses ordinary buttons (only tabs, menus, collapsed parts)", "Không mở: không có tab, menu" in part("Mở hộp thoại"))
+        check("opened tab is no longer listed as not seen", 'xem bằng --open "Đánh giá"' not in opened)
+        check("--fast skips the phone-size pass", "Bỏ qua (--fast)." in opened)
+        masked_report = explore.report({"url": base_url + "/x", "settle": 0.1, "apis": [], "items": [("button", "Gửi cho khach@vi-du.test")],
+                                        "tables": [], "messages": ["token=abc123", "password: Bi-mat-9"], "not_opened": [], "opened": [], "mobile_missing": []})
+        check("explore says how many strings it hid", "Đã che 2 chuỗi" in masked_report and "abc123" not in masked_report
+              and "Bi-mat-9" not in masked_report
+              and "khach@vi-du.test" in masked_report, masked_report[-400:])
+
+        print("2c. Error diagnosis (plain-language cause and next step)")
+        from test_automation import diagnose
+        from test_automation.errors import AmbiguousTarget, SessionExpired as Expired
+        samples = [
+            ("TimeoutError: Locator.click: Timeout 1000ms exceeded.\nCall log:\n  - waiting for locator(\"#x\")", "not_found"),
+            ("TimeoutError: Locator.click: Timeout 5000ms exceeded.\n  - <div class=overlay></div> intercepts pointer events", "covered"),
+            ("Error: Locator.click: Element is not attached to the DOM", "page_changed"),
+            ("Error: Page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:1/", "site_unreachable"),
+            ("TimeoutError: Page.goto: Timeout 30000ms exceeded.", "site_unreachable"),
+            ("Error: BrowserType.launch: Executable doesn't exist at C:/x/chrome.exe. Run playwright install", "browser_missing"),
+            ("Error: Target page, context or browser has been closed", "browser_closed"),
+            ("Error: Locator.click: Error: strict mode violation: locator resolved to 2 elements", "ambiguous"),
+            ("AttributeError: 'Context' object has no attribute 'clik'", "script_bug"),
+            ("SyntaxError: invalid syntax", "selector_invalid"),
+            ("RuntimeError: something nobody has seen", "unknown"),
+            (AmbiguousTarget("Có 2 nút 'Xem' đang hiện"), "ambiguous"),
+        ]
+        for error, kind in samples:
+            got = diagnose.diagnose(error)
+            check(f"diagnose {kind}: {str(error)[:45]}", got.kind == kind, got.kind)
+        check("unknown error never suggests a verdict, asks the user", "Không kết luận" in diagnose.diagnose("RuntimeError: x").action
+              and diagnose.diagnose("RuntimeError: x").permission == diagnose.ASK)
+        check("re-login is automatic for a normal case", diagnose.diagnose(Expired("Phiên của P1 đã hết hạn")).permission == diagnose.AUTO)
+        check("no automatic re-run for a case that enters wrong passwords",
+              diagnose.diagnose(Expired("Phiên của P1 đã hết hạn"), {"wrong_attempts": 2}).permission == diagnose.ASK)
+        check("Playwright version not yet self-tested gives a warning", "chưa qua bài tự kiểm" in (diagnose.version_warning(root) or ""))
+        diagnose.mark_version_checked(root)
+        check("after marking, no warning", diagnose.version_warning(root) is None)
 
         print("3. Runner")
         argv = ["--project", "demo"]
@@ -362,6 +409,15 @@ def main():
               str([c["title"] for c in strict if c["passed"]]))
         for name, words in (("tc-018", "Có 2 nút 'Xem'"), ("tc-019", "danh sách rỗng"), ("tc-020", "Từ chối tải tệp"), ("tc-021", "không xác định được")):
             check(f"{name} says why there is no verdict", words in by_case[name]["reason"], by_case[name]["reason"])
+        for name, kind in (("tc-002", "not_found"), ("tc-003", "test_data_missing"), ("tc-004", "not_found"), ("tc-010", "failure_cap"),
+                           ("tc-014", "not_found"), ("tc-018", "ambiguous"), ("tc-019", "precondition"), ("tc-020", "download_not_allowed")):
+            check(f"{name} has diagnosis {kind}", by_case[name].get("diagnosis", {}).get("kind") == kind, str(by_case[name].get("diagnosis")))
+        check("passed and failed cases have no diagnosis", not by_case["tc-005"]["diagnosis"] and not by_case["tc-006"]["diagnosis"])
+        check("tc-010 (wrong-password cap) says stop, do not re-run", by_case["tc-010"]["diagnosis"].get("permission") == diagnose.STOP)
+        check("draft script carries a note", any("bản nháp" in n for n in by_case["tc-008"]["notes"]), str(by_case["tc-008"]["notes"]))
+        lab_api = [a for a in by_case["tc-015"]["apis"] if a["url"].startswith("/api/products?")]
+        check("run records the API a case triggered, field names and types only",
+              len(lab_api) == 1 and lab_api[0]["status"] == 200 and "items.*.price: int" in (lab_api[0]["shape"] or []), str(by_case["tc-015"]["apis"])[:400])
         for name in ("tc-011", "tc-012", "tc-015", "tc-016"):   # in ý sai để dễ sửa khi hàm web/api hỏng
             wrong = [c for c in by_case[name].get("checks", []) if not c.get("passed", True)]
             if wrong:
@@ -595,6 +651,9 @@ def main():
         server.shutdown()
         shutil.rmtree(root, ignore_errors=True)
     print("\nRESULT:", "ALL OK" if not FAILED else f"{len(FAILED)} FAILED: {FAILED}")
+    if not FAILED:   # ghi bản Playwright đã qua bài tự kiểm trên máy này: bộ chạy nhắc khi bản đang cài khác bản này
+        from test_automation import diagnose as _diagnose
+        _diagnose.mark_version_checked(HERE.parent.parent)
     return 1 if FAILED else 0
 
 

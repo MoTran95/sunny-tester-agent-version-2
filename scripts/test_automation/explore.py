@@ -1,9 +1,10 @@
 """Khám phá một trang để viết test case và script ca: trang gọi API nào, có ô/nút/bảng nào, tên nào trùng, khổ điện thoại mất gì.
 
-CHỈ ĐỌC: mở trang bằng phiên đã lưu (hoặc không đăng nhập), không bấm, không điền, không gửi yêu cầu nào ngoài những gì trang tự gửi.
+CHỈ ĐỌC: mở trang bằng phiên đã lưu (hoặc không đăng nhập), không điền, không gửi yêu cầu nào ngoài những gì trang tự gửi.
+Chỉ bấm khi người dùng nêu tên bằng `--open`, và chỉ bấm tab, nút mở menu/popup, phần thu gọn (từ chối tên giống lưu, gửi, xóa, đặt, thanh toán).
 Không in giá trị: không in chữ trong ô, không in giá trị JSON (chỉ tên trường và kiểu), không in đoạn văn trên trang;
-tên phần tử và thông báo được che chuỗi giống mật khẩu, token, email trước khi in.
-Lệnh: `python -X utf8 scripts/explore_page.py <đường-dẫn> --account <mã> | --no-login [--wait-text "..."]`
+tên phần tử và thông báo được che chuỗi giống mật khẩu, token trước khi in (email giữ nguyên).
+Lệnh: `python -X utf8 scripts/explore_page.py <đường-dẫn> --account <mã> | --no-login [--wait-text "..."] [--open "<tên tab/menu>"]... [--fast]`
 """
 import argparse
 import json
@@ -18,7 +19,6 @@ _SECRET_KV = re.compile(r"(?i)\b(mật khẩu|mat khau|password|passwd|pwd|token
 _BEARER = re.compile(r"(?i)\bbearer\s+[\w\-.~+/=]+")
 _JWT = re.compile(r"\beyJ[\w-]+\.[\w-]+\.[\w-]+")
 _LONG_TOKEN = re.compile(r"(?<![\w-])(?=[A-Za-z0-9+/=_-]*\d)(?=[A-Za-z0-9+/=_-]*[a-z])(?=[A-Za-z0-9+/=_-]*[A-Z])[A-Za-z0-9+/=_-]{32,}(?![\w-])")
-_EMAIL = re.compile(r"([\w.+-])[\w.+-]*@([\w-]+(?:\.[\w-]+)+)")
 
 _LINE = re.compile(r'^(\s*)- (\w+)(?: "((?:[^"\\]|\\.)*)")?')
 _FIELDS = ("textbox", "searchbox", "combobox", "spinbutton", "checkbox", "radio", "switch", "slider")
@@ -39,13 +39,31 @@ _JS_TABLES = """() => {
 }"""
 
 
+# Thứ chỉ mở thêm nội dung (tab chưa chọn, nút mở menu/popup, phần thu gọn); i = số thứ tự để bấm, null = chỉ liệt kê.
+_JS_OPENABLE = """(i) => {
+  const visible = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+  const clean = s => (s || '').replace(/\\s+/g, ' ').trim();
+  const list = [...document.querySelectorAll('[role=tab]:not([aria-selected=true]), [aria-haspopup]:not([aria-haspopup=false]), ' +
+                                             '[aria-expanded=false], details:not([open]) > summary')].filter(visible);
+  if (i !== null) { list[i].click(); return null; }
+  return list.map(e => ({
+    kind: e.getAttribute('role') === 'tab' ? 'tab' : e.tagName === 'SUMMARY' || e.getAttribute('aria-expanded') === 'false' ? 'phần thu gọn' : 'menu/popup',
+    name: clean(e.getAttribute('aria-label') || e.innerText || e.textContent)}));
+}"""
+# Tên giống thao tác ghi dữ liệu: --open từ chối dù phần tử trông như tab/menu.
+_RISKY = re.compile(r"(?i)x[oó]a|delete|remove|g[uử]i|submit|send|l[uư]u|save|đặt (hàng|đơn|lịch|chỗ)|order|thanh to[aá]n|\bpay|checkout|(?<!\w)mua(?!\w)|buy|"
+                    r"đăng xuất|log ?out|sign ?out|h[uủ]y|cancel|x[aá]c nh[aậ]n|confirm|duy[eệ]t|approve|reset")
+
+
 def mask(text):
-    """Che chuỗi giống mật khẩu, token, email trước khi in."""
+    """Che chuỗi giống mật khẩu, token trước khi in. Email để nguyên (người dùng chốt 16/12)."""
     text = _SECRET_KV.sub(lambda m: f"{m.group(1)}{m.group(2)}<ẩn>", str(text))
     text = _BEARER.sub("Bearer <ẩn>", text)
     text = _JWT.sub("<ẩn>", text)
-    text = _LONG_TOKEN.sub("<ẩn>", text)
-    return _EMAIL.sub(lambda m: f"{m.group(1)}***@{m.group(2)}", text)
+    return _LONG_TOKEN.sub("<ẩn>", text)
+
+
+_mask = mask
 
 
 def parse_outline(outline):
@@ -93,8 +111,50 @@ class _Explorer(WebActions):
         return self._page
 
 
-def explore(page, cfg, url, wait_text=None, seconds=15):
-    """Mở `url` trên `page` (bắt API từ trước khi mở), đọc trang ở khổ máy tính rồi khổ điện thoại; trả dict kết quả khám phá."""
+def _norm(name):
+    return " ".join(str(name).split()).lower()
+
+
+def _api_entries(cfg, responses):
+    hosts = {urlparse(cfg.url).netloc, urlparse(cfg.api_url).netloc}
+    apis = []
+    for r in responses:
+        entry = {"method": r.request.method, "url": _short_url(r.url, urlparse(cfg.url).netloc), "status": r.status, "shape": None}
+        if r.request.method == "GET" and urlparse(r.url).netloc in hosts and "json" in (r.headers.get("content-type") or ""):
+            try:
+                entry["shape"] = json_shape(r.json())
+            except Exception:  # noqa: BLE001
+                entry["shape"] = None
+        apis.append(entry)
+    return apis
+
+
+def open_part(page, x, calls, name):
+    """Mở một tab/menu/phần thu gọn tên `name` (chỉ những thứ chỉ mở thêm nội dung); trả dict: đã mở chưa, lý do, ô/nút mới, API mới."""
+    found = [i for i, o in enumerate(page.evaluate(_JS_OPENABLE, None)) if _norm(o["name"]) == _norm(name)]
+    if _RISKY.search(name):
+        return {"name": name, "ok": False, "reason": "tên giống thao tác ghi dữ liệu (lưu, gửi, xóa, đặt, thanh toán…): lệnh khám phá không bấm"}
+    if not found:
+        return {"name": name, "ok": False, "reason": "không có tab, menu hay phần thu gọn nào tên này đang hiện. Lệnh chỉ mở những thứ đó; "
+                                                     "nút thường có thể gửi dữ liệu nên không bấm (xem bằng thao tác tay hoặc script)"}
+    if len(found) > 1:
+        return {"name": name, "ok": False, "reason": f"có {len(found)} chỗ cùng tên, không đoán chỗ nào"}
+    before = set(parse_outline(x.page_outline()))
+    start = len(calls)
+    page.evaluate(_JS_OPENABLE, found[0])
+    x.wait_settled(seconds=10, quiet_ms=1000)
+    after = parse_outline(x.page_outline())
+    new_items, seen = [], set()
+    for key in after:
+        if key not in before and key not in seen and key[0] in _FIELDS + _CLICKS + _AREAS + ("heading", "option", "row"):
+            seen.add(key)
+            new_items.append(key)
+    return {"name": name, "ok": True, "new_items": new_items, "new_apis": calls[start:]}
+
+
+def explore(page, cfg, url, wait_text=None, seconds=15, open_names=(), mobile=True):
+    """Mở `url` trên `page` (bắt API từ trước khi mở), đọc trang ở khổ máy tính; mở thêm các tab/menu tên trong `open_names`;
+    rồi (nếu `mobile`) đọc ở khổ điện thoại. Trả dict kết quả khám phá."""
     x = _Explorer(cfg, page)
     x._track_network(page)
     calls = []
@@ -105,30 +165,43 @@ def explore(page, cfg, url, wait_text=None, seconds=15):
         x.has_text(wait_text, seconds, match="loose")
     x.wait_settled(seconds=seconds, quiet_ms=1500)   # khám phá: chờ yên lâu hơn để bắt cả API gọi trễ
     settle = time.monotonic() - start
-    hosts = {urlparse(cfg.url).netloc, urlparse(cfg.api_url).netloc}
-    apis = []
-    for r in calls:
-        entry = {"method": r.request.method, "url": _short_url(r.url, urlparse(cfg.url).netloc), "status": r.status, "shape": None}
-        if r.request.method == "GET" and urlparse(r.url).netloc in hosts and "json" in (r.headers.get("content-type") or ""):
-            try:
-                entry["shape"] = json_shape(r.json())
-            except Exception:  # noqa: BLE001
-                entry["shape"] = None
-        apis.append(entry)
+    apis = _api_entries(cfg, list(calls))
     items = parse_outline(x.page_outline())
     desktop = {(role, name) for role, name in items}
     tables = page.evaluate(_JS_TABLES)
-    messages = [mask(m) for m in page.evaluate(f"() => ({_JS_MESSAGES})(document.body, {json.dumps(_MESSAGE_SELECTOR)})")]
-    width, height = _VIEWPORTS["mobile"]
-    page.set_viewport_size({"width": width, "height": height})
-    x.wait_settled(seconds=5, quiet_ms=1000)
-    mobile = {(role, name) for role, name in parse_outline(x.page_outline())}
+    messages = page.evaluate(f"() => ({_JS_MESSAGES})(document.body, {json.dumps(_MESSAGE_SELECTOR)})")
+    openable = page.evaluate(_JS_OPENABLE, None)
+    opened = []
+    for name in open_names:
+        part = open_part(page, x, calls, name)
+        if part.get("new_apis") is not None:
+            part["new_apis"] = _api_entries(cfg, part["new_apis"])
+        opened.append(part)
+    mobile_missing = None
+    if mobile:
+        if opened:
+            page.goto(url, wait_until="domcontentloaded")   # về trạng thái lúc mới mở trang rồi mới so khổ điện thoại
+            x.wait_settled(seconds=seconds, quiet_ms=1000)
+        width, height = _VIEWPORTS["mobile"]
+        page.set_viewport_size({"width": width, "height": height})
+        x.wait_settled(seconds=5, quiet_ms=1000)
+        small = {(role, name) for role, name in parse_outline(x.page_outline())}
+        mobile_missing = sorted(k for k in desktop - small if k[0] in _FIELDS + _CLICKS and k[1])
+    done = {_norm(p["name"]) for p in opened if p["ok"]}
     return {"url": page.url, "settle": settle, "apis": apis, "items": items, "tables": tables, "messages": messages,
-            "mobile_missing": sorted(k for k in desktop - mobile if k[0] in _FIELDS + _CLICKS and k[1])}
+            "not_opened": [o for o in openable if _norm(o["name"]) not in done], "opened": opened, "mobile_missing": mobile_missing}
 
 
 def report(data):
-    """Kết quả khám phá thành chữ để AI và tester đọc (đã che chuỗi nhạy cảm)."""
+    """Kết quả khám phá thành chữ để AI và tester đọc (đã che chuỗi nhạy cảm, có đếm số chuỗi bị che)."""
+    hidden = set()
+
+    def mask(text):   # che như hàm mask chung, và đếm để báo người đọc có phần bị ẩn
+        result = _mask(text)
+        if result != str(text):
+            hidden.add(str(text))
+        return result
+
     out = [f"# Khám phá: {mask(_short_url(data['url'], urlparse(data['url']).netloc))}", f"Trang yên sau {data['settle']:.1f} giây."]
     items = [(role, mask(name)) for role, name in data["items"]]
 
@@ -177,10 +250,29 @@ def report(data):
         out.append(f"- Bảng {t['index']}" + (f" “{mask(t['name'])}”" if t["name"] else "") + f": {t['rows']} dòng; cột: {', '.join(mask(h) for h in t['heads']) or '(không có tiêu đề cột)'}")
 
     out.append("\n## Thông báo đang hiện")
-    out += [f"- {m}" for m in data["messages"]] or ["- Không có."]
+    out += [f"- {mask(m)}" for m in data["messages"]] or ["- Không có."]
+
+    for part in data["opened"]:
+        out.append(f"\n## Sau khi mở “{mask(part['name'])}”")
+        if not part["ok"]:
+            out.append(f"- Không mở: {part['reason']}.")
+            continue
+        out += [f"- {role} “{mask(name)}”" if name else f"- {role} (không tên)" for role, name in part["new_items"]] or ["- Không thấy ô, nút hay vùng mới."]
+        for a in part["new_apis"]:
+            out.append(f"- API: {a['method']} {mask(a['url'])} → {a['status']}")
+            for path, kind in a["shape"] or []:
+                out.append(f"    - `{path}`: {kind}")
+
+    out.append("\n## Chưa xem (chỉ hiện khi bấm)")
+    for o in data["not_opened"]:
+        out.append(f"- {o['kind']} “{mask(o['name'])}”: xem bằng --open \"{mask(o['name'])}\"" if o["name"] else f"- {o['kind']} (không tên)")
+    out.append("- Nội dung sau nút thường (Lưu, Gửi, Mở hộp thoại…) và bước sau của form: lệnh không bấm, chỉ thấy khi thao tác tay hoặc chạy script ca.")
 
     out.append("\n## Khổ điện thoại (375×812): ô/nút không còn thấy")
-    out += [f"- {role} “{mask(name)}”" for role, name in data["mobile_missing"]] or ["- Không mất gì."]
+    if data["mobile_missing"] is None:
+        out.append("- Bỏ qua (--fast).")
+    else:
+        out += [f"- {role} “{mask(name)}”" for role, name in data["mobile_missing"]] or ["- Không mất gì."]
 
     out.append("\n## Gợi ý gọi hàm cho script ca (xem đủ ở danh mục hàm)")
     hints = []
@@ -205,7 +297,9 @@ def report(data):
             hints.append(f'ctx.check_types("Bước N: hợp đồng {path}", ctx.api_get("{path}"), {{{spec}}})')
             break
     out += [f"- `{mask(h)}`" for h in hints] or ["- (trang chưa có ô, nút hay API nào để gợi ý)"]
-    out.append("\nChỉ đọc: lệnh này không bấm, không điền, không gửi yêu cầu nào; không in giá trị trong ô hay giá trị JSON.")
+    if hidden:
+        out.append(f"\nĐã che {len(hidden)} chuỗi giống mật khẩu hoặc token (ghi <ẩn>): muốn biết là gì thì mở trang xem bằng mắt.")
+    out.append("\nChỉ đọc: lệnh không điền, không gửi yêu cầu nào; chỉ bấm tab/menu nêu ở --open; không in giá trị trong ô hay giá trị JSON.")
     return "\n".join(out)
 
 
@@ -216,6 +310,9 @@ def main(argv=None):
     ap.add_argument("--no-login", action="store_true", help="mở như người chưa đăng nhập")
     ap.add_argument("--project")
     ap.add_argument("--wait-text", help="chờ chữ này hiện trước khi đọc (trang hay 'Đang tải…')")
+    ap.add_argument("--open", action="append", default=[], metavar="TÊN",
+                    help="mở thêm tab/menu/phần thu gọn có tên này rồi đọc phần mới hiện (dùng nhiều lần được; tên lấy ở mục Chưa xem)")
+    ap.add_argument("--fast", action="store_true", help="bỏ bước so khổ điện thoại cho nhanh")
     args = ap.parse_args(argv)
     if re.match(r"^[A-Za-z]:[/\\]", args.path):
         print(f"Đường dẫn '{args.path}' là đường dẫn trên máy, không phải trong hệ thống: Git Bash tự đổi '/…' thành thư mục Git. "
@@ -231,8 +328,19 @@ def main(argv=None):
         return 2
     from playwright.sync_api import sync_playwright
 
+    from . import diagnose
+
+    def explain(error):
+        print(f"Khám phá không xong: {type(error).__name__}: {(str(error).splitlines() or [''])[0]}")
+        for line in diagnose.diagnose(error).lines():
+            print(line)
+
     with sync_playwright() as p:
-        browser = session.launch_browser(p, headless=True)
+        try:
+            browser = session.launch_browser(p, headless=True)
+        except Exception as error:  # noqa: BLE001
+            explain(error)
+            return 2
         width, height = _VIEWPORTS["desktop"]
         options = {"viewport": {"width": width, "height": height}}
         if args.account:
@@ -246,7 +354,13 @@ def main(argv=None):
             print(f"Phiên của {args.account} đã hết hạn. Đăng nhập lại rồi chạy tiếp.")
             return 3
         page = context.new_page()
-        data = explore(page, cfg, cfg.url + (args.path if args.path.startswith("/") else "/" + args.path), args.wait_text)
+        try:
+            data = explore(page, cfg, cfg.url + (args.path if args.path.startswith("/") else "/" + args.path), args.wait_text,
+                           open_names=args.open, mobile=not args.fast)
+        except Exception as error:  # noqa: BLE001
+            explain(error)
+            browser.close()
+            return 4
         print(report(data))
         browser.close()
     return 0

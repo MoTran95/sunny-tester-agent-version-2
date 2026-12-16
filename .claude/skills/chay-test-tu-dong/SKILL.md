@@ -29,8 +29,9 @@ Sau `CLAUDE.md` và `memories/MEMORY.md` (đọc `.du-an-hien-tai`); chỉ file 
 | Việc | Đọc |
 |---|---|
 | Lần đầu dùng skill trong phiên, hoặc không chắc quy tắc | `references/quy-tac-da-chot.md` (ngắn, đọc hết) |
-| **Viết hoặc sửa script ca** | `references/danh-muc-ham.md`: hàm `ctx` có sẵn cho web (điền form, chọn, bảng, thông báo, hộp thoại, chờ) và API (gọi, theo dõi, kiểm mã và JSON). Dùng hàm có sẵn, không viết Playwright thô, không đọc code thư viện. Chưa biết tên ô/nút, API của trang: `scripts/explore_page.py` (chỉ đọc) |
+| **Viết hoặc sửa script ca** | `references/danh-muc-ham.md`: hàm `ctx` có sẵn cho web (điền form, chọn, bảng, thông báo, hộp thoại, chờ) và API (gọi, theo dõi, kiểm mã và JSON). Dùng hàm có sẵn, không viết Playwright thô, không đọc code thư viện. Chưa biết tên ô/nút, API của trang: `scripts/explore_page.py` (chỉ đọc; `--open "<tên tab/menu>"` xem phần chỉ hiện khi bấm). Script mới khai `"draft": True` trong CASE_INFO, bỏ dòng đó sau khi chạy thử và xem ảnh thấy đúng |
 | **Tính năng mới** (test case viết từ requirement, dev vừa làm xong, chưa từng chạy) | `references/chay-tinh-nang-moi.md` (làm theo thứ tự trước khi viết script) |
+| **Ca ra Không kết luận, lỗi Playwright, lỗi máy** | `references/xu-ly-loi.md`: làm theo dòng `Chẩn đoán [mã]` trong kết quả (việc nào tự làm, việc nào hỏi trước) |
 | Dự án mới / máy mới | `references/them-du-an-moi.md` |
 | Cần cờ lệnh đầy đủ | `docs/chay-test-tu-dong.md` (chỉ mục cần) |
 | Sửa thư viện `test_automation` | `memories/project/tu-dong-hoa-test.md`, rồi chạy `python -X utf8 scripts/selftest/run_selftest.py` (mong đợi `RESULT: ALL OK`) và `python -X utf8 scripts/danh-muc-ham.py` (sinh lại danh mục) |
@@ -40,7 +41,7 @@ Sau `CLAUDE.md` và `memories/MEMORY.md` (đọc `.du-an-hien-tai`); chỉ file 
 1. **Chốt phạm vi:** địa chỉ test do người dùng nêu (có nhãn môi trường thử như staging); ca nào chạy, ca nào bỏ (ca mà chính bước làm gây chặn hệ thống); dữ liệu cần tạo (hỏi trước). Tài khoản ca cần: `python -X utf8 scripts/nhap-tai-khoan.py --trang-thai`; thiếu thì hỏi người dùng trong chat rồi ghi (cách hỏi và lệnh: `memories/conventions/nhieu-du-an.md` mục "Tài khoản test").
 2. **Đăng nhập một lần:** `python -X utf8 scripts/auto_login.py <mã…> --headless` (mỗi tài khoản đúng một lần bấm; một tài khoản lỗi thì dừng). Phiên sống ngắn: chạy test ngay sau đó.
 3. **Viết script ca** theo khuôn cho ca chưa có (`<tính-năng>/auto/tc-xxx.py`); ý đạt cũng khai `mark_text` để có ảnh xanh.
-4. **Chạy:** `python -X utf8 scripts/run_tests.py --project <slug> --case-id <tính-năng>/tc-xxx … ` (hoặc `--smoke`, `--feature`). Ca có nhập sai: sắp từ ít sai đến nhiều sai, dừng ngay khi bị chặn.
+4. **Chạy:** `python -X utf8 scripts/run_tests.py --project <slug> --case-id <tính-năng>/tc-xxx … ` (hoặc `--smoke`, `--feature`). Ca có nhập sai: sắp từ ít sai đến nhiều sai, dừng ngay khi bị chặn. Ca `Không kết luận` → xử lý theo `references/xu-ly-loi.md` trước khi báo người dùng.
 5. **Ghi kết quả** vào test case gốc (Kết quả thực tế, Trạng thái, Tự động hóa) bằng script ghi một lần cho cả nhóm; không điền tay từng dòng.
 6. **Ghi lượt và sinh trang:** `build_report.py add-run [--suite <tính-năng>] --build X --results-files … --status … --bug … --blocked-by … --conclusion-file …` (xem quy tắc kết luận ở `references/quy-tac-da-chot.md`).
 7. **Bug:** ca Không đạt → **tạo bug luôn, không hỏi** (người dùng chốt 2026-11-19) theo `tao-bug-report`, kèm ảnh `-loi` tô đỏ và video (`luu-bang-chung.py` chép video vào `evidence/<dự-án>/bug/BUG-nnn/` để có trong repo); **trước khi tạo chạy `tao-bug-report/scripts/tim-bug-lien-quan.py <dự-án> <tính-năng>/TC-xxx`**: có bug đang mở cùng chỗ thì nối bug cũ, không tạo mới; bug đã Đóng mà lỗi quay lại thì đề xuất Mở lại; ca thuộc lượt hiệu chuẩn, nguồn nháp hoặc kết quả mong đợi `CẦN XÁC NHẬN` thì vẫn tạo bug nhưng dòng đầu ghi "Nghi lỗi, chờ xác nhận" (có thể do test case); Không đạt vì chính test case viết sai (thường ở lượt hiệu chuẩn) thì sửa test case, không tạo bug; bug lên Jira chỉ khi người dùng nhờ; mỗi nguyên nhân một bug; ca không test được vì bug khác → `Bị chặn` kèm link bug.
@@ -59,4 +60,5 @@ Máy kiểm sẵn (chạy `python -X utf8 scripts/kiem-tra-bo-nho.py`): trang HT
 - `references/quy-tac-da-chot.md` — quy tắc người dùng đã xác nhận (kèm lý do).
 - `references/chay-tinh-nang-moi.md` — chạy test cho tính năng mới từ requirement (người dùng chốt 2026-11-20).
 - `references/them-du-an-moi.md` — thêm dự án, máy mới, cấu hình thương hiệu.
+- `references/xu-ly-loi.md` — bảng xử lý lỗi theo mã chẩn đoán (người dùng chỉ chat, không đọc code).
 - `assets/mau-ca-tu-dong.py` — khuôn script ca.

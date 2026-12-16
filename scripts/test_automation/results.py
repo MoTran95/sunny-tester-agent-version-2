@@ -46,6 +46,9 @@ class CaseResult:
     error_image_captions: dict = field(default_factory=dict)  # đường dẫn ảnh tô đỏ -> câu mô tả lỗi ở bước nào
     videos: list = field(default_factory=list)  # video quay lại ca (chỉ giữ khi ca Không đạt hoặc Đạt kèm ý phụ sai)
     seconds: float = 0.0
+    diagnosis: dict = field(default_factory=dict)  # ca lỗi: loại lỗi, nguyên nhân, việc tiếp (diagnose.py); không đổi kết luận
+    notes: list = field(default_factory=list)  # lưu ý thêm, ví dụ script còn là bản nháp chưa duyệt
+    apis: list = field(default_factory=list)  # API trang gọi trong lúc chạy ca: phương thức, đường dẫn, mã, tên trường và kiểu (không có giá trị)
 
     def compute_verdict(self):
         main_checks = [k for k in self.checks if k.kind == "main"]
@@ -77,6 +80,30 @@ def print_details(result):
     for a in result.error_images:
         print(f"Ảnh tô đỏ chỗ lỗi: {a}" + (f" — {result.error_image_captions[a]}" if a in result.error_image_captions else ""))
     print(f"KẾT LUẬN: {result.verdict}" + (f" ({result.reason})" if result.reason else ""))
+    print_extras(result)
+
+
+def print_extras(result):
+    """Chẩn đoán lỗi và lưu ý của ca (in sau dòng kết luận)."""
+    if result.diagnosis:
+        from .diagnose import Diagnosis
+        for line in Diagnosis(**result.diagnosis).lines():
+            print(line)
+    for note in result.notes:
+        print(f"  Lưu ý: {note}")
+
+
+def print_next_steps(entries):
+    """Gom việc làm tiếp theo loại lỗi, để AI xử lý từng nhóm (không lặp lại cho từng ca)."""
+    groups = {}
+    for result in entries:
+        if result.diagnosis:
+            groups.setdefault(result.diagnosis["kind"], (result.diagnosis, []))[1].append(result.code or result.case_id)
+    if not groups:
+        return
+    print("\nViệc làm tiếp theo loại lỗi (chi tiết: .claude/skills/chay-test-tu-dong/references/xu-ly-loi.md):")
+    for kind, (d, cases) in groups.items():
+        print(f"- [{kind}] {', '.join(cases)} — {d['permission']}: {d['action']}")
 
 
 def print_table(entries):

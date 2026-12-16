@@ -12,7 +12,7 @@ import sys
 import time
 import traceback
 
-from . import config, failure_counter, results, session
+from . import config, diagnose, failure_counter, results, session
 from .results import CaseResult
 from .context import WaitTimeout, SessionExpired, PreconditionNotMet, Context
 
@@ -91,6 +91,8 @@ def run_single_case(browser, cfg, number, feature, case_code, record_video=True)
         info = dict(mod.CASE_INFO)
         info.setdefault("record_video", record_video)
         ctx = Context(cfg, browser, info, result, f"{feature}-{case_code}")
+        if info.get("draft"):
+            result.notes.append("Script còn là bản nháp (CASE_INFO draft=True): xem ảnh bằng chứng, thấy đúng thì bỏ dòng draft rồi mới tin kết luận")
         if mod.CASE_INFO.get("ready_account"):
             ctx.verify_account_ready(mod.CASE_INFO["ready_account"])  # ca có nhập sai: chắc tài khoản dùng được, chưa bị chặn
         mod.run(ctx)
@@ -101,18 +103,26 @@ def run_single_case(browser, cfg, number, feature, case_code, record_video=True)
             print(f"  (không chụp được ảnh tô đỏ chỗ lỗi: {type(error).__name__}: {error})")
     except SessionExpired as error:
         result.verdict, result.reason = results.NO_VERDICT, f"Phiên hết hạn: {error}. Đăng nhập lại rồi chạy tiếp"
+        result.diagnosis = diagnose.diagnose(error, getattr(mod, "CASE_INFO", None)).as_dict()
     except PreconditionNotMet as error:
         result.verdict, result.reason = results.NO_VERDICT, str(error)
+        result.diagnosis = diagnose.diagnose(error, getattr(mod, "CASE_INFO", None)).as_dict()
     except WaitTimeout as error:
         result.verdict, result.reason = results.NO_VERDICT, f"{error}. Xem ảnh, kiểm script hay trang chậm trước khi kết luận"
+        result.diagnosis = diagnose.diagnose(error, getattr(mod, "CASE_INFO", None)).as_dict()
         _capture_error_screenshot(ctx, result)
     except Exception as error:  # noqa: BLE001
         first_line = (str(error).splitlines() or [""])[0]
         result.verdict, result.reason = results.NO_VERDICT, f"Lỗi script: {type(error).__name__}: {first_line}"
+        result.diagnosis = diagnose.diagnose(error, getattr(mod, "CASE_INFO", None)).as_dict()
         print(traceback.format_exc())
         _capture_error_screenshot(ctx, result)
     finally:
         if ctx:
+            try:
+                ctx._collect_apis()   # API trang gọi trong ca (chỉ tên trường và kiểu), đọc trước khi đóng trang
+            except Exception as error:  # noqa: BLE001
+                print(f"  (không đọc được danh sách API của ca: {type(error).__name__}: {error})")
             ctx.line()
             try:
                 ctx.finalize_videos(keep=result.verdict in (results.FAIL, results.PASS_MINOR_FAIL))
@@ -193,9 +203,18 @@ def main(argv=None):
         print("Chưa cài Playwright. Xem docs/chay-test-tu-dong.md, mục Cài một lần.")
         return results.EXIT_CONFIG
 
+    warning = diagnose.version_warning(config.ROOT)
+    if warning:
+        print(warning)
     result_list = []
     with sync_playwright() as p:
-        browser = session.launch_browser(p, headless=not args.headed)
+        try:
+            browser = session.launch_browser(p, headless=not args.headed)
+        except Exception as error:  # noqa: BLE001
+            print(f"Không mở được trình duyệt: {type(error).__name__}: {(str(error).splitlines() or [''])[0]}")
+            for line in diagnose.diagnose(error).lines():
+                print(line)
+            return results.EXIT_CONFIG
 
         # Kiểm nhanh phiên của mọi tài khoản cần dùng trước khi chạy ca nào.
         needed = set()
@@ -223,10 +242,12 @@ def main(argv=None):
                 results.print_details(result)
             else:
                 print(f"--- {result.case_id}: {result.verdict}" + (f" ({result.reason})" if result.reason else ""))
+                results.print_extras(result)
             result_list.append(result)
         browser.close()
 
     results.print_table(result_list)
+    results.print_next_steps(result_list)
     f = results.write_json(cfg, result_list)
     print(f"Kết quả chi tiết: {f.relative_to(config.ROOT)}")
     if args.record_run:
