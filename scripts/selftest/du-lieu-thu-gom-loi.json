@@ -1,0 +1,393 @@
+{
+ "project": "du-lieu-thu",
+ "suite": "gom-loi-thu",
+ "_ghi_chu": "DỮ LIỆU THỬ cho scripts/group_failures.py, không phải lượt chạy thật. Không đưa vào run-results.",
+ "runs": [
+  {
+   "number": 1,
+   "build": "du-lieu-thu",
+   "timestamp": "2000-01-01 00:00:00",
+   "results": {
+    "1": {
+     "status": "Đạt",
+     "evidence": [],
+     "evidence_error": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "",
+     "actual": []
+    }
+   }
+  },
+  {
+   "number": 2,
+   "build": "du-lieu-thu",
+   "timestamp": "2000-01-02 00:00:00",
+   "results": {
+    "1": {
+     "status": "Đạt",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-001-kiem.png"
+     ],
+     "evidence_error": [],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "",
+     "actual": [
+      {
+       "kind": "main",
+       "title": "Hiện form",
+       "passed": true,
+       "note": ""
+      }
+     ]
+    },
+    "2": {
+     "status": "Không đạt",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-002-kiem.png"
+     ],
+     "evidence_error": [
+      "evidence/du-lieu-thu/tc-002-loi.png"
+     ],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "",
+     "actual": [
+      {
+       "kind": "main",
+       "title": "Bước 3: hiện thông báo lỗi",
+       "passed": false,
+       "note": "Server trả HTTP 500 cho đơn 1042 của khach1@example.test"
+      }
+     ]
+    },
+    "3": {
+     "status": "Không đạt",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-003-kiem.png"
+     ],
+     "evidence_error": [
+      "evidence/du-lieu-thu/tc-003-loi.png"
+     ],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "",
+     "actual": [
+      {
+       "kind": "main",
+       "title": "Bước 3: hiện thông báo lỗi",
+       "passed": false,
+       "note": "Server trả HTTP 500 cho đơn 2077 của nguyen.van@example.test"
+      }
+     ]
+    },
+    "4": {
+     "status": "Không đạt",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-004-kiem.png"
+     ],
+     "evidence_error": [
+      "evidence/du-lieu-thu/tc-004-loi.png"
+     ],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [
+      "BUG-001"
+     ],
+     "blocked_by": [],
+     "note": "",
+     "actual": [
+      {
+       "kind": "main",
+       "title": "Bước 3: hiện thông báo lỗi",
+       "passed": false,
+       "note": "Server trả HTTP 500 cho đơn 31 của khach3@example.test"
+      }
+     ]
+    },
+    "5": {
+     "status": "Không đạt",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-005-kiem.png"
+     ],
+     "evidence_error": [
+      "evidence/du-lieu-thu/tc-005-loi.png"
+     ],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "",
+     "actual": [
+      {
+       "kind": "main",
+       "title": "Bước 3: hiện thông báo lỗi",
+       "passed": false,
+       "note": "Server trả HTTP 404 cho đơn 9 của khach4@example.test"
+      }
+     ]
+    },
+    "6": {
+     "status": "Không đạt",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-006-kiem.png"
+     ],
+     "evidence_error": [
+      "evidence/du-lieu-thu/tc-006-loi.png"
+     ],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "",
+     "actual": [
+      {
+       "kind": "main",
+       "title": "Bước 2: nút Lưu bật lại",
+       "passed": false,
+       "note": "Đáng ra bật, thực tế tắt. Gửi password=Abc12345xyz kèm token: eyJhbGciOi.eyJzdWIiOi.SflKxwRJSM"
+      }
+     ]
+    },
+    "7": {
+     "status": "Không đạt",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-007-kiem.png"
+     ],
+     "evidence_error": [
+      "evidence/du-lieu-thu/tc-007-loi.png"
+     ],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "",
+     "actual": [
+      {
+       "kind": "main",
+       "title": "Bước 2: nút Lưu bật lại",
+       "passed": false,
+       "note": "Đáng ra bật, thực tế tắt. Gửi password=Zzz99999qqq kèm token: eyJhbGciOi.eyJzdWIiOi.AbCdEfGhIj"
+      }
+     ]
+    },
+    "8": {
+     "status": "Không đạt",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-008-kiem.png"
+     ],
+     "evidence_error": [
+      "evidence/du-lieu-thu/tc-008-loi.png"
+     ],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "",
+     "actual": [
+      {
+       "kind": "main",
+       "title": "Bước 4: tải được tệp",
+       "passed": false,
+       "note": "Không mở được C:\\Users\\a\\tmp\\file-123.csv lúc 12:03:44"
+      },
+      {
+       "kind": "main",
+       "title": "Bước 5: tên tệp đúng",
+       "passed": true,
+       "note": ""
+      }
+     ]
+    },
+    "9": {
+     "status": "Không đạt",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-009-kiem.png"
+     ],
+     "evidence_error": [
+      "evidence/du-lieu-thu/tc-009-loi.png"
+     ],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "",
+     "actual": [
+      {
+       "kind": "main",
+       "title": "Bước 4: tải được tệp",
+       "passed": false,
+       "note": "Không mở được /var/tmp/run77/file-9.csv lúc 08:10:01"
+      }
+     ]
+    },
+    "10": {
+     "status": "Không đạt",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-010-kiem.png"
+     ],
+     "evidence_error": [
+      "evidence/du-lieu-thu/tc-010-loi.png"
+     ],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "Trang trắng sau khi bấm Lưu",
+     "actual": []
+    },
+    "11": {
+     "status": "Không kết luận",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-011-kiem.png"
+     ],
+     "evidence_error": [],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "Phiên hết hạn sau 1800 giây, ca dừng ở bước 2",
+     "actual": []
+    },
+    "12": {
+     "status": "Không kết luận",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-012-kiem.png"
+     ],
+     "evidence_error": [],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "Phiên hết hạn sau 1795 giây, ca dừng ở bước 4",
+     "actual": []
+    },
+    "13": {
+     "status": "Không kết luận",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-013-kiem.png"
+     ],
+     "evidence_error": [],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "Chờ chữ 'Danh sách' quá 30000 ms",
+     "actual": []
+    },
+    "14": {
+     "status": "Bị chặn",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-014-kiem.png"
+     ],
+     "evidence_error": [],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [
+      "BUG-001"
+     ],
+     "note": "",
+     "actual": []
+    },
+    "15": {
+     "status": "Bị chặn",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-015-kiem.png"
+     ],
+     "evidence_error": [],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [
+      "BUG-002"
+     ],
+     "note": "",
+     "actual": []
+    },
+    "16": {
+     "status": "Đạt kèm ý phụ sai",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-016-kiem.png"
+     ],
+     "evidence_error": [],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "",
+     "actual": [
+      {
+       "kind": "minor",
+       "title": "Bước 2: có chữ DEFAULT",
+       "passed": false,
+       "note": "đáng ra không có"
+      }
+     ]
+    },
+    "17": {
+     "status": "Đạt kèm ý phụ sai",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-017-kiem.png"
+     ],
+     "evidence_error": [],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "",
+     "actual": [
+      {
+       "kind": "minor",
+       "title": "Bước 2: có chữ DEFAULT",
+       "passed": false,
+       "note": "đáng ra không có"
+      }
+     ]
+    },
+    "18": {
+     "status": "Đạt",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-018-kiem.png"
+     ],
+     "evidence_error": [],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [],
+     "note": "",
+     "actual": [
+      {
+       "kind": "main",
+       "title": "ok",
+       "passed": true,
+       "note": ""
+      }
+     ]
+    },
+    "19": {
+     "status": "Bị chặn",
+     "evidence": [
+      "evidence/du-lieu-thu/tc-015-kiem.png"
+     ],
+     "evidence_error": [],
+     "evidence_error_captions": {},
+     "video": [],
+     "bug": [],
+     "blocked_by": [
+      "BUG-001"
+     ],
+     "note": "",
+     "actual": []
+    }
+   }
+  }
+ ]
+}

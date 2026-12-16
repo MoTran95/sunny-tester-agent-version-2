@@ -6,7 +6,7 @@
 |---|---|
 | `scripts/test_automation/` | `config`, `session`, `context` (`ctx`), `results`, `runner`, `failure_counter`, `report` (bảng kết quả), `bug_page`, `docs_pages` (md→HTML + trang tổng), `theme` (màu, font, logo, brand) |
 | `scripts/test_automation/summary_report.py` | báo cáo tổng kết `testing/<dự-án>/test-summary-report.md/.html` (`build_report.py summary`, cũng nằm trong `docs_pages.render_all`); form người test/người duyệt; đọc `testing/<dự-án>/duyet-build.json` |
-| `scripts/*.py` | `auto_login`, `run_tests`, `build_report` (`add-run`/`build`/`bug-pages`), `build_docs` (`--all/--check/--stage`), `inspect_page`, `mark_error`, `process_logo`, `tai-font`, `selftest/run_selftest.py` |
+| `scripts/*.py` | `auto_login`, `run_tests`, `build_report` (`add-run`/`build`/`bug-pages`), `group_failures` (gom ca lỗi của một lượt thành bảng; thử bằng `selftest/test_group_failures.py` + dữ liệu thử `selftest/du-lieu-thu-gom-loi.json`, 2026-11-23), `build_docs` (`--all/--check/--stage`), `inspect_page`, `mark_error`, `process_logo`, `tai-font`, `selftest/run_selftest.py` |
 | `testing/<dự-án>/auto-config.json`, `auto-data.json` | cấu hình đăng nhập/URL (tùy chọn `health_api`, `version_field`: runner in số phiên bản hệ thống, cờ `--bug-build` cảnh báo khi giống bản lỗi); dữ liệu test (số bản, id hồ sơ) |
 | `testing/<dự-án>/<tính-năng>/auto/tc-xxx.py` | `CASE_INFO` + `run(ctx)`; hàm chung ở `*_common.py` cùng thư mục |
 | `testing/<dự-án>/run-results/<bộ>.json` | dữ liệu lượt chạy (chỉ thêm) → `smoke-ket-qua.*` hoặc `<tính-năng>/ket-qua-test-case.*` |

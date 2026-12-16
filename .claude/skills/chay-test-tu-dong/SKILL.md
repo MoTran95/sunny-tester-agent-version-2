@@ -19,6 +19,7 @@ Tiếng Việt với người dùng; tên hàm, biến, khóa JSON, lệnh trong
 - Chạy lệnh rồi chỉ đọc phần cuối (`| tail`, `| grep "^|\|Tổng"`); không đọc cả log, không dán JSON kết quả vào chat.
 - Xem ảnh (`Read`) chỉ khi kết quả bất ngờ hoặc cần kiểm khung tô; không xem ảnh ca Đạt. **Luôn lưu ảnh/video cho mọi ca (kể cả Đạt) để người dùng kiểm lại: `references/quy-tac-da-chot.md` mục 9.**
 - Chạy nhóm nhỏ bằng `--case-id`; chạy lại chỉ ca lỗi; không chạy cả bộ "để thử".
+- **Sau khi chạy, đọc bảng gom lỗi trước khi tạo bug:** `python -X utf8 scripts/group_failures.py [--suite <tính-năng>|all] [--run N] [--reps 2]` (một bảng: nhóm lỗi, số ca, mã ca, ca đại diện, bug đã gắn; không loại ca nào). Nhóm chỉ để xếp loại: mỗi nguyên nhân một bug, **cùng thông báo chưa chắc cùng nguyên nhân** (thông báo đã bỏ số/ID/đường dẫn, khác mã HTTP đã tách); so ca đại diện rồi mới gộp, gửi kèm một hai ca đại diện đủ chi tiết thay vì mọi ca.
 - Ca cùng nhóm dùng chung một file hàm (như `login_common.py`); script ca dựng từ `assets/mau-ca-tu-dong.py`.
 - Kết luận, rủi ro, câu hỏi cho Dev viết **một lần** vào file; trang web sinh từ file đó, không viết lại mỗi lần.
 
@@ -28,8 +29,8 @@ Sau `CLAUDE.md` và `memories/MEMORY.md` (đọc `.du-an-hien-tai`); chỉ file 
 | Việc | Đọc |
 |---|---|
 | Lần đầu dùng skill trong phiên, hoặc không chắc quy tắc | `references/quy-tac-da-chot.md` (ngắn, đọc hết) |
-| **Tính năng mới** (test case viết từ requirement, dev vừa làm xong, chưa từng chạy) | `references/chay-tinh-nang-moi.md` (làm theo thứ tự trước khi viết script) |
 | **Viết hoặc sửa script ca** | `references/danh-muc-ham.md`: hàm `ctx` có sẵn cho web (điền form, chọn, bảng, thông báo, hộp thoại, chờ) và API (gọi, theo dõi, kiểm mã và JSON). Dùng hàm có sẵn, không viết Playwright thô, không đọc code thư viện |
+| **Tính năng mới** (test case viết từ requirement, dev vừa làm xong, chưa từng chạy) | `references/chay-tinh-nang-moi.md` (làm theo thứ tự trước khi viết script) |
 | Dự án mới / máy mới | `references/them-du-an-moi.md` |
 | Cần cờ lệnh đầy đủ | `docs/chay-test-tu-dong.md` (chỉ mục cần) |
 | Sửa thư viện `test_automation` | `memories/project/tu-dong-hoa-test.md`, rồi chạy `python -X utf8 scripts/selftest/run_selftest.py` (mong đợi `RESULT: ALL OK`) và `python -X utf8 scripts/danh-muc-ham.py` (sinh lại danh mục) |
