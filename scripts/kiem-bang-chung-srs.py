@@ -960,7 +960,7 @@ def kiem_bao_cao(src, thu_muc_anh, bat_buoc=True):
     return loi
 
 
-BO_KIEM = ["scripts/kiem-bang-chung-srs.py", "scripts/tu-noi-so-do.txt", "scripts/su-that-srs.py", "scripts/chup-thao-tac.py",
+BO_KIEM = ["scripts/kiem-bang-chung-srs.py", "scripts/tu-noi-so-do.txt", "scripts/su-that-srs.py", "scripts/chup-thao-tac.py", "scripts/check-ready.py",
            "scripts/test_automation/results.py", "scripts/test_automation/runner.py", "scripts/test_automation/report.py",
            "scripts/test_automation/docs_pages.py"]
 
