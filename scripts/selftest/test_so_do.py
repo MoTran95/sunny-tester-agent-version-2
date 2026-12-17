@@ -11,7 +11,9 @@ import json
 import shutil
 import subprocess
 import sys
+import struct
 import tempfile
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,9 +30,18 @@ def check(name, ok, detail=""):
         FAILS.append(name)
 
 
-def shot(folder, name, screen, steps, responses=(), boxes=()):
+def real_png(w=40, h=30):
+    """A valid PNG in pure Python (no Pillow needed to create it), so build-embed can really embed it."""
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    raw = b"".join(b"\x00" + b"\xf0\xe8\xd8" * w for _ in range(h))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+def shot(folder, name, screen, steps, responses=(), boxes=(), real=False):
     img = folder / name
-    img.write_bytes(b"\x89PNG fake " + name.encode())
+    img.write_bytes(real_png() if real else b"\x89PNG fake " + name.encode())
     data = {"anh": name, "sha256_anh": hashlib.sha256(img.read_bytes()).hexdigest(), "chu_hien": screen,
             "cac_buoc_truoc_do": list(steps), "phan_hoi": list(responses), "yeu_cau_gui": [], "vi_tri": list(boxes)}
     (folder / (name + ".chup.json")).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
@@ -119,20 +130,38 @@ def main():
         check("thiếu ảnh máy chụp: build-embed thoát lỗi và KHÔNG ghi trang", r.returncode != 0 and not out.exists(),
               f"mã {r.returncode}, có trang: {out.exists()}\n{r.stdout[-400:]}{r.stderr[-400:]}")
 
-        print("5. Kiểm trước khi dựng không đòi trang đã dựng (trước đây: sửa nguồn xong không bao giờ dựng lại được)")
-        # any real feature folder with machine-taken screenshots (no project name written here: this file ships to testers)
-        that = next((f for f in sorted(ROOT.glob("evidence/*/features/*"))
-                     if (f / "screenshots").is_dir() and any((f / "screenshots").glob("*.chup.json"))), None)
-        if that is not None:
-            ban = tmp / that.relative_to(ROOT)
-            shutil.copytree(that, ban)
-            (ban / "bao-cao-kham-pha.html").unlink(missing_ok=True)   # trang chưa dựng / cũ
-            cu = [x for x in kbc.kiem_ngoai_srs(ban) if "chưa dựng ra" in x or "không dựng từ đúng nguồn" in x]
-            moi = [x for x in kbc.kiem_ngoai_srs(ban, check_built_page=False) if "chưa dựng ra" in x or "không dựng từ đúng nguồn" in x]
-            check("kiểm thường (hook, check-srs) vẫn báo trang chưa dựng", bool(cu), "(không báo)")
-            check("kiểm trước khi dựng (build-embed) không báo trang chưa dựng", not moi, "\n".join(moi))
-        else:
-            print("  (bỏ qua: repo chưa có tính năng nào có ảnh máy chụp)")
+        print("5. Sửa nguồn báo cáo rồi dựng lại được (trước đây: sửa xong không bao giờ dựng lại được)")
+        # Self-contained: a fake feature with real PNGs, so this runs on every machine, also the tester kit (no project data).
+        rb = tmp / "evidence" / "demo" / "features" / "dung-lai"
+        (rb / "_src" / "so-do").mkdir(parents=True)
+        (rb / "screenshots").mkdir()
+        shot(rb / "screenshots", "01-form.png", "Sign in to your workspace\nSign in", ["mở '/'"], real=True)
+        shot(rb / "screenshots", "02-sai.png", "Sign in to your workspace\nEmail or password is incorrect.", ["mở '/'", "bấm 'Sign in'"],
+             ["POST /api/auth/login 401"], real=True)
+        shot(rb / "screenshots", "03-vao.png", "WELCOME, SUNNY\nSign out", ["mở '/'", "bấm 'Sign in'"], ["POST /api/auth/login 200"], real=True)
+        (rb / "_src" / "so-do" / "trang-thai.json").write_text(json.dumps(GOOD, ensure_ascii=False), encoding="utf-8")
+        src = rb / "_src" / "bao-cao-kham-pha.src.html"
+        body = ('<html><head><style id="giao-dien-chuan"></style></head><body><h1>Báo cáo</h1>'
+                '<div class="diag" data-so-do="so-do/trang-thai.json"></div>'
+                '<p class="khong-so-do" data-loai="tong-quan">Tính năng mẫu chỉ có một màn hình, không có sơ đồ tổng quan.</p>'
+                '<p class="khong-so-do" data-loai="tuan-tu">Tính năng mẫu chỉ có một bước, không có sơ đồ tuần tự.</p>{}</body></html>')
+        src.write_text(body.format(""), encoding="utf-8")
+        out = rb / "bao-cao-kham-pha.html"
+
+        def build():
+            return subprocess.run([sys.executable, "-X", "utf8", str(be), "--src", str(src), "--out", str(out), "--shots", str(rb / "screenshots")],
+                                  capture_output=True, text=True, encoding="utf-8", timeout=300)
+
+        def stale():
+            return [x for x in kbc.kiem_ngoai_srs(rb) if "chưa dựng ra" in x or "không dựng từ đúng nguồn" in x]
+        r = build()
+        check("dựng lần đầu: có trang báo cáo", r.returncode == 0 and out.exists(), f"mã {r.returncode}\n{r.stdout[-600:]}{r.stderr[-400:]}")
+        check("vừa dựng xong: không báo trang cũ", out.exists() and not stale(), "\n".join(stale()))
+        src.write_text(body.format("<p>Thêm một câu giải thích sau khi sửa.</p>"), encoding="utf-8")
+        check("sửa nguồn: kiểm thường báo trang đã cũ (để nhắc dựng lại)", bool(stale()), "(không báo)")
+        r = build()
+        check("dựng lại sau khi sửa nguồn: được, hết báo trang cũ", r.returncode == 0 and not stale(),
+              f"mã {r.returncode}\n{r.stdout[-600:]}{r.stderr[-400:]}\n" + "\n".join(stale()))
 
         print("7. Ảnh chụp lúc trang còn đang tải bị bắt (chỉ ảnh đang dùng làm bằng chứng)")
         lf = tmp / "evidence" / "demo" / "features" / "tai"
