@@ -13,5 +13,8 @@
     "session_minutes": null,
     "max_consecutive_failures": 10,
     "block_minutes": null
-  }
+  },
+  "screenshot_hide": [
+    "*:has-text(\"Customer training login\"):not(:has-text(\"Email address\"))"
+  ]
 }

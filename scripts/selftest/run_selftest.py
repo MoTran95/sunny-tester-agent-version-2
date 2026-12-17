@@ -247,6 +247,20 @@ CASES = {
     ctx.check_types("SAI 12: sai kiểu", items, {"items.*.id": str})
     ctx.check_status("SAI 13", items, 201)
     ctx.check_header("SAI 14", items, "content-type", "text/html")
+    import re
+    ctx.check_text("Đơn", "SAI 15: 'exact' không nhận chữ chỉ là một phần", match="exact", seconds=1)
+    ctx.check_sorted("SAI 16: giảm dần", [1, 3, 2], reverse=True)
+    ctx.check_status("SAI 17: không thuộc danh sách mã", items, [201, 204])
+    ctx.check_json("SAI 18: hàm điều kiện", items, {"total": lambda v: v > 5})
+    ctx.check_json("SAI 19: mẫu chữ trên số", items, {"total": re.compile("2")})
+    ctx.check_types("SAI 20: không phải email", items, {"items.*.name": "email"})
+    ctx.check_header("SAI 21: mẫu header", items, "content-type", re.compile("^text/html"))
+    ctx.check_visible("button", "Nút không có", "SAI 22", seconds=1)
+    ctx.check_visible("text", "Chữ không có ở đâu", "SAI 23", seconds=1)
+    ctx.check_equal("SAI 24: None khác chuỗi rỗng", None, "")
+    ctx.check_all("SAI 25", ["a", "b"], lambda t: t == "a")
+    ctx.check_main("SAI 26: ý tự viết", False, expected="có", seen="không")
+    ctx.check_minor("SAI 27: ý phụ tự viết", False, expected="có", seen="không")
 """),
     "tc-018": ('{"code": "TC-018", "title": "ambiguous click gives no verdict", "accounts": []}', """
     ctx.goto("/lab"); ctx.wait_text("Phòng thử")
@@ -260,6 +274,47 @@ CASES = {
     "tc-020": ('{"code": "TC-020", "title": "download without permission gives no verdict", "accounts": []}', """
     ctx.goto("/lab"); ctx.wait_text("Phòng thử")
     ctx.expect_download(lambda: ctx.click("Tải CSV"))
+"""),
+    # Trang phản hồi chậm sau thao tác: hàm kiểm phải đợi trang xử lý xong (không được Đạt sai vì kiểm quá sớm). Mọi ý phải SAI.
+    "tc-022": ('{"code": "TC-022", "title": "slow page: checks wait for the page, no false pass", "accounts": []}', """
+    ctx.goto("/slow"); ctx.click("Lưu")
+    ctx.check_text("Lỗi lưu", "SAI 15: trang báo lỗi sau khi máy chủ trả lời chậm", absent=True, seconds=1)
+    ctx.fill("Tìm", "Vở")
+    ctx.check_text("Bút bi", "SAI 16: danh sách lọc sau khi ngừng gõ", seconds=1)
+    tw = ctx.watch_texts(["Đã gửi"])
+    ctx.click("Gửi")
+    ctx.check_seen("đã gửi", tw, "SAI 17: toast chớp nhanh nhưng khác hoa thường", seconds=1)
+"""),
+    # Cùng trang, kiểm đúng điều trang làm, kèm trang tự hỏi máy chủ đều đặn: phải Đạt, không đợi mãi.
+    "tc-023": ('{"code": "TC-023", "title": "slow page with polling: right checks pass", "accounts": []}', """
+    ctx.goto("/slow?poll"); ctx.click("Lưu")
+    ctx.check_text("Lỗi lưu", "Bước 2: trang báo lỗi lưu")
+    ctx.fill("Tìm", "Vở")
+    ctx.check_text("Bút bi", "Bước 3: danh sách chỉ còn mục khớp", absent=True, seconds=1)
+    ctx.check_text("Vở", "Bước 3: còn mục Vở", seconds=1)
+    ctx.check_text("Thước", "Bước 3: không còn mục Thước", absent=True, seconds=1)
+    tw = ctx.watch_texts(["Đang tải…", "Đã gửi"])
+    nut = ctx.watch_button("Gửi")
+    ctx.click("Gửi", count=3)
+    ctx.check_seen("Đang gửi…", [s["text"] for s in nut], "Bước 4: nút đổi chữ trong lúc gửi")
+    ctx.check_main("Bước 4: nút bị vô hiệu trong lúc gửi", any(s["disabled"] for s in nut), expected="có", seen=str(nut))
+    ctx.check_seen("Đã gửi", tw, "Bước 4: toast chỉ hiện 0,3 giây vẫn được ghi")
+    ctx.check_equal("Bước 4: bấm ba lần nhanh, trang chỉ gửi một lần", tw.count("Đã gửi"), 1)
+    ctx.wait_text_gone("Đã gửi")
+    ctx.check_text("Đã gửi", "Bước 4: toast đã tự ẩn trước lúc kiểm vẫn tính là đã hiện", brief=True)
+    truoc = ctx.current_url()
+    ctx.open_route("#hai")
+    ctx.go_back()
+    ctx.check_equal("Bước 5: Back về địa chỉ trước", ctx.current_url(), truoc)
+    ctx.reload()
+    ctx.check_seen("Đang tải…", tw, "Bước 6: chữ chớp nhanh lúc tải lại trang vẫn được ghi")
+    ctx.check_equal("Bước 6: Đang tải… ghi được ở lần tải lại (lần mở đầu đã qua trước khi theo dõi)", tw.count("Đang tải…"), 1)
+"""),
+    # Chữ hiện rồi tự ẩn trước lúc kiểm mà script không nói đó là thông báo chớp nhanh: không đoán, Không kết luận.
+    "tc-024": ('{"code": "TC-024", "title": "text that hid before the check, intent unknown, gives no verdict", "accounts": []}', """
+    ctx.goto("/slow"); ctx.click("Gửi")
+    ctx.wait_text_gone("Đã gửi")
+    ctx.check_text("Đã gửi", "Bước 2")
 """),
     "tc-021": ('{"code": "TC-021", "title": "error text not tied to the field gives no verdict", "accounts": []}', """
     ctx.goto("/lab"); ctx.has_text("Bút bi")
@@ -277,7 +332,8 @@ def build_project(root, base_url):
         "env_prefix": "FAKE", "default_url": "http://127.0.0.1:1",
         "login": {"id_labels": ["Tên đăng nhập"], "button_labels": ["Đăng nhập"], "login_api": "/api/auth/sign-in",
                   "session_check_api": "/api/me", "session_minutes": 10,
-                  "max_consecutive_failures": 9, "block_minutes": 5}}, ensure_ascii=False), encoding="utf-8")
+                  "max_consecutive_failures": 9, "block_minutes": 5},
+        "screenshot_hide": ["#secret-box"]}, ensure_ascii=False), encoding="utf-8")
     (project / "auto-data.json").write_text(json.dumps({"version": "9.9.9"}), encoding="utf-8")
     rows, test_case_rows = [], []
     for i, (name, (info, body)) in enumerate(sorted(CASES.items()), start=1):
@@ -312,24 +368,87 @@ def main():
             for account in ("P1", "P2"):
                 exit_code, _, _ = session.login(p, cfg, account, headless=True)
                 check(f"login {account}", exit_code == 0 and session.session_file(cfg, account).exists())
-            # Trang tự dọn form sau khi hỏi /api/me: thư viện phải chờ trang yên, điền lại nếu bị xóa, không gửi form trống
+            # Gửi form đăng nhập như tester: gõ, bấm một lần, ghi lại điều thấy được (session.send_login_form)
             browser = session.launch_browser(p, True)
             username, password = cfg.get_credentials("P1")
+
+            from test_automation import watch
+
+            def send(query, typed=None, via="button"):
+                context = browser.new_context()
+                watch.install(context)   # như thư viện: người canh có mặt từ lúc trang mở
+                page = context.new_page()
+                page.goto(base_url + "/reset-form" + query, wait_until="domcontentloaded")
+                before = fake_server.Handler.sign_in_count
+                result = session.send_login_form(page, cfg, username, password if typed is None else typed, via=via, wait_ms=3_000)
+                page.wait_for_timeout(300)   # cho yêu cầu thừa (nếu có) kịp tới máy chủ giả trước khi đếm
+                context.close()
+                return result, fake_server.Handler.sign_in_count - before
+
+            def noted(r, text):
+                return any(text in x for x in r.notes)
+
+            CLEARED = "Trang tự xóa chữ đã gõ trong ô 'Mật khẩu *'"
+            # Chứng minh trang giả tái hiện đúng lỗi cũ: gõ ngay khi form vừa hiện (không đợi) thì trang xóa mất chữ
+            rctx = browser.new_context()
+            watch.install(rctx)
+            rpage = rctx.new_page()
+            rpage.goto(base_url + "/reset-form", wait_until="domcontentloaded")
+            rpage.locator("#p").fill("abc")
+            watch.wait_ready(rpage)
+            check("fake page reproduces the old race: typing before the page is ready gets wiped", rpage.locator("#p").input_value() == "")
+            rctx.close()
+            r, n = send("?once", via="enter_in_password")
+            check("watcher never writes the password into notes (Enter pressed inside the password box)",
+                  noted(r, CLEARED) and not any(password in x for x in r.notes), str(r.notes))
+            r, n = send("")
+            check("login form: page clears the box after a slow /api/me -> script waits until ready, 200, server got 1, no note",
+                  (r.outcome, r.status, n) == ("answered", 200, 1) and r.notes == [], str(r))
+            r, n = send("?hover1")
+            check("login form: box cleared before the click -> clicked once anyway, nothing sent, clearing noted, not retyped",
+                  (r.outcome, n) == ("not_sent", 0) and noted(r, CLEARED + " trước khi bấm"), str(r))
+            r, n = send("?once")
+            check("login form: box cleared after the click, nothing sent -> recorded as seen, not retried",
+                  (r.outcome, n) == ("not_sent", 0) and noted(r, CLEARED + " sau khi bấm 'Đăng nhập'"), str(r))
+            r, n = send("?double")
+            check("login form: page sends twice -> not blocked (server got 2), noted", (r.outcome, r.status, n) == ("answered", 200, 2)
+                  and noted(r, "Trang gửi 2 yêu cầu"), str(r))
+            r, n = send("?swap")
+            check("login form: page sends other text -> not blocked, real 401", (r.outcome, r.status, n) == ("answered", 401, 1), str(r))
+            r, n = send("?hash")
+            check("login form: page encrypts the password -> 200", (r.outcome, r.status, n) == ("answered", 200, 1), str(r))
+            r, n = send("?trim", typed=password + " ")
+            check("login form: page trims a trailing space -> 200", (r.outcome, r.status, n) == ("answered", 200, 1), str(r))
+            r, n = send("?plain")
+            check("login form: plain page -> 200, no note", (r.outcome, r.status) == ("answered", 200) and r.notes == [], str(r))
+            r, n = send("?blank")
+            check("login form: after the click the page empties the box and sends -> real answer, clearing noted",
+                  (r.outcome, n) == ("answered", 1) and r.status != 200 and noted(r, CLEARED + " sau khi bấm"), str(r))
+            r, n = send("?always")
+            check("login form: page clears on every keystroke -> nothing sent, clearing noted", (r.outcome, n) == ("not_sent", 0)
+                  and noted(r, CLEARED), str(r))
+            r, n = send("?silent&plain")
+            check("login form: page sends nothing -> not_sent, no status guessed", (r.outcome, r.status, n) == ("not_sent", None, 0)
+                  and noted(r, "không gửi yêu cầu đăng nhập nào"), str(r))
+            # Người canh trên mọi trang: trang tự xóa chữ đã gõ thành lưu ý của ca
+            from test_automation import watch
+            wctx = browser.new_context()
+            watch.install(wctx)
+            page = wctx.new_page()
+            page.goto(base_url + "/reset-form?hover1&plain", wait_until="domcontentloaded")
+            watch.type_like_user(page.locator("#p"), "abc")
+            page.locator("button").hover()
+            notes = watch.notes_from(watch.take_events(page))
+            check("watcher: the page clearing a typed box becomes a case note", any("Trang tự xóa chữ đã gõ trong ô 'Mật khẩu *'" in x for x in notes), str(notes))
+            watch.type_like_user(page.locator("input[name=u]"), "Khách thử 1")
+            check("typing like a user puts exactly the text in the box", page.locator("input[name=u]").input_value() == "Khách thử 1")
+            watch.type_like_user(page.locator("input[name=u]"), "")
+            check("typing an empty value leaves the box empty", page.locator("input[name=u]").input_value() == "")
+            wctx.close()
             page = browser.new_context().new_page()
-            page.goto(base_url + "/reset-form", wait_until="domcontentloaded")
-            check("login after the page clears the form on load", session.login_once(page, cfg, username, password) == (True, "200"))
-            page = browser.new_context().new_page()
-            page.goto(base_url + "/reset-form", wait_until="domcontentloaded")
-            id_input, password_input = session.fill_login_form(page, cfg, username, password)
-            page.evaluate("document.getElementById('p').value = ''")
-            check("form cleared after filling is filled again once", session.form_still_filled(id_input, password_input, username, password)
-                  and password_input.input_value() == password)
-            page = browser.new_context().new_page()
-            posts = []
-            page.on("request", lambda r: r.method == "POST" and posts.append(r.url))
             page.goto(base_url + "/reset-form?always", wait_until="domcontentloaded")
             ok, desc = session.login_once(page, cfg, username, password)
-            check("form that keeps clearing: stop, nothing sent, not a wrong attempt", not ok and "không tính là lần sai" in desc and not posts, desc)
+            check("login_once on a page that keeps clearing: fails with what was seen", not ok and "không gửi yêu cầu đăng nhập nào" in desc, desc)
             browser.close()
 
         print("2b. Explore page (read-only)")
@@ -372,6 +491,38 @@ def main():
         check("explore says how many strings it hid", "Đã che 2 chuỗi" in masked_report and "abc123" not in masked_report
               and "Bi-mat-9" not in masked_report
               and "khach@vi-du.test" in masked_report, masked_report[-400:])
+
+        print("2d. Script vs test case (doi-chieu-script.py)")
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("doi_chieu", Path(__file__).resolve().parents[1] / "doi-chieu-script.py")
+        dc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(dc)
+        exp = dc.expected_by_step("Bước 3: nút đổi chữ.<br>Bước 4: vào cửa hàng; có lời chào<br>Bước 5, 6: hiện form")
+        check("expected results split by step and by ';'", exp == {3: ["nút đổi chữ"], 4: ["vào cửa hàng", "có lời chào"], 5: ["hiện form"], 6: ["hiện form"]}, str(exp))
+        tmp = root / "doi-chieu"
+        tmp.mkdir()
+        (tmp / "tc.py").write_text("def run(ctx):\n    import time\n    time.sleep(1)\n"
+                                   "    ctx.check_text('Chào', 'Bước 4')\n    ctx.check_main('Bước 5 và 6: có form', True)\n"
+                                   "    ctx.check_main('không ghi bước', True, expected='a', seen='a')\n"
+                                   "    ctx.click('Lưu')\n    ctx.check_text('Lỗi', 'Bước 5', absent=True)\n"
+                                   "    ctx.check_text('Đã lưu', 'Bước 5')\n    ctx.check_text('Lỗi khác', 'Bước 5', absent=True)\n", encoding="utf-8")
+        gaps, review = dc.compare("TC-1", "Bước 3: nút đổi chữ.<br>Bước 4: vào cửa hàng; có lời chào<br>Bước 5, 6: hiện form", tmp / "tc.py")
+        check("a step with an expected result but no check is a gap", len(gaps) == 1 and gaps[0].startswith("Bước 3"), str(gaps))
+        check("fewer checks than expected items, unmapped check, check_main without evidence, time wait: all flagged for review",
+              any("Bước 4: test case có 2 ý" in r for r in review) and any("không ghi “Bước N”" in r for r in review)
+              and any("expected=/seen=" in r for r in review) and any("số giây" in r for r in review), str(review))
+        flagged = [r for r in review if "KHÔNG hiện" in r]
+        check("'not shown' right after an action with no positive sign is flagged; after a positive sign it is not",
+              len(flagged) == 1 and flagged[0].startswith("dòng 8:"), str(flagged))
+
+        (tmp / "chung.py").write_text("def kiem_form(ctx, buoc):\n    ctx.check_text('Form', buoc)\n"
+                                      "    ctx.check_text('Cửa hàng', buoc, absent=True)\n"
+                                      "def cho(ctx):\n    ctx.page.wait_for_timeout(500)\n", encoding="utf-8")
+        (tmp / "tc2.py").write_text("from chung import cho, kiem_form\ndef run(ctx):\n    ctx.click('Lưu')\n    cho(ctx)\n"
+                                    "    kiem_form(ctx, 'Bước 3')\n    kiem_form(ctx, 'Bước 4')\n", encoding="utf-8")
+        gaps2, review2 = dc.compare("TC-2", "Bước 3: nút đổi chữ.<br>Bước 4: vào cửa hàng; có lời chào", tmp / "tc2.py")
+        check("checks inside a shared helper count for the step passed to it; time waits inside the helper are flagged",
+              not gaps2 and not any("KHÔNG hiện" in r for r in review2) and any("chung.py dòng 5" in r for r in review2), str((gaps2, review2)))
 
         print("2c. Error diagnosis (plain-language cause and next step)")
         from test_automation import diagnose
@@ -417,16 +568,42 @@ def main():
                     "tc-009": results.PASS, "tc-010": results.NO_VERDICT, "tc-011": results.PASS, "tc-012": results.PASS,
                     "tc-013": results.FAIL, "tc-014": results.NO_VERDICT, "tc-015": results.PASS, "tc-016": results.PASS,
                     "tc-017": results.FAIL, "tc-018": results.NO_VERDICT, "tc-019": results.NO_VERDICT, "tc-020": results.NO_VERDICT,
-                    "tc-021": results.NO_VERDICT}
+                    "tc-021": results.NO_VERDICT, "tc-022": results.FAIL, "tc-023": results.PASS,
+                    "tc-024": results.NO_VERDICT}
         for name, verdict in expected.items():
             check(f"verdict {name} = {verdict}", by_case[name]["verdict"] == verdict, by_case[name]["verdict"])
         check("tc-003 says test data is missing", "missing_key" in by_case["tc-003"]["reason"])
         check("tc-004 says wait timed out", "quá" in by_case["tc-004"]["reason"])
         check("tc-014 says which field was not found", "Ô không tồn tại" in by_case["tc-014"]["reason"], by_case["tc-014"]["reason"])
+        slow = by_case["tc-022"]["checks"]
+        check("tc-022: on a slow page every check catches what the page does after the action (no false pass)",
+              len(slow) == 3 and not any(c["passed"] for c in slow), str(slow)[:400])
+        check("every wrong check says what was expected and what was seen",
+              all(c["expected"] and c["seen"] for c in slow + by_case["tc-017"]["checks"] if not c["passed"]),
+              str([c["title"] for c in slow + by_case["tc-017"]["checks"] if not (c["expected"] and c["seen"])]))
+        check("every wrong web check has a picture taken at that moment", all(c["image"] and (root / c["image"]).exists() for c in slow),
+              str([c["image"] for c in slow]))
+        from PIL import Image
+        if slow and slow[0]["image"] and (root / slow[0]["image"]).exists():
+            pixel = Image.open(root / slow[0]["image"]).convert("RGB").getpixel((460, 30))
+            check("area listed in screenshot_hide is covered in the picture (not the green secret box)", pixel[1] < 150 and pixel[0] > 150, str(pixel))
+        c23 = {c["title"].split(":")[1].strip(): c for c in by_case["tc-023"]["checks"]}
+        check("'not shown' right after an action, with no sign the page answered: passes but says so honestly",
+              "CHƯA có dấu hiệu" in c23["danh sách chỉ còn mục khớp"]["seen"], c23["danh sách chỉ còn mục khớp"]["seen"])
+        check("'not shown' after a positive sign: says the page answer was confirmed",
+              "đã thấy dấu hiệu" in c23["không còn mục Thước"]["seen"], c23["không còn mục Thước"]["seen"])
         strict = by_case["tc-017"]["checks"]
-        check("tc-017: all 14 strict checks report wrong things as wrong", len(strict) == 14 and not any(c["passed"] for c in strict),
+        # Lớp chặn: hàm kiểm nào của thư viện cũng phải có mặt trong ca "mọi ý phải SAI" (thêm hàm mới mà quên bài thử ngược thì FAIL ở đây)
+        import re as _re
+        lib = Path(__file__).resolve().parents[1] / "test_automation"
+        names = sorted({m for f in lib.glob("*.py") for m in _re.findall(r"\n    def (check_[a-z_]+)\(", f.read_text(encoding="utf-8"))})
+        must_fail = CASES["tc-017"][1] + CASES["tc-022"][1]
+        missing = [n for n in names if f"ctx.{n}(" not in must_fail]
+        check(f"every check function ({len(names)}) has a must-fail case", not missing and len(names) >= 13, str(missing))
+        check("tc-017: all 27 strict checks report wrong things as wrong", len(strict) == 27 and not any(c["passed"] for c in strict),
               str([c["title"] for c in strict if c["passed"]]))
-        for name, words in (("tc-018", "Có 2 nút 'Xem'"), ("tc-019", "danh sách rỗng"), ("tc-020", "Từ chối tải tệp"), ("tc-021", "không xác định được")):
+        for name, words in (("tc-018", "Có 2 nút 'Xem'"), ("tc-019", "danh sách rỗng"), ("tc-020", "Từ chối tải tệp"), ("tc-021", "không xác định được"),
+                            ("tc-024", "tự ẩn trước lúc kiểm")):
             check(f"{name} says why there is no verdict", words in by_case[name]["reason"], by_case[name]["reason"])
         for name, kind in (("tc-002", "not_found"), ("tc-003", "test_data_missing"), ("tc-004", "not_found"), ("tc-010", "failure_cap"),
                            ("tc-014", "not_found"), ("tc-018", "ambiguous"), ("tc-019", "precondition"), ("tc-020", "download_not_allowed")):
@@ -437,7 +614,7 @@ def main():
         lab_api = [a for a in by_case["tc-015"]["apis"] if a["url"].startswith("/api/products?")]
         check("run records the API a case triggered, field names and types only",
               len(lab_api) == 1 and lab_api[0]["status"] == 200 and "items.*.price: int" in (lab_api[0]["shape"] or []), str(by_case["tc-015"]["apis"])[:400])
-        for name in ("tc-011", "tc-012", "tc-015", "tc-016"):   # in ý sai để dễ sửa khi hàm web/api hỏng
+        for name in ("tc-011", "tc-012", "tc-015", "tc-016", "tc-023"):   # in ý sai để dễ sửa khi hàm web/api hỏng
             wrong = [c for c in by_case[name].get("checks", []) if not c.get("passed", True)]
             if wrong:
                 print(f"    {name} ý sai: {wrong}")
@@ -496,7 +673,7 @@ def main():
         for result in data["results"]:
             feature_status[result["case_id"].partition("/")[2].upper()] = "Chưa chạy" if result["verdict"] == results.NO_SCRIPT else result["verdict"]
         # tc-006 và tc-013 (ca cố ý Không đạt) ghi là Bị chặn để lượt này ra "chưa chạy hết", không phải "trả bản"
-        for number in ("6", "13", "17"):
+        for number in ("6", "13", "17", "22"):
             feature_status[[b["id"] for b in feature_table if b["number"] == number][0]] = "Bị chặn"
         pending = [(b["id"], feature_status.get(b["id"], "Chưa chạy")) for b in feature_table if feature_status.get(b["id"], "Chưa chạy") not in report.HAS_VERDICT]
         feature_conclusion = {
@@ -506,8 +683,8 @@ def main():
             "risks": [{"title": "Kết quả chỉ trên giao diện giả", "detail": "Đây là bài tự kiểm thư viện, không phản ánh hệ thống thật; không dùng để quyết nhận hay trả bản."}],
             "suggestion": "Đề xuất chỉ dùng bài này để kiểm thư viện; quyết nhận hay trả bản là việc của người kiểm thử.",
         }
-        feature_run = report.add_run(cfg, "feature", "9.9.9", data["results"], status_override={"6": "Bị chặn", "13": "Bị chặn", "17": "Bị chặn"}, bug={"1": ["BUG-001"]},
-                                     blocked_by={"6": ["BUG-001"], "13": ["BUG-001"], "17": ["BUG-001"]}, conclusion=feature_conclusion)
+        feature_run = report.add_run(cfg, "feature", "9.9.9", data["results"], status_override={"6": "Bị chặn", "13": "Bị chặn", "17": "Bị chặn", "22": "Bị chặn"}, bug={"1": ["BUG-001"]},
+                                     blocked_by={"6": ["BUG-001"], "13": ["BUG-001"], "17": ["BUG-001"], "22": ["BUG-001"]}, conclusion=feature_conclusion)
         feature_page = (project / "feature" / "ket-qua-test-case.html").read_text(encoding="utf-8")
         check("feature page lists every test case of the feature", feature_page.count("<tr><td class=\"nw\">TC-") >= 10, str(feature_page.count("<tr><td class=\"nw\">TC-")))
         check("feature page shows blocked-by link and bug table", "Bị chặn bởi" in feature_page and "Bug đã mở" in feature_page)

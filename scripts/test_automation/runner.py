@@ -120,6 +120,7 @@ def run_single_case(browser, cfg, number, feature, case_code, record_video=True)
     finally:
         if ctx:
             try:
+                ctx._collect_watch()   # điều trang tự làm với ô đã gõ: thành lưu ý, không nuốt
                 ctx._collect_apis()   # API trang gọi trong ca (chỉ tên trường và kiểu), đọc trước khi đóng trang
             except Exception as error:  # noqa: BLE001
                 print(f"  (không đọc được danh sách API của ca: {type(error).__name__}: {error})")

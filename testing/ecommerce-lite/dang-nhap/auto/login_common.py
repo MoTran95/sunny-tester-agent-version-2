@@ -1,66 +1,53 @@
 """Hàm dùng chung cho các ca tự động của tính năng Đăng nhập (Ecommerce Lite). Không chứa mật khẩu.
 
-Bẫy đã đo (2026-11-20): trang kiểm phiên (GET /api/me) rồi vẽ lại form; gõ trước lúc đó thì ô mật khẩu bị xóa.
-Nên luôn mở form bằng mo_form() (chờ trang tải xong) trước khi nhập.
+Viết lại 2026-12-17: chỉ dùng hàm của thư viện, nên mọi thao tác đều đợi trang xử lý xong như người thật, không chờ theo số giây.
+- Trang kiểm phiên (GET /api/me) rồi vẽ lại form; thư viện đợi việc đó xong rồi mới gõ.
+- Khung "Customer training login" hiện mật khẩu mẫu: mọi ảnh tự che khung này (`screenshot_hide` trong auto-config.json),
+  ô mật khẩu luôn được che kể cả khi bấm Show.
 """
-import re
-
-CHE_MAT_KHAU = """() => {
-  for (const b of document.querySelectorAll('button')) {
-    if (!/^Use customer$/i.test(b.textContent.trim())) continue;
-    let e = b.parentElement;
-    while (e && !(e.innerText.includes('Customer training login') && !e.innerText.includes('Email address'))) e = e.parentElement;
-    if (e) e.style.filter = 'blur(8px)';
-  }
-}"""
 EMAIL = "shopper@sunny.test"
 TIEU_DE_FORM = "Sign in to your workspace"
+CUA_HANG = "WELCOME, SUNNY"
+LOI_SAI = "Email or password is incorrect."
+DANG_NHAP_API = "/api/auth/login"
 
 
 def mo_form(ctx):
-    """Mở trang chủ khi chưa đăng nhập và chờ form sẵn sàng (đã kiểm phiên xong)."""
+    """Mở trang chủ khi chưa đăng nhập và đợi form đăng nhập hiện, trang xử lý xong."""
     ctx.goto("/")
     ctx.wait_text(TIEU_DE_FORM)
-    ctx.page.wait_for_load_state("networkidle")
-    ctx.page.wait_for_timeout(1500)
-
-
-def che(ctx, page=None):
-    """Làm mờ khung tài khoản mẫu (hiện mật khẩu mẫu) ngay trước khi chụp ảnh."""
-    (page or ctx.page).evaluate(CHE_MAT_KHAU)
-
-
-def theo_doi_dang_nhap(page):
-    """Ghi lại mã trả về của mọi yêu cầu POST /api/auth/login (trả về danh sách, tự cập nhật)."""
-    ds = []
-    page.on("response", lambda r: ds.append(r.status) if r.request.method == "POST" and r.url.rstrip("/").endswith("/api/auth/login") else None)
-    return ds
-
-
-def bam_use_customer(ctx):
-    ctx.page.get_by_role("button", name=re.compile("^Use customer$", re.I)).first.click()
-
-
-def nut_sign_out(page):
-    return [b for b in page.get_by_role("button", name="Sign out").all() if b.is_visible()]
-
-
-def form_dang_hien(ctx, page=None):
-    return (page or ctx.page).get_by_text(TIEU_DE_FORM).first.is_visible()
-
-
-def doi_form(ctx, page=None, giay=8):
-    """Chờ form đăng nhập hiện lại (sau đăng xuất hoặc khi bị đưa về form); trả True/False."""
-    pg = page or ctx.page
-    for _ in range(int(giay * 2)):
-        if form_dang_hien(ctx, pg):
-            return True
-        pg.wait_for_timeout(500)
-    return False
+    ctx.wait_settled()
 
 
 def vao_cua_hang(ctx):
-    """Đăng nhập đúng bằng SHOPPER (mật khẩu do thư viện đọc từ .env) và chờ vào cửa hàng."""
+    """Điều kiện trước: đăng nhập đúng bằng SHOPPER (mật khẩu do thư viện đọc từ .env) và đợi vào cửa hàng."""
     mo_form(ctx)
     ctx.sign_in("SHOPPER")
-    ctx.wait_text("WELCOME, SUNNY")
+    ctx.wait_text(CUA_HANG)
+    ctx.wait_settled()
+
+
+def kiem_o_form(ctx, buoc, account=None):
+    """Đang ở form đăng nhập: CÓ hiện tiêu đề form (dấu hiệu trang đã phản hồi), rồi KHÔNG hiện lời chào của cửa hàng."""
+    ctx.check_text(TIEU_DE_FORM, buoc, title=f"{buoc}: hiện form đăng nhập", seconds=10, account=account)
+    ctx.check_text(CUA_HANG, buoc, absent=True, title=f"{buoc}: không hiện cửa hàng", account=account)
+
+
+def kiem_vao_cua_hang(ctx, buoc, account=None):
+    """Đã vào cửa hàng: CÓ hiện lời chào (dấu hiệu trang đã phản hồi), rồi KHÔNG còn form đăng nhập."""
+    ctx.check_text(CUA_HANG, buoc, match="loose", seconds=15, title=f"{buoc}: vào cửa hàng, hiện {CUA_HANG}", account=account)
+    ctx.check_text(TIEU_DE_FORM, buoc, absent=True, title=f"{buoc}: không còn form đăng nhập", account=account)
+
+
+def vien_o(ctx, nhan):
+    """Màu viền và lớp CSS của ô `nhan` lúc này (đọc sau khi trang xử lý xong). `red`: viền có sắc đỏ rõ (đỏ hơn hẳn xanh lá, xanh dương)."""
+    ctx.wait_settled()
+    color, cls = ctx.field(nhan).evaluate("e => [getComputedStyle(e).borderTopColor, e.className]")
+    so = [int(x) for x in color[color.find("(") + 1:color.find(")")].split(",")[:3]]
+    return {"color": color, "cls": cls, "red": so[0] >= 150 and so[0] - max(so[1], so[2]) >= 80}
+
+
+def chu_nut_mat_khau(ctx):
+    """Chữ đang hiện trên nút Show/Hide của ô mật khẩu (đọc sau khi trang xử lý xong)."""
+    ctx.wait_settled()
+    return ctx.page.locator("#toggle-password").inner_text().strip()

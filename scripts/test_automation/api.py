@@ -282,8 +282,9 @@ class ApiActions:
                          round((time.perf_counter() - start) * 1000))
 
     # == Kiểm API ==
-    def _api_record(self, main, title, ok, note, error_note=""):
-        (self.check_main if main else self.check_minor)(title, ok, note=note, error_note=error_note)
+    def _api_record(self, main, title, ok, note, error_note="", expected=None, seen=None):
+        (self.check_main if main else self.check_minor)(title, ok, note=note, error_note=error_note, expected=expected,
+                                                        seen=note if seen is None else seen)
         return ok
 
     def check_status(self, title, result, expected=200, *, main=True, error_note=""):
@@ -291,8 +292,8 @@ class ApiActions:
         Ví dụ: `ctx.check_status("Bước 4: Customer gọi /api/dashboard bị từ chối", kq, 403)`"""
         accepted = (expected,) if isinstance(expected, int) else tuple(expected)
         if result is None:
-            return self._api_record(main, title, False, "Trang không gửi yêu cầu nào khớp", error_note)
-        return self._api_record(main, title, result.status in accepted, result.summary(), error_note)
+            return self._api_record(main, title, False, "Trang không gửi yêu cầu nào khớp", error_note, expected=f"mã {expected}")
+        return self._api_record(main, title, result.status in accepted, result.summary(), error_note, expected=f"mã {expected}")
 
     def check_json(self, title, result, expected, *, main=True, error_note=""):
         """Kiểm các trường JSON theo {đường dẫn chấm: mong đợi}; mong đợi là giá trị (so đúng cả kiểu), re.compile (khớp trọn chữ) hoặc hàm trả True/False. Trường không có là sai. Trả True/False.
@@ -315,7 +316,9 @@ class ApiActions:
                 ok = got is not MISSING and got == want and type(got) is type(want)
             if not ok:
                 wrong.append(f"{path}: mong đợi {getattr(want, 'pattern', want)!r}, thực tế {_show(got)}")
-        return self._api_record(main, title, not wrong, "; ".join(wrong), error_note)
+        return self._api_record(main, title, not wrong, "; ".join(wrong), error_note,
+                                expected="; ".join(f"{k} = {getattr(v, 'pattern', v)!r}" for k, v in expected.items()),
+                                seen="; ".join(wrong) or "mọi trường đúng")
 
     def check_types(self, title, result, expected, *, main=True, error_note=""):
         """Kiểm kiểu dữ liệu từng trường (hợp đồng API) theo {đường dẫn: kiểu}; kiểu là str/int/float/bool/list/dict/None, một bộ (int, float),
@@ -331,7 +334,8 @@ class ApiActions:
             bad = [v for v in values if not _type_ok(v, want)]
             if bad:
                 wrong.append(f"{path}: mong đợi {_type_name(want)}, có {len(bad)}/{len(values)} sai, ví dụ {_show(bad[0])}")
-        return self._api_record(main, title, not wrong, "; ".join(wrong), error_note)
+        return self._api_record(main, title, not wrong, "; ".join(wrong), error_note,
+                                expected="; ".join(f"{k}: {_type_name(v)}" for k, v in expected.items()), seen="; ".join(wrong) or "mọi trường đúng kiểu")
 
     def check_header(self, title, result, name, expected, *, main=True, error_note=""):
         """Kiểm một header của câu trả lời: `expected` là chữ (đúng nguyên văn) hoặc re.compile (tìm trong giá trị). Không có header là sai.
@@ -340,4 +344,5 @@ class ApiActions:
             return self._api_record(main, title, False, "Trang không gửi yêu cầu nào khớp", error_note)
         got = result.headers.get(name.lower())
         ok = got is not None and (bool(expected.search(got)) if isinstance(expected, re.Pattern) else got == expected)
-        return self._api_record(main, title, ok, "" if ok else f"{name}: mong đợi {getattr(expected, 'pattern', expected)!r}, thực tế {got!r}", error_note)
+        return self._api_record(main, title, ok, "" if ok else f"{name}: mong đợi {getattr(expected, 'pattern', expected)!r}, thực tế {got!r}", error_note,
+                                expected=f"{name}: {getattr(expected, 'pattern', expected)!r}", seen=f"{name}: {got!r}")

@@ -110,6 +110,32 @@ class _Explorer(WebActions):
     def page_for(self, account=None):
         return self._page
 
+    # Lệnh khám phá chỉ đọc trang, không kết luận Đạt/Không đạt; nó bấm mở tab/menu bằng code (không phải cú bấm thật)
+    # nên đợi theo kiểu "mạng yên một lúc" để bắt cả API gọi trễ. Script ca dùng WebActions.wait_settled (đợi theo sự kiện).
+    def _track_network(self, page):
+        state = {"inflight": set(), "last": time.monotonic()}
+
+        def started(request):
+            state["inflight"].add(request)
+            state["last"] = time.monotonic()
+
+        def ended(request):
+            state["inflight"].discard(request)
+            state["last"] = time.monotonic()
+
+        page.on("request", started)
+        page.on("requestfinished", ended)
+        page.on("requestfailed", ended)
+        self._net = state
+
+    def wait_settled(self, seconds=5, quiet_ms=500, account=None):
+        deadline = time.monotonic() + seconds
+        self._page.wait_for_timeout(100)
+        while time.monotonic() < deadline:
+            if not self._net["inflight"] and time.monotonic() - self._net["last"] >= quiet_ms / 1000:
+                return
+            self._page.wait_for_timeout(100)
+
 
 def _norm(name):
     return " ".join(str(name).split()).lower()

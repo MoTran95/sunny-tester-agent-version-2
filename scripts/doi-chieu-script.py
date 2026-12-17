@@ -1,0 +1,253 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""Đối chiếu script tự động với test case: bước nào có "kết quả mong đợi" mà script chưa kiểm.
+
+Dùng:
+  python -X utf8 scripts/doi-chieu-script.py [--project <dự-án>] [--feature <tính-năng>] [--case TC-004]
+
+Chỉ ĐỌC file (test-case.md và auto/tc-*.py), không mở trang, không chạy gì.
+Cách đối chiếu:
+- Cột "Kết quả mong đợi" chia theo "Bước N: …" (cách nhau bằng <br>); mỗi bước tách ý theo dấu ";".
+- Script: mọi lời gọi `check_*` (check_text, check_main, check_status…); bước của ý kiểm đọc từ chữ "Bước N" trong tên ý.
+- THIẾU (lỗi, thoát mã 1): bước có mong đợi mà script không có ý kiểm nào ghi bước đó.
+- CẦN XEM (không đổi mã thoát): số ý kiểm của bước ít hơn số ý mong đợi; ý kiểm không ghi "Bước N"; ý tự viết
+  (check_main/check_minor) không ghi `expected=`/`seen=`; script chờ theo số giây (wait_for_timeout, networkidle, sleep);
+  ý "KHÔNG hiện" (check_text absent=True) đứng sau một thao tác mà chưa có dấu hiệu dương nào (ý CÓ hiện, wait_text,
+  has_text, wait_url…) xác nhận trang đã phản hồi thao tác đó: kiểm "không hiện" khi trang chưa phản hồi có thể Đạt quá sớm.
+Lệnh không biết ý kiểm có ĐÚNG nội dung mong đợi không (việc đó người duyệt xem, hoặc đọc "mong đợi / thấy gì"
+trong kết quả chạy). Nó chỉ chặn chỗ hổng thấy được: bước bị bỏ quên, ý thiếu.
+"""
+import argparse
+import ast
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+STEP_RE = re.compile(r"Bước\s+(\d+(?:\s*(?:,|và|-|–|đến)\s*\d+)*)", re.I)
+TIME_WAITS = ("wait_for_timeout", "networkidle", "time.sleep")
+# Thao tác làm trang đổi (sau đó cần dấu hiệu dương trước khi kiểm "không hiện")
+ACTIONS = {"click", "hover", "fill", "type_text", "press", "fill_date", "select", "choose_suggestion", "open_menu", "set_checked",
+           "upload", "fill_form", "search", "sort_by", "next_page", "close_dialog", "goto", "open_route", "submit_login", "sign_in",
+           "reload", "go_back", "blur"}
+# Dấu hiệu dương: chữ/phần tử hiện, địa chỉ đổi, mã trả về
+POSITIVE = {"check_texts", "check_visible", "check_status", "check_json", "check_header", "check_field_error", "check_seen",
+            "wait_text", "has_text", "wait_url", "poll_until"}
+
+
+def step_numbers(text):
+    """'Bước 2, 3 và 4' → {2, 3, 4}; 'Bước 2-4' → {2, 3, 4}."""
+    out = set()
+    for m in STEP_RE.finditer(text):
+        part = m.group(1)
+        for a, b in re.findall(r"(\d+)\s*(?:-|–|đến)\s*(\d+)", part):
+            out.update(range(int(a), int(b) + 1))
+        out.update(int(x) for x in re.findall(r"\d+", part))
+    return out
+
+
+def read_cases(md_file):
+    """Bảng test case → {mã: cột Kết quả mong đợi}."""
+    lines = md_file.read_text(encoding="utf-8").splitlines()
+    header = None
+    cases = {}
+    for line in lines:
+        if not line.startswith("|"):
+            if header and cases:
+                break
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if header is None:
+            if cells and cells[0] == "Mã" and "Kết quả mong đợi" in cells:
+                header = cells
+            continue
+        if set(line.replace("|", "").strip()) <= set("-: "):
+            continue
+        code = re.search(r"TC-\d+", cells[0])
+        if code and len(cells) >= len(header):
+            cases[code.group(0)] = cells[header.index("Kết quả mong đợi")]
+    return cases
+
+
+def expected_by_step(text):
+    """'Bước 5: a; b<br>Bước 6: c' → {5: ['a', 'b'], 6: ['c']}. Đoạn không ghi bước thì gộp vào bước trước."""
+    out, last = {}, None
+    for seg in re.split(r"<br\s*/?>", text):
+        seg = seg.strip()
+        if not seg:
+            continue
+        m = re.match(r"Bước\s+[\d,\s và\-–đến]+:\s*(.*)", seg, re.I)
+        steps = step_numbers(seg[:m.start(1)]) if m else set()
+        body = m.group(1) if m else seg
+        items = [x.strip(" .") for x in body.split(";") if x.strip(" .")]
+        targets = steps or ({last} if last is not None else {0})
+        for s in targets:
+            out.setdefault(s, []).extend(items)
+        if steps:
+            last = max(steps)
+    return out
+
+
+def _strings(node):
+    """Mọi chữ cố định trong một biểu thức (kể cả phần chữ của f-string)."""
+    out = []
+    for sub in ast.walk(node):
+        if isinstance(sub, ast.Constant) and isinstance(sub.value, str):
+            out.append(sub.value)
+    return out
+
+
+def _local_helpers(py_file, tree):
+    """Hàm dùng chung mà script nhập từ tệp cùng thư mục (`from login_common import kiem_o_form`) → {tên: FunctionDef, tệp}."""
+    found = {}
+    for node in tree.body:
+        if isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            mod = py_file.parent / (node.module.replace(".", "/") + ".py")
+            if not mod.exists():
+                continue
+            mod_tree = ast.parse(mod.read_text(encoding="utf-8"))
+            defs = {d.name: d for d in mod_tree.body if isinstance(d, ast.FunctionDef)}
+            for alias in node.names:
+                if alias.name in defs:
+                    found[alias.asname or alias.name] = (defs[alias.name], mod, defs)
+    return found
+
+
+def _events(nodes, helpers, extra="", depth=0):
+    """Các lời gọi theo thứ tự trong mã: ("check", tên, chữ, có expected/seen, dòng) và ("kind", loại, tên, dòng).
+    Lời gọi hàm dùng chung được mở ra: ý kiểm bên trong mang thêm chữ của tham số (ví dụ "Bước 5") và dòng của lời gọi."""
+    calls = sorted((n for root in nodes for n in ast.walk(root) if isinstance(n, ast.Call)),
+                   key=lambda n: (n.lineno, n.col_offset))
+    out = []
+    for node in calls:
+        line = node.lineno if depth == 0 else None
+        if isinstance(node.func, ast.Name) and node.func.id in helpers and depth < 3:
+            fn, _, defs = helpers[node.func.id]
+            args = " ".join(t for a in node.args for t in _strings(a)) + " " + " ".join(t for k in node.keywords for t in _strings(k.value))
+            inner = {name: (d, None, defs) for name, d in defs.items()}
+            for ev in _events(fn.body, inner, extra + " " + args, depth + 1):
+                out.append(ev if line is None else ev[:-1] + (line,))   # ý trong hàm dùng chung mang dòng của lời gọi
+            continue
+        if not isinstance(node.func, ast.Attribute):
+            continue
+        name = node.func.attr
+        absent = name == "check_text" and any(k.arg == "absent" and isinstance(k.value, ast.Constant) and k.value.value
+                                              for k in node.keywords)
+        kind = ("absent" if absent else "positive" if name in POSITIVE or name == "check_text"
+                else "action" if name in ACTIONS else None)
+        if kind:
+            out.append(("kind", kind, name, line))
+        if name.startswith("check_"):
+            texts = [t for a in node.args for t in _strings(a)] + [t for k in node.keywords for t in _strings(k.value)]
+            joined = (extra + " " + " ".join(texts)).strip()
+            has_evidence = {k.arg for k in node.keywords} >= {"expected", "seen"}
+            out.append(("check", name, joined, has_evidence, line))
+    return out
+
+
+def read_script(py_file):
+    """Script → (danh sách ý kiểm [(tên hàm, các bước, chữ trong lời gọi, có expected/seen, dòng)], các chỗ chờ theo số giây,
+    các dòng kiểm "KHÔNG hiện" chưa có dấu hiệu dương). Ý kiểm nằm trong hàm dùng chung (tệp cùng thư mục) cũng được tính."""
+    src = py_file.read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    helpers = _local_helpers(py_file, tree)
+    events = _events([tree], helpers)
+    checks = [(name, step_numbers(text), text[:80], ev, line) for _, name, text, ev, line in (e for e in events if e[0] == "check")]
+    waits = [(f"dòng {i}", line.strip()[:80]) for i, line in enumerate(src.splitlines(), 1)
+             if any(w in line for w in TIME_WAITS) and not line.strip().startswith("#")]
+    used = {}
+    for fn, mod, _ in helpers.values():
+        used[(mod, fn.name)] = fn
+    for (mod, name), fn in used.items():
+        lines = mod.read_text(encoding="utf-8").splitlines()[fn.lineno - 1:fn.end_lineno]
+        for i, line in enumerate(lines, fn.lineno):
+            if any(w in line for w in TIME_WAITS) and not line.strip().startswith("#"):
+                waits.append((f"{mod.name} dòng {i}", line.strip()[:80]))
+    unconfirmed, confirmed = [], True
+    for ev in events:
+        if ev[0] != "kind":
+            continue
+        _, kind, _, line = ev
+        if kind == "action":
+            confirmed = False
+        elif kind == "positive":
+            confirmed = True
+        elif kind == "absent" and not confirmed:
+            unconfirmed.append(line)
+    return checks, waits, unconfirmed
+
+
+def compare(code, expected_text, py_file):
+    """Trả (thiếu, cần xem): hai danh sách câu."""
+    gaps, review = [], []
+    expected = expected_by_step(expected_text)
+    checks, waits, unconfirmed = read_script(py_file)
+    per_step = {}
+    for name, steps, text, has_evidence, line in checks:
+        for s in steps:
+            per_step[s] = per_step.get(s, 0) + 1
+        if not steps:
+            review.append(f"dòng {line}: ý kiểm `{name}` không ghi “Bước N” trong tên ý, không gắn được với mong đợi nào")
+        if name in ("check_main", "check_minor") and not has_evidence:
+            review.append(f"dòng {line}: `{name}` tự viết không ghi expected=/seen= (kết quả sẽ không nói mong đợi gì, thấy gì)")
+    for step, items in sorted(expected.items()):
+        label = f"Bước {step}" if step else "Mong đợi không ghi bước"
+        n = per_step.get(step, 0)
+        if n == 0:
+            gaps.append(f"{label}: test case mong đợi “{'; '.join(items)}” nhưng script không có ý kiểm nào ghi {label}")
+        elif n < len(items):
+            review.append(f"{label}: test case có {len(items)} ý mong đợi ({'; '.join(items)}), script có {n} ý kiểm: xem có ý nào chưa kiểm")
+    for line in unconfirmed:
+        review.append(f"dòng {line}: kiểm “KHÔNG hiện” ngay sau thao tác mà chưa có dấu hiệu nào (ý CÓ hiện, wait_text, wait_url…) "
+                      "xác nhận trang đã phản hồi: thêm một ý kiểm CÓ hiện trước, kẻo Đạt quá sớm")
+    for line, text in waits:
+        review.append(f"{line}: chờ theo số giây (`{text}`); thư viện đã tự đợi trang xử lý xong, nên bỏ")
+    return gaps, review
+
+
+def main(argv=None):
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description="Đối chiếu script tự động với test case")
+    parser.add_argument("--project")
+    parser.add_argument("--feature")
+    parser.add_argument("--case", help="chỉ một mã, ví dụ TC-004")
+    args = parser.parse_args(argv)
+    from test_automation import config
+    project = args.project or config.current_project()
+    base = config.ROOT / "testing" / project
+    features = [base / args.feature] if args.feature else sorted(p for p in base.iterdir() if (p / "test-case.md").exists())
+    total_gaps = total_review = checked = 0
+    for feature in features:
+        md = feature / "test-case.md"
+        if not md.exists():
+            print(f"Không có {md.relative_to(config.ROOT)}")
+            return 2
+        cases = read_cases(md)
+        for code, expected_text in cases.items():
+            if args.case and code.upper() != args.case.upper():
+                continue
+            py = feature / "auto" / f"{code.lower()}.py"
+            if not py.exists():
+                continue
+            checked += 1
+            gaps, review = compare(code, expected_text, py)
+            if not gaps and not review:
+                continue
+            print(f"\n{feature.name}/{code} ({py.relative_to(config.ROOT).as_posix()})")
+            for g in gaps:
+                print(f"  THIẾU: {g}")
+            for r in review:
+                print(f"  CẦN XEM: {r}")
+            total_gaps += len(gaps)
+            total_review += len(review)
+    print(f"\nĐã đối chiếu {checked} script. THIẾU: {total_gaps}. CẦN XEM: {total_review}.")
+    if total_gaps:
+        print("Có bước mong đợi chưa được kiểm: script có thể ra Đạt dù trang sai ở bước đó. Thêm ý kiểm rồi chạy lại lệnh này.")
+    return 1 if total_gaps else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

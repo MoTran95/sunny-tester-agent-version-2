@@ -41,7 +41,7 @@ Sinh tự động bởi `python -X utf8 scripts/danh-muc-ham.py` từ docstring 
 | Tìm kiếm, lọc | `search`, rồi `check_all` trên `table_column` (rỗng → Không kết luận) |
 | Danh sách thẻ, cuộn tải thêm | `card`, `load_more_by_scroll` |
 | Hộp thoại trong trang / của trình duyệt | `dialog`, `close_dialog` / `handle_dialogs` |
-| Thông báo, toast chớp nhanh | `read_messages` / `watch_messages` |
+| Thông báo, toast chớp nhanh | `read_messages` / `watch_messages`; `check_text(..., brief=True)`; chữ chỉ hiện chốc lát (\"Đang tải…\", kể cả lúc tải lại trang): `watch_texts` + `check_seen` |\n| Nút đổi chữ hay bị vô hiệu trong lúc xử lý, bấm nhiều lần nhanh | `watch_button` + `check_seen`, `click(..., count=3)` |\n| Tải lại trang, nút Back, đọc địa chỉ | `reload`, `go_back`, `current_url` |
 | Tab mới, iframe, tải tệp, rê chuột, khổ điện thoại | `expect_popup`, `new_tab`, `frame`, `expect_download`, `hover`, `set_viewport` |
 | Trang gọi API nào, mã gì | `watch_api`, `expect_api`, `check_status` |
 | Gọi API trực tiếp: đã đăng nhập / chưa đăng nhập / token | `api_get` …, `anonymous=True`, `set_api_headers` |

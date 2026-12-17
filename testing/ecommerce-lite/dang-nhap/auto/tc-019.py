@@ -1,23 +1,19 @@
 """Ecommerce Lite · Đăng nhập · TC-019: Hiện thông báo khôi phục mật khẩu bị tắt khi bấm Forgot password?.
 
-Ngày viết: 2026-11-20. Nguồn: testing/ecommerce-lite/dang-nhap/test-case.md.
+Ngày viết: 2026-11-20; viết lại 2026-12-17 chỉ bằng hàm của thư viện (đợi trang như người thật, không chờ theo số giây,
+mỗi ý ghi mong đợi và điều thấy). Nguồn: testing/ecommerce-lite/dang-nhap/test-case.md. Không chứa mật khẩu.
 """
-from login_common import che, mo_form
+from login_common import TIEU_DE_FORM, mo_form
 
 CASE_INFO = {"code": "TC-019", "title": "Hiện thông báo khôi phục mật khẩu bị tắt khi bấm Forgot password?", "accounts": []}
 
 
 def run(ctx):
     mo_form(ctx)                                            # Bước 1
-    truoc = ctx.page.url
-    ctx.page.locator("#forgot-password").click()            # Bước 2
-    ctx.wait_text("Password recovery is disabled in the training environment.", timeout_ms=8000)   # Bước 3
-    che(ctx)
-    body = ctx.page_text()
+    truoc = ctx.current_url()
+    ctx.click("Forgot password?")                           # Bước 2
+    # Bước 3: thông báo ở góc dưới bên phải là toast tự ẩn sau vài giây (brief=True)
+    ctx.check_text("Password recovery is disabled in the training environment.", "Bước 3", brief=True)
     ctx.screenshot("quen-mat-khau")
-    ctx.check_main("Bước 3: hiện thông báo Password recovery is disabled in the training environment.",
-                   "Password recovery is disabled in the training environment." in body,
-                   mark_text="Password recovery is disabled in the training environment.",
-                   error_note="Lỗi ở bước 3 (bấm Forgot password?): không thấy thông báo khôi phục bị tắt.")
-    ctx.check_main("Bước 3: không chuyển trang", ctx.page.url == truoc and "Sign in to your workspace" in body,
-                   note=f"Địa chỉ trước: {truoc}, sau: {ctx.page.url}")
+    ctx.check_equal("Bước 3: không chuyển trang (địa chỉ giữ nguyên)", ctx.current_url(), truoc)
+    ctx.check_text(TIEU_DE_FORM, "Bước 3", title="Bước 3: vẫn ở form đăng nhập")

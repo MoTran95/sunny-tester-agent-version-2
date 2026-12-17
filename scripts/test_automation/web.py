@@ -17,6 +17,8 @@ import re
 import time
 
 from .errors import AmbiguousTarget, PreconditionNotMet, WaitTimeout
+from . import watch
+from .watch import type_like_user
 
 _MESSAGE_SELECTOR = ("[role=alert],[role=status],[aria-live=polite],[aria-live=assertive],.toast,.snackbar,.notification,"
                      ".Toastify__toast,.ant-message-notice,.ant-notification-notice,.MuiAlert-root,.MuiSnackbar-root")
@@ -79,7 +81,39 @@ _JS_WATCH_MESSAGES = """(args) => {
     const t = clean(el.innerText);
     if (t && seen.get(el) !== t) { seen.set(el, t); window[name](t); }
   });
-  new MutationObserver(scan).observe(document.documentElement, {subtree: true, childList: true, characterData: true});
+  new MutationObserver(scan).observe(document, {subtree: true, childList: true, characterData: true});
+  scan();
+}"""
+
+_JS_WATCH_TEXTS = """(args) => {
+  const [name, texts] = args;
+  if (window['__watch_' + name]) return;
+  window['__watch_' + name] = true;
+  const present = new Set();
+  const scan = () => {
+    const all = (document.body && document.body.innerText) || '';
+    for (const t of texts) {
+      const now = all.includes(t);
+      if (now && !present.has(t)) { present.add(t); window[name](t); }
+      if (!now) present.delete(t);
+    }
+  };
+  new MutationObserver(scan).observe(document, {subtree: true, childList: true, characterData: true});
+  scan();
+}"""
+
+_JS_WATCH_BUTTON = """(el, name) => {
+  const id = el.id;
+  let target = el, last = '';
+  const state = b => ({text: (b.innerText || '').replace(/\\s+/g, ' ').trim(),
+                       disabled: !!b.disabled || b.getAttribute('aria-disabled') === 'true'});
+  const scan = () => {
+    if (id && (!target.isConnected)) target = document.getElementById(id) || target;
+    const s = target.isConnected ? state(target) : {text: '(nút không còn trên trang)', disabled: true};
+    const key = JSON.stringify(s);
+    if (key !== last) { last = key; window[name](s); }
+  };
+  new MutationObserver(scan).observe(document, {subtree: true, childList: true, characterData: true, attributes: true});
   scan();
 }"""
 
@@ -118,6 +152,21 @@ class WebActions:
         if account is None or isinstance(account, str):
             return self.page_for(account)
         return account
+
+    def _settle(self, account=None):
+        """Đợi trang xử lý xong việc do thao tác trước gây ra (như người đợi trang phản hồi) rồi mới thao tác hay nhìn tiếp."""
+        watch.wait_ready(self._pg(account))
+
+    def _confirm(self, account=None):
+        """Ghi nhận: đã thấy một dấu hiệu dương (chữ hiện, địa chỉ đổi…) sau thao tác thật gần nhất trên trang này."""
+        page = self._pg(account)
+        self.__dict__.setdefault("_confirmed", {})[id(page)] = watch.action_mark(page)
+
+    def _confirmed_now(self, account=None):
+        """Đã có dấu hiệu dương nào xác nhận trang phản hồi thao tác thật gần nhất chưa."""
+        page = self._pg(account)
+        mark = watch.action_mark(page)
+        return bool(mark) and self.__dict__.get("_confirmed", {}).get(id(page)) == mark
 
     def _pg(self, account=None):
         """Trang (Page) chứa nơi tìm: dùng cho chờ, sự kiện, gọi API."""
@@ -206,18 +255,23 @@ class WebActions:
         return (root.locator("body") if hasattr(root, "goto") or hasattr(root, "owner") else root).aria_snapshot()
 
     # == Thao tác ==
-    def click(self, name, *, exact=False, seconds=10, account=None):
-        """Bấm nút/liên kết/tab/mục menu theo tên; không có thì bấm phần tử có chữ đó.
-        Ví dụ: `ctx.click("Thêm vào giỏ")`"""
+    def click(self, name, *, exact=False, count=1, seconds=10, account=None):
+        """Bấm nút/liên kết/tab/mục menu theo tên; không có thì bấm phần tử có chữ đó. `count`: số lần bấm liên tiếp rất nhanh
+        như người nhấp đúp/nhấp ba (chỉ đợi trang trước lần bấm đầu). Ví dụ: `ctx.click("Thêm vào giỏ")`, `ctx.click("Sign in", count=3)`"""
+        self._settle(account)
         try:
             target = self.button(name, exact=exact, seconds=seconds, account=account)
         except WaitTimeout:
             target = self.element(name, exact=exact, seconds=1, account=account)
-        target.click()
+        if count > 1:
+            target.click(click_count=count, delay=20)
+        else:
+            target.click()
 
     def hover(self, name, *, seconds=10, account=None):
         """Đưa chuột lên nút/phần tử có tên `name` (hiện chú thích, menu khi rê chuột).
         Ví dụ: `ctx.hover("Gợi ý")` rồi `ctx.check_text("Giá đã gồm thuế", "Bước 3")`"""
+        self._settle(account)
         try:
             target = self.button(name, seconds=seconds, account=account)
         except WaitTimeout:
@@ -225,31 +279,35 @@ class WebActions:
         target.hover()
 
     def fill(self, label, value, *, exact=False, seconds=10, account=None):
-        """Xóa ô rồi điền `value` vào ô có nhãn `label`.
+        """Xóa ô rồi gõ từng phím `value` vào ô có nhãn `label`, như người dùng (ô ngày/giờ/màu thì điền thẳng).
         Ví dụ: `ctx.fill("Email", "khach@vi-du.test")`"""
-        self.field(label, exact=exact, seconds=seconds, account=account).fill(str(value))
+        type_like_user(self.field(label, exact=exact, seconds=seconds, account=account), value)
 
     def type_text(self, label, text, *, delay_ms=30, seconds=10, account=None):
         """Gõ từng phím vào ô (khi trang chỉ nhận chữ gõ thật: ô gợi ý, ô có định dạng).
         Ví dụ: `ctx.type_text("Tìm kiếm", "áo")`"""
+        self._settle(account)
         self.field(label, seconds=seconds, account=account).press_sequentially(str(text), delay=delay_ms)
 
     def press(self, label, key, *, seconds=10, account=None):
         """Nhấn phím trong ô có nhãn `label` (Enter, Tab, Escape…).
         Ví dụ: `ctx.press("Mật khẩu", "Enter")`"""
+        self._settle(account)
         self.field(label, seconds=seconds, account=account).press(key)
 
     def fill_date(self, label, value, *, seconds=10, account=None):
         """Điền ngày: ô ngày của trình duyệt (type=date) cần dạng 'YYYY-MM-DD'; ô chữ tự làm thì điền đúng chữ như người dùng gõ.
         Ví dụ: `ctx.fill_date("Ngày giao", "2026-12-20")`"""
+        self._settle(account)
         box = self.field(label, seconds=seconds, account=account)
         if box.get_attribute("type") == "date" and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(value)):
             raise PreconditionNotMet(f"Ô '{label}' là ô ngày của trình duyệt: ghi ngày dạng YYYY-MM-DD, không phải '{value}'")
-        box.fill(str(value))
+        type_like_user(box, value)
 
     def select(self, label, option, *, seconds=10, account=None):
         """Chọn `option` (đúng chữ hiện trên lựa chọn) trong ô chọn: ô <select> thật hoặc danh sách thả xuống tự làm.
         Ví dụ: `ctx.select("Thành phố", "Đà Nẵng")`"""
+        self._settle(account)
         box = self.field(label, seconds=seconds, account=account)
         if box.evaluate("e => e.tagName") == "SELECT":
             box.select_option(label=option)
@@ -262,6 +320,7 @@ class WebActions:
     def choose_suggestion(self, label, typed, option, *, seconds=10, account=None):
         """Ô gợi ý khi gõ (autocomplete): gõ `typed` rồi bấm gợi ý có đúng chữ `option`.
         Ví dụ: `ctx.choose_suggestion("Thành phố", "Hu", "Huế")`"""
+        self._settle(account)
         self.type_text(label, typed, seconds=seconds, account=account)
         page = self._pg(account)
         self._find([page.get_by_role("option", name=option, exact=True), page.get_by_role("menuitem", name=option, exact=True)],
@@ -270,6 +329,7 @@ class WebActions:
     def open_menu(self, name, item, *, seconds=10, account=None):
         """Mở menu `name` rồi bấm mục `item` (đúng chữ).
         Ví dụ: `ctx.open_menu("Tài khoản", "Hồ sơ")`"""
+        self._settle(account)
         self.click(name, seconds=seconds, account=account)
         page = self._pg(account)
         self._find([page.get_by_role(role, name=item, exact=True) for role in ("menuitem", "menuitemcheckbox", "menuitemradio", "option", "link", "button")],
@@ -278,6 +338,7 @@ class WebActions:
     def set_checked(self, label, checked=True, *, seconds=10, account=None):
         """Đánh dấu hoặc bỏ dấu ô chọn/nút gạt/nút tròn có nhãn `label`.
         Ví dụ: `ctx.set_checked("Ghi nhớ đăng nhập", False)`"""
+        self._settle(account)
         root = self._root(account)
         cands = [root.get_by_role(role, name=label) for role in ("checkbox", "radio", "switch")] + [root.get_by_label(label)]
         self._find(cands, f"ô chọn '{label}'", seconds).set_checked(checked)
@@ -285,6 +346,7 @@ class WebActions:
     def upload(self, label, files, *, seconds=10, account=None):
         """Chọn tệp cho ô tải tệp có nhãn `label` (một đường dẫn hoặc danh sách). Chỉ dùng tệp mẫu của dự án.
         Ví dụ: `ctx.upload("Ảnh đại diện", "testing/<dự-án>/du-lieu/anh-mau.png")`"""
+        self._settle(account)
         root = self._root(account)
         page = self._pg(account)
         deadline = time.monotonic() + seconds
@@ -301,7 +363,7 @@ class WebActions:
             page.wait_for_timeout(250)
 
     def fill_form(self, values, *, seconds=10, account=None):
-        """Điền nhiều ô một lần theo {nhãn: giá trị}: chữ/số → điền; True/False → đánh dấu ô chọn; ô <select> → chọn.
+        """Điền nhiều ô một lần theo {nhãn: giá trị}: chữ/số → gõ từng phím như người dùng; True/False → đánh dấu ô chọn; ô <select> → chọn.
         Ví dụ: `ctx.fill_form({"Họ tên": "Khách Thử", "Thành phố": "Huế", "Đồng ý điều khoản": True})`"""
         for label, value in values.items():
             if isinstance(value, bool):
@@ -311,7 +373,7 @@ class WebActions:
             if box.evaluate("e => e.tagName") == "SELECT":
                 box.select_option(label=str(value))
             else:
-                box.fill(str(value))
+                type_like_user(box, value)
 
     def search(self, text, label=None, *, seconds=10, account=None):
         """Tìm kiếm: điền `text` vào ô tìm kiếm (ô có vai trò searchbox, hoặc ô nhãn `label`), nhấn Enter, chờ trang yên.
@@ -321,13 +383,14 @@ class WebActions:
         else:
             root = self._root(account)
             box = self._find([root.get_by_role("searchbox"), root.get_by_placeholder(re.compile("search|tìm", re.I))], "ô tìm kiếm", seconds)
-        box.fill(str(text))
+        type_like_user(box, text)
         box.press("Enter")
         self.wait_settled(account=account)
 
     def sort_by(self, column, *, seconds=10, account=None):
         """Bấm tiêu đề cột `column` của bảng để sắp xếp, rồi chờ trang yên.
         Ví dụ: `ctx.sort_by("Giá")` rồi `ctx.check_sorted("Bước 3: giá tăng dần", ctx.table_column(0, "Giá"), key=…)`"""
+        self._settle(account)
         root = self._root(account)
         header = self._find([root.get_by_role("columnheader", name=column)], f"tiêu đề cột '{column}'", seconds)
         inner = header.get_by_role("button")
@@ -337,6 +400,7 @@ class WebActions:
     def next_page(self, *, names=None, seconds=5, account=None):
         """Sang trang sau của danh sách/bảng (nút Next/Tiếp/›/»); trả False khi không còn trang sau (nút ẩn hoặc bị vô hiệu).
         Ví dụ: `while ctx.next_page(account=ctx.region("Phân trang")): …`"""
+        self._settle(account)
         root = self._root(account)
         pattern = names or _NEXT_NAMES
         try:
@@ -374,6 +438,7 @@ class WebActions:
     def close_dialog(self, *, seconds=5, account=None):
         """Đóng hộp thoại trong trang bằng phím Escape; trả True khi không còn hộp thoại nào đang hiện.
         Ví dụ: `ctx.check_main("Bước 4: Esc đóng hộp thoại", ctx.close_dialog())`"""
+        self._settle(account)
         page = self._pg(account)
         page.keyboard.press("Escape")
         deadline = time.monotonic() + seconds
@@ -440,7 +505,6 @@ class WebActions:
         with page.expect_popup(timeout=seconds * 1000) as info:
             action()
         popup = info.value
-        self._track_network(popup)
         popup.wait_for_load_state("domcontentloaded")
         return popup
 
@@ -459,42 +523,34 @@ class WebActions:
         """Mở tab mới cùng phiên đăng nhập với trang của `account`; trả tab đó (đưa vào tham số `account` của các hàm khác).
         Ví dụ: `tab2 = ctx.new_tab("/")` rồi `ctx.click("Sign out", account=tab2)`"""
         tab = self._pg(account).context.new_page()
-        self._track_network(tab)
         tab.goto(self.cfg.url + path, wait_until="domcontentloaded")
         return tab
 
-    def _track_network(self, page):
-        """Đếm yêu cầu mạng đang chạy của trang (gọi ngay khi tạo trang, để `wait_settled` thấy cả yêu cầu bắt đầu trước khi gọi nó)."""
-        trackers = self.__dict__.setdefault("_net_trackers", {})
-        if id(page) in trackers:
-            return
-        state = {"inflight": set(), "last": time.monotonic()}
-
-        def started(request):
-            state["inflight"].add(request)
-            state["last"] = time.monotonic()
-
-        def ended(request):
-            state["inflight"].discard(request)
-            state["last"] = time.monotonic()
-
-        page.on("request", started)
-        page.on("requestfinished", ended)
-        page.on("requestfailed", ended)
-        trackers[id(page)] = state
-
-    def wait_settled(self, seconds=5, quiet_ms=500, account=None):
-        """Chờ trang yên: không còn yêu cầu mạng nào đang chạy và không có yêu cầu mới trong `quiet_ms` (tối đa `seconds`, quá hạn thì đi tiếp, không báo lỗi). Dùng thay cho chờ số giây cố định.
-        Ví dụ: `ctx.click("Lọc")` rồi `ctx.wait_settled()`"""
+    def reload(self, account=None):
+        """Tải lại trang (như nhấn F5), rồi đợi trang xử lý xong. Ví dụ: `ctx.reload()`"""
         page = self._pg(account)
-        self._track_network(page)
-        state = self._net_trackers[id(page)]
-        deadline = time.monotonic() + seconds
-        page.wait_for_timeout(100)   # cho yêu cầu do thao tác vừa rồi kịp bắt đầu
-        while time.monotonic() < deadline:
-            if not state["inflight"] and time.monotonic() - state["last"] >= quiet_ms / 1000:
-                return
-            page.wait_for_timeout(100)
+        self._settle(account)
+        page.reload(wait_until="domcontentloaded")
+        self.wait_settled(account=account)
+
+    def go_back(self, account=None):
+        """Bấm nút Back của trình duyệt, rồi đợi trang xử lý xong. Ví dụ: `ctx.go_back()`"""
+        page = self._pg(account)
+        self._settle(account)
+        page.go_back(wait_until="domcontentloaded")
+        self.wait_settled(account=account)
+
+    def current_url(self, account=None):
+        """Địa chỉ trang lúc này, sau khi trang xử lý xong việc đang làm. Ví dụ: `ctx.current_url().endswith("#profile")`"""
+        self._settle(account)
+        return self._pg(account).url
+
+    def wait_settled(self, seconds=30, account=None):
+        """Đợi trang xử lý xong mọi việc do thao tác vừa rồi gây ra (yêu cầu mạng, hẹn giờ đặt lúc thao tác), dựa vào sự kiện,
+        không dựa vào số giây. Mọi hàm thao tác và hàm đọc/kiểm đã tự đợi; chỉ cần gọi khi script đọc trang bằng cách khác.
+        Quá `seconds` mà trang vẫn đang làm dở → Không kết luận (không đi tiếp đoán là đã xong).
+        Ví dụ: `ctx.click("Lọc")` rồi `ctx.wait_settled()`"""
+        watch.wait_ready(self._pg(account), timeout_ms=seconds * 1000)
 
     def _text_locator(self, text, match, account):
         root = self._root(account)
@@ -511,15 +567,18 @@ class WebActions:
     def has_text(self, text, seconds=10, *, match="contains", account=None):
         """Chờ tới khi chữ `text` hiện (tối đa `seconds`); trả True/False, không báo lỗi. `match`: 'contains' (có chứa, phân biệt hoa thường, mặc định), 'exact' (đúng nguyên chữ của phần tử), 'loose' (không phân biệt hoa thường).
         Ví dụ: `ok = ctx.has_text("Email or password is incorrect.")`"""
+        self._settle(account)
         try:
             self._text_locator(text, match, account).first.wait_for(state="visible", timeout=seconds * 1000)
-            return True
         except Exception:  # noqa: BLE001
             return False
+        self._confirm(account)
+        return True
 
     def wait_text_gone(self, text, seconds=10, *, match="loose", account=None):
         """Chờ tới khi không còn chữ `text` đang hiện (mặc định không phân biệt hoa thường); trả True/False.
         Ví dụ: `ctx.wait_text_gone("Đang tải…")`"""
+        self._settle(account)
         page = self._pg(account)
         loc = self._text_locator(text, match, account)
         deadline = time.monotonic() + seconds
@@ -532,53 +591,63 @@ class WebActions:
     def wait_url(self, pattern, seconds=10, account=None):
         """Chờ địa chỉ trang khớp `pattern` (chữ có trong địa chỉ, hoặc biểu thức chính quy); trả True/False.
         Ví dụ: `ctx.wait_url("/checkout")`"""
+        self._settle(account)
         page = self._pg(account)
         regex = pattern if isinstance(pattern, re.Pattern) else re.compile(re.escape(pattern))
         try:
             page.wait_for_url(regex, timeout=seconds * 1000)
-            return True
         except Exception:  # noqa: BLE001
             return False
+        self._confirm(account)
+        return True
 
     # == Đọc trên trang ==
     def field_value(self, label, *, seconds=10, account=None):
         """Chữ đang có trong ô nhập. Ô mật khẩu: dùng `field_length` để không lấy nội dung.
         Ví dụ: `ctx.field_value("Email") == "khach@vi-du.test"`"""
+        self._settle(account)
         return self.field(label, seconds=seconds, account=account).input_value()
 
     def field_length(self, label, *, seconds=10, account=None):
         """Số ký tự trong ô (dùng cho ô mật khẩu: biết còn nội dung mà không đọc nội dung).
         Ví dụ: `ctx.field_length("Mật khẩu") > 0`"""
+        self._settle(account)
         return len(self.field(label, seconds=seconds, account=account).input_value())
 
     def field_type(self, label, *, seconds=10, account=None):
         """Thuộc tính type của ô ('password' khi đang ẩn, 'text' khi bấm Hiện).
         Ví dụ: `ctx.field_type("Mật khẩu") == "password"`"""
+        self._settle(account)
         return self.field(label, seconds=seconds, account=account).get_attribute("type")
 
     def field_attr(self, label, name, *, seconds=10, account=None):
         """Một thuộc tính của ô (maxlength, required, readonly, disabled, min, max…); None nếu không có.
         Ví dụ: `ctx.field_attr("Họ tên", "maxlength") == "50"`"""
+        self._settle(account)
         return self.field(label, seconds=seconds, account=account).get_attribute(name)
 
     def field_error(self, label, *, seconds=10, account=None):
         """Chữ báo lỗi gắn với ô (dòng lỗi dưới ô); '' khi có chỗ báo lỗi nhưng đang trống; None khi không xác định được chỗ báo lỗi của ô. Dùng `check_field_error` để kiểm.
         Ví dụ: `ctx.field_error("Email")`"""
+        self._settle(account)
         return self.field(label, seconds=seconds, account=account).evaluate(_JS_FIELD_ERROR)
 
     def field_native_error(self, label, *, seconds=10, account=None):
         """Thông báo kiểm của chính trình duyệt (bong bóng 'Please fill out this field' của ô required/type=email…), chỉ có ý nghĩa sau khi đã bấm gửi form. '' nếu ô hợp lệ.
         Ví dụ: `ctx.field_native_error("Email") != ""`"""
+        self._settle(account)
         return self.field(label, seconds=seconds, account=account).evaluate("e => e.validationMessage || ''")
 
     def is_enabled(self, name, *, seconds=10, account=None):
         """Nút đang bấm được không (False khi bị làm mờ/vô hiệu).
         Ví dụ: `ctx.is_enabled("Đặt hàng")`"""
+        self._settle(account)
         return self.button(name, seconds=seconds, account=account).is_enabled()
 
     def read_table(self, which=0, *, seconds=10, account=None):
         """Đọc bảng đang hiện thành danh sách dòng {tên cột: chữ trong ô}; `which` là số thứ tự bảng (từ 0) hoặc một chữ có trong bảng.
         Ví dụ: `dong = ctx.read_table("Mã đơn")` rồi `dong[0]["Trạng thái"]`"""
+        self._settle(account)
         page = self._pg(account)
         deadline = time.monotonic() + seconds
         while True:
@@ -592,6 +661,7 @@ class WebActions:
     def table_column(self, which, column, *, seconds=10, account=None):
         """Mọi ô của một cột trong bảng (theo thứ tự dòng). Không có cột đó → Không kết luận (kèm tên các cột có thật).
         Ví dụ: `ctx.table_column("Mã đơn", "Trạng thái")`"""
+        self._settle(account)
         rows = self.read_table(which, seconds=seconds, account=account)
         if rows and column not in rows[0]:
             raise PreconditionNotMet(f"Bảng không có cột '{column}'. Các cột: {', '.join(rows[0])}")
@@ -617,6 +687,7 @@ class WebActions:
     def read_messages(self, account=None):
         """Các thông báo đang hiện lúc này (vùng alert/status, toast, snackbar…), mỗi thông báo một chuỗi. Toast chớp nhanh: dùng `watch_messages`.
         Ví dụ: `"Đã lưu" in " ".join(ctx.read_messages())`"""
+        self._settle(account)
         return self._eval(account, _JS_MESSAGES, _MESSAGE_SELECTOR)
 
     def watch_messages(self, account=None):
@@ -631,15 +702,48 @@ class WebActions:
         page.evaluate(script)
         return seen
 
+    def watch_texts(self, texts, account=None):
+        """Bắt đầu ghi mỗi lần một chữ trong `texts` hiện ra trên trang (kể cả chữ chỉ hiện chốc lát như "Đang tải…",
+        kể cả sau khi tải lại trang); trả danh sách tự cập nhật, mỗi lần hiện thêm một phần tử. Kiểm bằng `check_seen`.
+        Ví dụ: `tw = ctx.watch_texts(["Loading your store…"])` … `ctx.reload()` … `ctx.check_seen("Loading your store…", tw, "Bước 3")`"""
+        page = self._pg(account)
+        seen = []
+        name = f"__sunnyText{id(seen)}"
+        page.expose_function(name, lambda text: seen.append(text))
+        script = f"({_JS_WATCH_TEXTS})({json.dumps([name, list(texts)])})"
+        page.add_init_script(script)
+        page.evaluate(script)
+        return seen
+
+    def watch_button(self, name, *, exact=False, seconds=10, account=None):
+        """Bắt đầu ghi mọi trạng thái của nút `name` từ giờ (chữ trên nút, có bị vô hiệu không), kể cả trạng thái chỉ có chốc lát
+        như "Đang lưu…"; trả danh sách tự cập nhật các {"text", "disabled"}. Kiểm chữ bằng `check_seen("…", [s["text"] for s in nut])`.
+        Ví dụ: `nut = ctx.watch_button("Sign in")` … bấm … `any(s["disabled"] for s in nut)`"""
+        page = self._pg(account)
+        target = self.button(name, exact=exact, seconds=seconds, account=account)
+        states = []
+        fn = f"__sunnyBtn{id(states)}"
+        page.expose_function(fn, lambda state: states.append(state))
+        target.evaluate(_JS_WATCH_BUTTON, fn)
+        return states
+
     # == Kiểm (ghi ý kiểm vào kết quả ca) ==
-    def _record(self, main, title, passed, note="", mark_text=None, account=None, error_note=""):
-        (self.check_main if main else self.check_minor)(title, passed, note=note, mark_text=mark_text,
-                                                        account=account if isinstance(account, str) else None, error_note=error_note)
+    def _record(self, main, title, passed, note="", mark_text=None, account=None, error_note="", expected=None, seen=None):
+        page = None
+        try:
+            page = self._pg(account)
+        except Exception:  # noqa: BLE001  (không có trang: ý kiểm không cần ảnh)
+            pass
+        self._add_check("main" if main else "minor", title, passed, note, mark_text, account if isinstance(account, str) else None,
+                        error_note, expected, seen, page=page)
         return bool(passed)
 
-    def check_text(self, text, step="", *, main=True, absent=False, match=None, seconds=5, title=None, error_note=None, account=None):
+    def check_text(self, text, step="", *, main=True, absent=False, match=None, seconds=5, title=None, error_note=None, account=None,
+                   brief=False):
         """Kiểm chữ `text` CÓ hiện (phân biệt hoa thường) hoặc `absent=True`: KHÔNG còn hiện (không phân biệt hoa thường); tự đặt tên ý, khoanh chữ, câu lỗi. `match`: xem `has_text`. Trả True/False.
-        Ví dụ: `ctx.check_text("Email or password is incorrect.", "Bước 5")`"""
+        Chữ đã hiện sau thao tác rồi tự ẩn trước lúc kiểm: `brief=True` (thông báo chớp nhanh, toast) thì tính là đã hiện;
+        không ghi `brief` thì Không kết luận (không biết chữ đó phải hiện lâu hay chỉ chốc lát).
+        Ví dụ: `ctx.check_text("Email or password is incorrect.", "Bước 5")`, `ctx.check_text("Đã lưu", "Bước 4", brief=True)`"""
         prefix = f"{step}: " if step else ""
         where = _where(step)
         note = ""
@@ -647,20 +751,68 @@ class WebActions:
             ok = self.wait_text_gone(text, seconds, match=match or "loose", account=account)
             title = title or f"{prefix}không còn hiện “{text}”"
             error_note = error_note if error_note is not None else f"{where}vẫn hiện “{text}”, đáng ra không có."
+            expected = f"không hiện “{text}”"
+            if not ok:
+                seen = f"vẫn hiện “{text}” sau {seconds} giây"
+            elif self._confirmed_now(account):
+                seen = (f"không thấy “{text}”; đã đợi trang xử lý xong việc do thao tác gây ra, và trước đó đã thấy dấu hiệu "
+                        "trang phản hồi thao tác này")
+            else:
+                seen = (f"không thấy “{text}” sau khi trang xử lý xong việc do thao tác gây ra; CHƯA có dấu hiệu nào (chữ hiện, "
+                        "địa chỉ đổi) xác nhận trang đã phản hồi thao tác vừa rồi: nếu trang hẹn giờ mới hiện chữ thì ý này có thể Đạt quá sớm")
+                note = "Chưa có dấu hiệu trang đã phản hồi: thêm một ý kiểm CÓ hiện trước ý này"
         else:
             ok = self.has_text(text, seconds, match=match or "contains", account=account)
             title = title or f"{prefix}hiện “{text}”"
             error_note = error_note if error_note is not None else f"{where}không thấy “{text}”."
+            expected, seen = f"hiện “{text}”", (f"có “{text}”" if ok else f"không thấy “{text}” sau {seconds} giây")
+            if not ok and self._appeared_then_hid(text, match or "contains", account):
+                if not brief:
+                    raise PreconditionNotMet(f"{title}: “{text}” có hiện sau thao tác vừa rồi nhưng đã tự ẩn trước lúc kiểm. Thông báo "
+                                             "chớp nhanh (toast) thì ghi brief=True; chữ phải hiện lâu thì đây có thể là lỗi: xem video rồi quyết định")
+                ok = True
+                self._confirm(account)
+                seen = f"“{text}” đã hiện sau thao tác rồi tự ẩn trước lúc kiểm (thông báo chớp nhanh)"
             if not ok and self.has_text(text, 0.3, match="loose", account=account):
                 note = "Có chữ gần giống nhưng khác hoa thường hoặc khác nguyên văn"
-        return self._record(main, title, ok, note=note, mark_text=text, account=account, error_note=error_note)
+                seen += " (có chữ gần giống: khác hoa thường hoặc khác nguyên văn)"
+        return self._record(main, title, ok, note=note, mark_text=text, account=account, error_note=error_note, expected=expected, seen=seen)
+
+    def check_seen(self, text, watched, step="", *, main=True, seconds=5, title=None, error_note=None, account=None):
+        """Kiểm chữ `text` ĐÃ TỪNG hiện (phân biệt hoa thường) trong danh sách đang ghi (`watch_texts`, `watch_messages`, hoặc chữ của
+        `watch_button`), kể cả chỉ hiện chốc lát. Đợi trang xử lý xong (tối đa `seconds` nữa nếu chưa thấy). Trả True/False.
+        Ví dụ: `ctx.check_seen("You have been signed out.", tb, "Bước 3")`"""
+        prefix = f"{step}: " if step else ""
+        self._settle(account)
+        deadline = time.monotonic() + seconds
+        while not any(text in str(w) for w in watched) and time.monotonic() < deadline:
+            self._pg(account).wait_for_timeout(100)
+        ok = any(text in str(w) for w in watched)
+        if ok:
+            self._confirm(account)
+        shown = "; ".join(dict.fromkeys(str(w) for w in watched))[:300] or "(không ghi được chữ nào)"
+        return self._record(main, title or f"{prefix}có lúc hiện “{text}”", ok, mark_text=text, account=account,
+                            error_note=error_note if error_note is not None else f"{_where(step)}không lúc nào thấy “{text}”.",
+                            expected=f"có lúc hiện “{text}” (kể cả chỉ chốc lát)",
+                            seen=(f"đã hiện “{text}”" if ok else f"không lúc nào thấy “{text}”; chữ đã ghi được: {shown}"))
+
+    def _appeared_then_hid(self, text, match, account):
+        """Chữ `text` đã hiện trên màn hình kể từ thao tác thật gần nhất (dù giờ đã ẩn)."""
+        shown = watch.shown_since_action(self._pg(account))
+        if match == "loose":
+            return any(text.lower() in s.lower() for s in shown)
+        if match == "exact":
+            return any(s == text for s in shown)
+        return any(text in s for s in shown)
 
     def check_texts(self, texts, title, *, main=True, match="contains", seconds=5, account=None):
         """Kiểm mọi chữ trong `texts` đều hiện (phân biệt hoa thường); ghi chú chữ nào thiếu. Trả True/False.
         Ví dụ: `ctx.check_texts(["Shop", "My orders", "Bag"], "Bước 4: có đủ mục menu", main=False)`"""
-        missing = [t for t in texts if not self.has_text(t, seconds, match=match, account=account)]
+        missing = [t for t in texts if not self.has_text(t, seconds, match=match, account=account)]   # chữ hiện → has_text tự ghi dấu hiệu
         return self._record(main, title, not missing, note=f"Thiếu: {', '.join(missing)}" if missing else "",
-                            mark_text=[t for t in texts if t not in missing] or None, account=account)
+                            mark_text=[t for t in texts if t not in missing] or None, account=account,
+                            expected="hiện đủ: " + ", ".join(f"“{t}”" for t in texts),
+                            seen=("thiếu: " + ", ".join(f"“{t}”" for t in missing)) if missing else "có đủ")
 
     def check_visible(self, kind, name, title, *, main=True, seconds=5, account=None):
         """Kiểm có một ô nhập (`kind`='field'), nút/tab/liên kết/ô chọn ('button') hoặc chữ ('text') tên `name` đang hiện. Trả True/False.
@@ -671,11 +823,13 @@ class WebActions:
         try:
             finders[kind](name, seconds=seconds, account=account)
             ok, note = True, ""
+            self._confirm(account)
         except AmbiguousTarget:
             ok, note = True, "Có nhiều phần tử cùng tên đang hiện"
         except WaitTimeout:
             ok, note = False, f"Không thấy {kind} '{name}' sau {seconds} giây"
-        return self._record(main, title, ok, note=note, account=account)
+        return self._record(main, title, ok, note=note, account=account, expected=f"có {kind} “{name}” đang hiện",
+                            seen=note or f"có {kind} “{name}”")
 
     def check_field_error(self, label, expected, step="", *, main=True, seconds=5, account=None):
         """Kiểm dòng lỗi gắn với ô `label` đúng nguyên văn `expected` ('' = không có lỗi). Không gắn được lỗi với ô mà chữ lỗi vẫn hiện chỗ khác → Không kết luận.
@@ -687,21 +841,23 @@ class WebActions:
         actual = self.field_error(label, seconds=seconds, account=account)
         if actual is None:
             if not expected:
-                return self._record(main, title, True, note="Không thấy chỗ báo lỗi nào gắn với ô", account=account)
+                return self._record(main, title, True, note="Không thấy chỗ báo lỗi nào gắn với ô", account=account,
+                                    expected="ô không báo lỗi", seen="không có chỗ báo lỗi nào gắn với ô")
             if self.has_text(expected, 0.3, account=account):
                 raise PreconditionNotMet(f"Thấy chữ “{expected}” trên trang nhưng không xác định được nó thuộc ô '{label}' "
                                          "(trang không gắn lỗi với ô): kiểm bằng check_text hoặc tìm trong vùng của ô")
             actual = ""
         return self._record(main, title, actual == expected, note="" if actual == expected else f"Mong đợi: {expected!r}; thực tế: {actual!r}",
                             mark_text=expected or None, account=account,
-                            error_note=f"{_where(step)}ô {label} báo {actual!r}, đáng ra {expected!r}.")
+                            error_note=f"{_where(step)}ô {label} báo {actual!r}, đáng ra {expected!r}.",
+                            expected=f"ô {label} báo {expected!r}" if expected else f"ô {label} không báo lỗi", seen=f"ô {label} báo {actual!r}")
 
     def check_equal(self, title, actual, expected, *, main=True, mark_text=None, error_note="", account=None):
         """Kiểm `actual == expected` (đúng cả kiểu: '5' khác 5), tự ghi chú 'mong đợi … / thực tế …'. Trả True/False.
         Ví dụ: `ctx.check_equal("Bước 5: ô email giữ chữ vừa nhập", ctx.field_value("Email"), "a@b.test")`"""
         ok = actual == expected and type(actual) is type(expected)
         return self._record(main, title, ok, note="" if ok else f"Mong đợi: {expected!r}; thực tế: {actual!r}",
-                            mark_text=mark_text, account=account, error_note=error_note)
+                            mark_text=mark_text, account=account, error_note=error_note, expected=repr(expected), seen=repr(actual))
 
     def check_all(self, title, items, predicate, *, main=True, allow_empty=False, describe=repr):
         """Kiểm MỌI phần tử của `items` thỏa `predicate`; ghi chú tới 5 phần tử sai. Danh sách rỗng → Không kết luận (trừ `allow_empty=True`), vì "mọi dòng đều đúng" trên danh sách rỗng là vô nghĩa.
@@ -710,7 +866,9 @@ class WebActions:
         if not items and not allow_empty:
             raise PreconditionNotMet(f"{title}: danh sách rỗng nên không kiểm được (nếu rỗng là đúng thì ghi allow_empty=True)")
         wrong = [describe(x) for x in items if not predicate(x)]
-        return self._record(main, title, not wrong, note=f"{len(wrong)}/{len(items)} sai: {'; '.join(wrong[:5])}" if wrong else f"{len(items)} phần tử")
+        return self._record(main, title, not wrong, note=f"{len(wrong)}/{len(items)} sai: {'; '.join(wrong[:5])}" if wrong else f"{len(items)} phần tử",
+                            expected=f"mọi phần tử đúng điều kiện ({len(items)} phần tử)",
+                            seen=f"{len(wrong)}/{len(items)} sai, ví dụ: {'; '.join(wrong[:5])}" if wrong else f"cả {len(items)} phần tử đều đúng")
 
     def check_sorted(self, title, values, *, key=None, reverse=False, main=True):
         """Kiểm `values` đã sắp xếp (tăng dần, hoặc `reverse=True` giảm dần) theo `key` (ví dụ `lambda t: to_number(t, decimal=",")`). Ít hơn 2 giá trị → Không kết luận.
@@ -720,4 +878,6 @@ class WebActions:
             raise PreconditionNotMet(f"{title}: cần ít nhất 2 giá trị để kiểm thứ tự, đang có {len(values)}")
         keys = [key(v) if key else v for v in values]
         bad = next((i for i in range(1, len(keys)) if (keys[i] > keys[i - 1] if reverse else keys[i] < keys[i - 1])), None)
-        return self._record(main, title, bad is None, note="" if bad is None else f"Sai thứ tự ở vị trí {bad}: {values[bad - 1]!r} rồi {values[bad]!r}")
+        return self._record(main, title, bad is None, note="" if bad is None else f"Sai thứ tự ở vị trí {bad}: {values[bad - 1]!r} rồi {values[bad]!r}",
+                            expected=f"{len(values)} giá trị xếp {'giảm' if reverse else 'tăng'} dần",
+                            seen="đúng thứ tự" if bad is None else f"sai ở vị trí {bad}: {values[bad - 1]!r} rồi {values[bad]!r}")

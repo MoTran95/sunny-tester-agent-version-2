@@ -2,9 +2,11 @@
 
 Runs only on localhost with fake accounts; never touches the real system under test.
 """
+import base64
 import json
 import socket
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -134,16 +136,78 @@ document.getElementById('t2').onclick = () => { document.getElementById('t1').se
 load();
 </script>"""
 
-# Form đăng nhập hiện sẵn; trang tự hỏi /api/me, nghe "chưa đăng nhập" thì 300 ms sau dọn ô mật khẩu (như nhiều trang thật).
-# ?always: dọn ô mật khẩu mỗi lần có chữ gõ vào (để thử nhánh thư viện dừng, không gửi).
+# Form đăng nhập hiện sẵn; trang tự hỏi /api/me (trả lời chậm), đọc thân trả lời, nghe "chưa đăng nhập" thì dọn ô mật khẩu
+# (giống trang staging). Script đợi trang khởi động xong mới gõ nên không bị xóa.
+# Thư viện chỉ gõ, bấm một lần và ghi lại điều thấy được; các biến thể là những điều trang có thể làm:
+# ?always: dọn ô mật khẩu mỗi lần có chữ gõ vào (trang không gửi gì).
+# ?plain: không tự dọn form lúc khởi động.
+# ?hover1: lần đầu chuột rê lên nút, trang xóa ô mật khẩu (xóa sau khi gõ, trước khi bấm).
+# ?once: lần bấm đầu trang xóa ô mật khẩu và không gửi (xóa sau cú bấm).
+# ?double: mỗi lần bấm trang gửi HAI yêu cầu đăng nhập.
+# ?swap: trang thêm chữ vào mật khẩu trước khi gửi: máy chủ trả 401.
+# ?hash: trang mã hóa mật khẩu (base64) trước khi gửi: máy chủ giả giải mã, trả 200.
+# ?trim: trang cắt khoảng trắng đầu cuối mật khẩu trước khi gửi.
+# ?blank: bấm xong trang xóa ô rồi gửi bản mã hóa của ô trống.
+# ?early: bấm nút thường (không submit form) gửi bằng hàm fetch giữ từ lúc tải.
+# ?silent: bấm xong trang không gửi gì.
+# Trang phản hồi chậm sau thao tác: kiểm quá sớm sẽ ra Đạt sai. "Lưu" đợi máy chủ trả lời chậm rồi mới báo lỗi;
+# ô "Tìm" đợi ngừng gõ 400 ms (hẹn giờ) rồi mới hỏi máy chủ và lọc danh sách. ?poll: trang tự hỏi máy chủ đều đặn (không được làm script đợi mãi).
+SLOW_PAGE = """<!doctype html><meta charset=utf-8><title>Chậm</title>
+<h1>Trang chậm</h1><button id=save>Lưu</button><div id=msg></div>
+<div id=secret-box style="position:fixed;left:400px;top:10px;width:120px;height:40px;background:#00c000">mẫu bí mật</div>
+<label>Tìm <input id=q></label><ul id=list></ul>
+<button id=send>Gửi</button><p id=loading>Đang tải…</p>
+<script>
+// Lúc mở trang: chữ "Đang tải…" chỉ hiện tới khi máy chủ trả lời (chữ chớp nhanh, cũng hiện lại khi tải lại trang)
+fetch('/api/me?slow').then(r => r.json()).then(() => document.getElementById('loading').remove());
+// Nút Gửi: bị vô hiệu và đổi chữ "Đang gửi…" trong lúc chờ máy chủ, rồi hiện toast "Đã gửi" chỉ 0,3 giây
+document.getElementById('send').onclick = async (e) => {
+  const b = e.target; b.disabled = true; b.textContent = 'Đang gửi…';
+  const r = await fetch('/api/me?slow'); await r.json();
+  b.disabled = false; b.textContent = 'Gửi';
+  const t = document.createElement('p'); t.setAttribute('role', 'status'); t.textContent = 'Đã gửi'; document.body.append(t);
+  setTimeout(() => t.remove(), 300);
+};
+const all = ['Bút bi', 'Vở', 'Thước'];
+const show = q => { document.getElementById('list').innerHTML = all.filter(x => x.includes(q)).map(x => '<li>' + x + '</li>').join(''); };
+show('');
+document.getElementById('save').onclick = async () => {
+  const r = await fetch('/api/me?slow'); await r.json();
+  document.getElementById('msg').innerHTML = '<p role=alert>Lỗi lưu</p>';
+};
+let t;
+document.getElementById('q').addEventListener('input', e => {
+  clearTimeout(t);
+  t = setTimeout(async () => { const r = await fetch('/api/me?slow'); await r.text(); show(e.target.value); }, 400);
+});
+if (location.search.includes('poll')) setInterval(() => fetch('/api/me'), 150);
+</script>"""
+
 RESET_PAGE = """<!doctype html><meta charset=utf-8><title>Reset</title>
 <form id=f><label>Tên đăng nhập *<input name=u></label><label>Mật khẩu *<input type=password name=p id=p></label><button type=submit>Đăng nhập</button></form>
 <script>
 const f = document.getElementById('f'), p = document.getElementById('p');
 if (location.search.includes('always')) p.addEventListener('input', () => { p.value = ''; });
-fetch('/api/me').then(r => { if (r.status !== 200) setTimeout(() => { p.value = ''; }, 300); });
-f.onsubmit = async (e) => { e.preventDefault(); if (!p.value) return;
-  const r = await fetch('/api/auth/sign-in', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({employeeId: f.u.value, password: p.value})});
+if (!location.search.includes('plain')) (async () => { const r = await fetch('/api/me?slow'); await r.json(); if (r.status !== 200) p.value = ''; })();
+let hovered = false;
+if (location.search.includes('hover1')) f.querySelector('button').addEventListener('mouseover', () => { if (!hovered) { hovered = true; p.value = ''; } });
+let clicks = 0;
+const q = location.search;
+const fetchEarly = window.fetch.bind(window);
+const send = (pw, how) => (how === 'early' ? fetchEarly : fetch)('/api/auth/sign-in', {method: 'POST', headers: {'content-type': 'application/json'},
+  body: JSON.stringify(how ? {employeeId: f.u.value, passwordB64: btoa(pw)} : {employeeId: f.u.value, password: pw})});
+if (q.includes('early')) { const b = f.querySelector('button'); b.type = 'button';
+  b.onclick = async () => { const r = await send(p.value, 'early'); if (r.status === 200) location.href = '/'; }; }
+f.onsubmit = async (e) => { e.preventDefault(); clicks++;
+  if (q.includes('hash') || q.includes('blank')) {
+    if (q.includes('blank')) p.value = '';
+    const r = await send(p.value, 'b64').catch(() => ({status: 0})); if (r.status === 200) location.href = '/'; return; }
+  if (q.includes('silent')) return;
+  if (q.includes('once') && clicks === 1) { p.value = ''; return; }
+  if (!p.value) return;
+  const pw = q.includes('swap') ? p.value + 'x' : q.includes('trim') ? p.value.trim() : p.value;
+  if (q.includes('double')) send(pw).catch(() => {});
+  const r = await send(pw).catch(() => ({status: 0}));
   if (r.status === 200) location.href = '/'; };
 </script>"""
 
@@ -153,6 +217,7 @@ FRAME_PAGE = """<!doctype html><meta charset=utf-8><label>Số thẻ thử <inpu
 
 class Handler(BaseHTTPRequestHandler):
     sessions = set()
+    sign_in_count = 0   # số yêu cầu đăng nhập máy chủ giả đã nhận (bài tự kiểm so)
 
     def log_message(self, *args):
         pass
@@ -173,7 +238,9 @@ class Handler(BaseHTTPRequestHandler):
         return None
 
     def do_GET(self):
-        if self.path == "/api/me":
+        if self.path in ("/api/me", "/api/me?slow"):
+            if self.path.endswith("?slow"):
+                time.sleep(0.6)   # trả lời chậm: script gõ ngay khi form hiện sẽ bị trang xóa chữ (lỗi cũ trên staging)
             sid = self._sid()
             if sid in Handler.sessions:
                 self._send(200, json.dumps({"employeeId": sid.split(".")[0], "role": "FAKE"}).encode())
@@ -206,6 +273,8 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write("id,name\n1,Bút bi\n".encode("utf-8"))
         elif self.path.startswith("/lab"):
             self._send(200, LAB_PAGE.encode("utf-8"), "text/html; charset=utf-8")
+        elif self.path.startswith("/slow"):
+            self._send(200, SLOW_PAGE.encode("utf-8"), "text/html; charset=utf-8")
         elif self.path.startswith("/reset-form"):
             self._send(200, RESET_PAGE.encode("utf-8"), "text/html; charset=utf-8")
         elif self.path.startswith("/frame"):
@@ -230,7 +299,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
         if self.path == "/api/auth/sign-in":
+            Handler.sign_in_count += 1
             data = json.loads(body or b"{}")
+            if "passwordB64" in data:   # trang giả mã hóa mật khẩu trước khi gửi
+                data["password"] = base64.b64decode(data["passwordB64"]).decode("utf-8")
             if ACCOUNTS.get(data.get("employeeId")) == data.get("password"):
                 sid = f"{data['employeeId']}.{len(Handler.sessions)}"
                 Handler.sessions.add(sid)

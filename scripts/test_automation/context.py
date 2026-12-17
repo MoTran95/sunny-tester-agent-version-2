@@ -6,7 +6,7 @@ import re
 import time
 from pathlib import Path
 
-from . import failure_counter, session
+from . import failure_counter, session, watch
 from .api import ApiActions
 from .errors import PreconditionNotMet, SessionExpired, WaitTimeout  # noqa: F401  (runner và script cũ nhập từ đây)
 from .results import Check
@@ -58,6 +58,11 @@ def _vary_password(password, variant):
     raise ValueError(f"variant không hợp lệ: {variant}")
 
 
+# Ô mật khẩu theo mọi dấu hiệu, vì nút "Hiện mật khẩu" đổi type thành text mà ô vẫn chứa mật khẩu.
+_SECRET_INPUTS = ("input[type=password], input[autocomplete$=password i], input[id*=password i], input[name*=password i], "
+                  "input[aria-label*=password i], input[aria-label*=\"mật khẩu\" i], input[placeholder*=password i], "
+                  "input[placeholder*=\"mật khẩu\" i]")
+
 class Context(WebActions, ApiActions):
     """`ctx` của script ca: phần lõi ở đây (đăng nhập, mở trang, chụp ảnh, ghi ý kiểm); hàm web ở `web.py`, hàm API ở `api.py`."""
     _warned_no_ffmpeg = False
@@ -95,6 +100,7 @@ class Context(WebActions, ApiActions):
                 raise SessionExpired(f"Chưa có phiên đã lưu của {account}")
             options["storage_state"] = str(f)
         context = self._browser.new_context(**options)
+        watch.install(context)
         if account and not session.is_session_valid(self.cfg, context):
             context.close()
             raise SessionExpired(f"Phiên của {account} đã hết hạn")
@@ -109,12 +115,12 @@ class Context(WebActions, ApiActions):
             options.pop("record_video_dir", None)
             options.pop("record_video_size", None)
             context = self._browser.new_context(**options)
+            watch.install(context)
             page = context.new_page()
             if not Context._warned_no_ffmpeg:
                 Context._warned_no_ffmpeg = True
                 print("  (chưa cài ffmpeg cho Playwright nên không quay video; cài bằng: python -m playwright install ffmpeg)")
         self._pages[account] = page
-        self._track_network(page)   # để wait_settled thấy cả yêu cầu bắt đầu trước khi gọi nó
         page.on("response", lambda r: self._responses.append(r) if r.request.resource_type in ("fetch", "xhr") else None)
         if self._record_video:
             self._videos.append((account, page.video))
@@ -133,7 +139,7 @@ class Context(WebActions, ApiActions):
         if self.cfg.login_mode == "manual":
             raise PreconditionNotMet("Dự án đăng nhập tay (login.mode = manual): người test chạy auto_login.py --manual trước, ca dùng phiên đã lưu (khai accounts)")
         username, password = self.cfg.get_credentials(account)
-        ok, description = session.login_once(self.page_for(page_key), self.cfg, username, password)
+        ok, description = session.login_once(self.page_for(page_key), self.cfg, username, password, notes=self._result.notes)
         if not ok:
             raise PreconditionNotMet(f"Đăng nhập {account} không thành công ({description})")
 
@@ -148,10 +154,11 @@ class Context(WebActions, ApiActions):
             raise PreconditionNotMet(blocked[0].upper() + blocked[1:] + ": chờ rồi chạy lại")
         username, password = self.cfg.get_credentials(account)
         context = self._browser.new_context()
+        watch.install(context)
         try:
             page = context.new_page()
             page.goto(self.cfg.url + "/", wait_until="domcontentloaded")
-            ok, description = session.login_once(page, self.cfg, username, password)
+            ok, description = session.login_once(page, self.cfg, username, password, notes=self._result.notes)
         finally:
             context.close()
         if not ok:
@@ -166,6 +173,9 @@ class Context(WebActions, ApiActions):
         - `via`: "button" | "enter_in_id" | "enter_in_password".
         - `expect_success=False`: lần cố ý nhập sai. Thư viện từ chối (không kết luận ca) khi vượt trần liên tiếp của bộ đếm,
           đang bị chặn, hoặc vượt `wrong_attempts` khai trong CASE_INFO.
+        - Làm như tester: đợi trang sẵn sàng, gõ, bấm một lần; không gõ lại, không chặn hay sửa yêu cầu của trang.
+          Điều thấy được (trang xóa/đổi chữ đã gõ, thông báo trang hiện, trang gửi nhiều lần) ghi vào lưu ý của ca.
+          Trang đã gửi mà chưa thấy trả lời: Không kết luận, không đoán mã trả về.
         Mật khẩu không bao giờ được in ra.
         """
         if not expect_success:
@@ -179,31 +189,26 @@ class Context(WebActions, ApiActions):
             password = _vary_password(password, variant)
         page = self.page_for(page_key)
         cfg = self.cfg
-        id_input, password_input = session.fill_login_form(page, cfg, username, password)
-        if not session.form_still_filled(id_input, password_input, username, password):
-            raise PreconditionNotMet("Trang tự xóa chữ vừa điền vào form đăng nhập hai lần liền; chưa gửi, không tính là lần sai")
-        button = page.get_by_role("button", name=re.compile("^(" + "|".join(re.escape(x) for x in cfg.button_labels) + ")$", re.I)).first
-
-        def is_login_request(r):
-            return r.request.method == "POST" and r.url.rstrip("/").endswith(cfg.login_api.rstrip("/"))
-
-        status = None
-        try:
-            with page.expect_response(is_login_request, timeout=10_000) as info:
-                if via == "button":
-                    button.click()
-                elif via == "enter_in_id":
-                    id_input.press("Enter")
-                else:
-                    password_input.press("Enter")
-            status = info.value.status
-        except Exception:  # noqa: BLE001  (không có yêu cầu nào gửi đi: kiểm phía trình duyệt chặn; không đếm)
-            status = None
-        if status is not None:
-            failure_counter.record(cfg, status)
-            if status in (400, 401):
+        sent = session.send_login_form(page, cfg, username, password, via=via, wait_ms=10_000)
+        for note in sent.notes:
+            if note not in self._result.notes:
+                self._result.notes.append(note)
+        for code in sent.statuses:
+            failure_counter.record(cfg, code)
+            if code in (400, 401):
                 self._failures_used += 1
+        if sent.outcome == "no_answer":
+            raise PreconditionNotMet(sent.notes[-1])
+        status = sent.status   # None: trang không gửi gì; điều trang hiện/làm nằm trong lưu ý của ca
         return status
+
+    def _collect_watch(self):
+        """Đưa điều người canh thấy trên các trang của ca (trang tự xóa/đổi chữ đã gõ, vẽ lại form) vào lưu ý kết quả ca.
+        Runner gọi trước khi đóng trang."""
+        for page in list(self._pages.values()):
+            for note in watch.notes_from(watch.take_events(page)):
+                if note not in self._result.notes:
+                    self._result.notes.append(note)
 
     def _collect_apis(self, limit=40):
         """Ghi vào kết quả ca các API trang đã gọi (mỗi phương thức + đường dẫn một lần): mã trả về, tên trường và kiểu JSON.
@@ -273,6 +278,7 @@ class Context(WebActions, ApiActions):
             self.page_for(account).get_by_text(plain).first.wait_for(state="visible", timeout=timeout_ms)
         except Exception as error:  # noqa: BLE001
             raise WaitTimeout(f"Chờ chữ '{plain}' quá {timeout_ms // 1000} giây ({type(error).__name__})") from error
+        self._confirm(account)
 
     def poll_until(self, fn, seconds=15, account=None):
         """Gọi ham() mỗi 0,5 giây tới khi trả giá trị đúng (hoặc hết `giay`); trả giá trị cuối cùng.
@@ -298,8 +304,8 @@ class Context(WebActions, ApiActions):
         self.cfg.screenshots_dir.mkdir(parents=True, exist_ok=True)
         f = self.cfg.screenshots_dir / f"{self._image_prefix}-{title}-{time.strftime('%Y%m%d-%H%M%S')}.png"
         page = self._pg(account)
-        masks = [page.locator(t) if isinstance(t, str) else t for t in _as_list(hide)] if hide is not None else []
-        page.screenshot(path=str(f), mask=masks) if masks else page.screenshot(path=str(f))
+        extra = [page.locator(t) if isinstance(t, str) else t for t in _as_list(hide)] if hide is not None else []
+        page.screenshot(path=str(f), mask=self._masks(page) + extra)
         path = str(f.relative_to(self.cfg.screenshots_dir.parents[2]))
         self._result.images.append(path)
         return path
@@ -320,14 +326,44 @@ class Context(WebActions, ApiActions):
             raise PreconditionNotMet(f"Điều kiện trước chưa đúng: {title}")
 
     # --- kiểm tra ---
-    def check_main(self, title, passed, note="", mark_text=None, account=None, error_note=""):
-        """Ý chính: sai là Không đạt. `mark_text`: chữ trên trang (hoặc danh sách chữ) sẽ được TÔ ĐỎ trong ảnh bằng chứng khi ý này sai.
-        `error_note`: câu mô tả lỗi ở bước nào, in dưới ảnh đó (ví dụ "Lỗi ở bước 5: thanh điều hướng hiện chữ DEFAULT, đáng ra không có")."""
-        self._result.checks.append(Check("main", title, bool(passed), note, _as_list(mark_text), (account or "").upper(), error_note))
+    def _masks(self, page):
+        """Vùng luôn che trong ảnh: ô mật khẩu (kể cả lúc đang bấm Hiện mật khẩu, type đã đổi thành text) và các vùng dự án khai
+        ở `screenshot_hide`."""
+        return [page.locator(_SECRET_INPUTS)] + [page.locator(sel) for sel in self.cfg.screenshot_hide]
 
-    def check_minor(self, title, passed, note="", mark_text=None, account=None, error_note=""):
-        """Ý phụ: sai chỉ ghi nhận, kết luận 'Đạt kèm ý phụ sai'. `mark_text`: như check_main."""
-        self._result.checks.append(Check("minor", title, bool(passed), note, _as_list(mark_text), (account or "").upper(), error_note))
+    def check_main(self, title, passed, note="", mark_text=None, account=None, error_note="", expected=None, seen=None):
+        """Ý chính: sai là Không đạt. `mark_text`: chữ trên trang (hoặc danh sách chữ) sẽ được TÔ ĐỎ trong ảnh bằng chứng khi ý này sai.
+        `error_note`: câu mô tả lỗi ở bước nào, in dưới ảnh đó (ví dụ "Lỗi ở bước 5: thanh điều hướng hiện chữ DEFAULT, đáng ra không có").
+        `expected`, `seen`: mong đợi gì và thấy gì (các hàm check_* tự ghi; tự viết check_main thì nên ghi, để người đọc kết quả
+        tự đối chiếu được). Ý sai thì chụp ảnh trang ngay lúc đó."""
+        self._add_check("main", title, passed, note, mark_text, account, error_note, expected, seen)
+
+    def check_minor(self, title, passed, note="", mark_text=None, account=None, error_note="", expected=None, seen=None):
+        """Ý phụ: sai chỉ ghi nhận, kết luận 'Đạt kèm ý phụ sai'. Tham số như check_main."""
+        self._add_check("minor", title, passed, note, mark_text, account, error_note, expected, seen)
+
+    def _add_check(self, kind, title, passed, note, mark_text, account, error_note, expected, seen, page=None):
+        check = Check(kind, title, bool(passed), note, _as_list(mark_text), (account or "").upper(), error_note,
+                      "" if expected is None else str(expected), "" if seen is None else str(seen))
+        self._result.checks.append(check)
+        if not check.passed:
+            check.image = self._failure_image(page if page is not None else self._pages.get(check.account or self._default_key()))
+
+    def _default_key(self):
+        return (self._accounts[0] if self._accounts else "").upper()
+
+    def _failure_image(self, page):
+        """Chụp trang ngay lúc một ý kiểm sai (trước khi script làm bước sau). Không có trang (ý kiểm API) thì không chụp."""
+        if page is None or page.is_closed():
+            return ""
+        try:
+            self.cfg.screenshots_dir.mkdir(parents=True, exist_ok=True)
+            n = sum(1 for k in self._result.checks if not k.passed)
+            f = self.cfg.screenshots_dir / f"{self._image_prefix}-khong-dat-{n}-{time.strftime('%Y%m%d-%H%M%S')}.png"
+            page.screenshot(path=str(f), mask=self._masks(page))
+            return str(f.relative_to(self.cfg.screenshots_dir.parents[2]))
+        except Exception as error:  # noqa: BLE001  (không chụp được thì vẫn giữ kết luận, ghi rõ)
+            return f"(không chụp được: {type(error).__name__})"
 
     def capture_error_screenshots(self):
         """Chụp ảnh có khung quanh chữ đã kiểm (chỉ ý có khai `mark_text`), gọi sau khi script chạy xong:
@@ -352,7 +388,7 @@ class Context(WebActions, ApiActions):
                 continue  # không tìm thấy chữ trên trang: không chụp ảnh sai chỗ
             self.cfg.screenshots_dir.mkdir(parents=True, exist_ok=True)
             f = self.cfg.screenshots_dir / f"{self._image_prefix}-loi{('-' + account.lower()) if account else ''}-{stamp}.png"
-            pg.screenshot(path=str(f))
+            pg.screenshot(path=str(f), mask=self._masks(pg))
             pg.evaluate("() => document.querySelectorAll('.__loi__').forEach(e => e.remove())")
             path = str(f.relative_to(self.cfg.screenshots_dir.parents[2]))
             self._result.error_images.append(path)
@@ -369,6 +405,6 @@ class Context(WebActions, ApiActions):
                 continue
             self.cfg.screenshots_dir.mkdir(parents=True, exist_ok=True)
             f = self.cfg.screenshots_dir / f"{self._image_prefix}-kiem{('-' + account.lower()) if account else ''}-{stamp}.png"
-            pg.screenshot(path=str(f))
+            pg.screenshot(path=str(f), mask=self._masks(pg))
             pg.evaluate("() => document.querySelectorAll('.__loi__').forEach(e => e.remove())")
             self._result.images.append(str(f.relative_to(self.cfg.screenshots_dir.parents[2])))

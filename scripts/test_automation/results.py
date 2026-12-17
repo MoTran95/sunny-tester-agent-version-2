@@ -30,6 +30,9 @@ class Check:
     mark_text: list = field(default_factory=list)  # chữ trên trang cần tô đỏ khi ý này sai
     account: str = ""  # tài khoản/trang chứa chữ đó (rỗng = trang mặc định)
     error_note: str = ""  # câu mô tả lỗi ở bước nào, in dưới ảnh tô đỏ
+    expected: str = ""  # mong đợi gì (hàm kiểm tự ghi)
+    seen: str = ""  # thấy gì trên trang/câu trả lời lúc kiểm (hàm kiểm tự ghi)
+    image: str = ""  # ảnh chụp ĐÚNG LÚC ý này sai (trạng thái trang khi kiểm)
 
 
 @dataclass
@@ -73,6 +76,10 @@ def print_details(result):
             print(f"{label}:")
             for k in entries:
                 print(f"  [{'ĐẠT' if k.passed else 'KHÔNG ĐẠT'}] {k.title}" + (f" — {k.note}" if k.note else ""))
+                if k.expected or k.seen:
+                    print(f"      mong đợi: {k.expected or '(không ghi)'} · thấy: {k.seen or '(không ghi)'}")
+                if k.image:
+                    print(f"      ảnh lúc sai: {k.image}")
     for a in result.images:
         print(f"Ảnh: {a}")
     for a in result.videos:

@@ -7,6 +7,8 @@ An toàn (memories/pitfalls/dont-trigger-lockouts.md):
 """
 import re
 import time
+from dataclasses import dataclass, field
+from urllib.parse import urlparse
 
 from . import config, failure_counter
 
@@ -61,59 +63,114 @@ def session_status(browser, cfg, account):
         context.close()
 
 
-def fill_login_form(page, cfg, username, password):
-    """Điền ô tên đăng nhập và ô mật khẩu, chưa bấm gì. Trả (ô tên, ô mật khẩu).
-    Chờ trang yên mạng trước khi điền (tối đa 5 giây): nhiều trang mở ra tự hỏi máy chủ "đã đăng nhập chưa",
-    nghe "chưa" thì dọn form, xóa mất chữ vừa điền."""
+
+
+@dataclass
+class LoginSend:
+    """Điều thấy được sau một lần gõ form đăng nhập và bấm, như tester (người dùng chốt 2026-12-17: tester quan sát và
+    ghi lại, không chặn hay sửa gì của hệ thống).
+    - "answered": trang đã gửi yêu cầu đăng nhập và máy chủ trả lời; `statuses`: mã của mọi trả lời thấy được.
+    - "not_sent": bấm xong, trang không gửi yêu cầu đăng nhập nào (trang tự báo lỗi, xóa ô…: xem `notes`).
+    - "no_answer": trang đã gửi nhưng chưa thấy máy chủ trả lời.
+    `notes`: mọi điều thấy được để ghi vào kết quả ca (trang xóa/đổi chữ đã gõ, thông báo trang hiện, số lần trang gửi)."""
+    outcome: str
+    statuses: list = field(default_factory=list)
+    sent_count: int = 0
+    notes: list = field(default_factory=list)
+
+    @property
+    def status(self):
+        return self.statuses[0] if self.statuses else None
+
+
+_JS_PAGE_MESSAGES = """() => {
+  const visible = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+  const clean = s => (s || '').replace(/\\s+/g, ' ').trim();
+  const sel = '[role=alert],[aria-live],[aria-invalid=true],.error,.invalid-feedback,.field-error,.toast';
+  const els = [...document.querySelectorAll(sel)].filter(e => visible(e) && clean(e.innerText));
+  return [...new Set(els.map(e => clean(e.innerText).slice(0, 120)))];
+}"""
+
+
+def _page_messages(page):
     try:
-        page.wait_for_load_state("networkidle", timeout=5_000)
-    except Exception:  # noqa: BLE001  (trang gọi mạng liên tục thì không bao giờ yên: điền luôn, bước kiểm sau vẫn bắt)
-        pass
-    password_input = page.locator("input[type=password]").first
-    password_input.wait_for(state="visible", timeout=MAX_WAIT_MS)
-    id_input = page.get_by_label(re.compile("|".join(re.escape(x) for x in cfg.id_labels), re.I)).first
-    id_input.fill(username)
-    password_input.fill(password)
-    return id_input, password_input
+        return page.evaluate(_JS_PAGE_MESSAGES) or []
+    except Exception:  # noqa: BLE001  (trang đang chuyển: không đọc được)
+        return []
 
 
-def form_still_filled(id_input, password_input, username, password):
-    """Ngay trước khi bấm: chữ vừa điền còn trong ô không (trang có thể dọn form sau khi điền). Bị xóa thì điền lại
-    MỘT lần; vẫn bị xóa thì trả False để người gọi dừng, không gửi. Điền lại không phải một lần đăng nhập.
-    Ô tên chỉ so có chữ / trống, vì ô email của trình duyệt tự bỏ khoảng trắng đầu cuối."""
-    for attempt in range(2):
-        if password_input.input_value() == password and bool(id_input.input_value()) == bool(username):
-            return True
-        if attempt == 0:
-            id_input.fill(username)
-            password_input.fill(password)
-    return False
+def send_login_form(page, cfg, username, password, via="button", wait_ms=MAX_WAIT_MS):
+    """Làm như tester: đợi trang sẵn sàng, gõ tên và mật khẩu từng phím, bấm một lần, rồi nhìn và ghi lại điều xảy ra.
+    Không gõ lại, không bấm lại, không chặn hay sửa yêu cầu của trang. Trả `LoginSend`.
+    `wait_ms` chỉ là lúc thôi chờ trả lời; khi đó không đoán mã trả về.
+    `via`: "button" | "enter_in_id" | "enter_in_password"."""
+    from . import watch
 
+    login_path = cfg.login_api.rstrip("/")
+    sent, answers = [], []
 
-def login_once(page, cfg, username, password):
-    """Điền form và bấm Đăng nhập ĐÚNG MỘT LẦN. Trả về (thanh_cong, mo_ta)."""
-    id_input, password_input = fill_login_form(page, cfg, username, password)
-    if not form_still_filled(id_input, password_input, username, password):
-        return False, "trang tự xóa chữ vừa điền vào form đăng nhập hai lần liền; chưa bấm Đăng nhập, không tính là lần sai"
+    def is_login(request):
+        return request.method == "POST" and urlparse(request.url).path.rstrip("/").endswith(login_path)
 
-    button = page.get_by_role(
-        "button", name=re.compile("^(" + "|".join(re.escape(x) for x in cfg.button_labels) + ")$", re.I)
-    )
+    def on_request(request):
+        if is_login(request):
+            sent.append(request)
 
-    def is_login_request(r):
-        return r.request.method == "POST" and r.url.rstrip("/").endswith(cfg.login_api.rstrip("/"))
+    def on_response(response):
+        if is_login(response.request):
+            answers.append(response.status)
 
-    with page.expect_response(is_login_request, timeout=MAX_WAIT_MS) as info:
-        if button.count() > 0:
-            button.first.click()
-        else:
+    page.on("request", on_request)
+    page.on("response", on_response)
+    try:
+        password_input = page.locator("input[type=password]").first
+        password_input.wait_for(state="visible", timeout=MAX_WAIT_MS)
+        id_input = page.get_by_label(re.compile("|".join(re.escape(x) for x in cfg.id_labels), re.I)).first
+        watch.type_like_user(id_input, username)
+        watch.type_like_user(password_input, password)
+        button = page.get_by_role("button", name=re.compile("^(" + "|".join(re.escape(x) for x in cfg.button_labels) + ")$", re.I))
+        if via == "enter_in_id":
+            id_input.press("Enter")
+        elif via == "enter_in_password" or button.count() == 0:
             password_input.press("Enter")
-    status_code = info.value.status
-    failure_counter.record(cfg, status_code)
+        else:
+            button.first.click()
+        deadline = time.monotonic() + wait_ms / 1000
+        while not answers and time.monotonic() < deadline:
+            page.wait_for_timeout(50)
+        notes = watch.notes_from(watch.take_events(page))
+        if len(sent) > 1:
+            notes.append(f"Trang gửi {len(sent)} yêu cầu đăng nhập cho một lần bấm")
+        if answers:
+            if answers[0] != 200:
+                notes += [f"Trang hiện: {m}" for m in _page_messages(page)]
+            return LoginSend("answered", list(answers), len(sent), notes)
+        notes += [f"Trang hiện: {m}" for m in _page_messages(page)]
+        if sent:
+            return LoginSend("no_answer", [], len(sent), notes + [
+                f"Trang đã gửi yêu cầu đăng nhập nhưng chưa thấy máy chủ trả lời sau {wait_ms // 1000} giây"])
+        return LoginSend("not_sent", [], 0, notes + [
+            f"Bấm đăng nhập xong, trang không gửi yêu cầu đăng nhập nào trong {wait_ms // 1000} giây"])
+    finally:
+        page.remove_listener("request", on_request)
+        page.remove_listener("response", on_response)
+
+
+def login_once(page, cfg, username, password, notes=None):
+    """Gõ form và đăng nhập như tester (xem `send_login_form`). Trả (thành công, mô tả).
+    `notes`: danh sách để thêm điều thấy được (kết quả ca)."""
+    sent = send_login_form(page, cfg, username, password)
+    if notes is not None:
+        notes.extend(x for x in sent.notes if x not in notes)
+    for code in sent.statuses:
+        failure_counter.record(cfg, code)
+    if sent.outcome != "answered":
+        return False, sent.notes[-1]
+    status_code = sent.status
 
     if status_code == 200:
         # "hidden" chấp nhận cả ô bị gỡ khỏi trang lẫn ô chỉ bị ẩn (trang một màn đổi giao diện tại chỗ)
-        password_input.wait_for(state="hidden", timeout=MAX_WAIT_MS)
+        page.locator("input[type=password]").first.wait_for(state="hidden", timeout=MAX_WAIT_MS)
         return True, "200"
     if status_code == 429:
         return False, "429: hệ thống đang chặn tạm vì đăng nhập sai nhiều lần, chờ hết chặn rồi tự thử lại"

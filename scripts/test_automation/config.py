@@ -65,6 +65,9 @@ class Config:
         self.api_url = (env.get(f"{self.env_prefix}_API_URL") or data.get("api_url") or self.url).rstrip("/")
         # Tùy chọn: nơi đọc số phiên bản hệ thống (GET, không cần đăng nhập), ví dụ "/api/health" và "version".
         self.health_api = data.get("health_api", "")
+        # Tùy chọn: vùng luôn bị che trong MỌI ảnh tự chụp (bộ chọn Playwright), ví dụ khung mật khẩu mẫu trên trang.
+        # Ô mật khẩu (input[type=password]) luôn bị che, không cần khai.
+        self.screenshot_hide = list(data.get("screenshot_hide", []))
         self.version_field = data.get("version_field", "version")
         login_cfg = data["login"]
         self.login_mode = login_cfg.get("mode", "form")

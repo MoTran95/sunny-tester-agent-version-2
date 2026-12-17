@@ -188,7 +188,8 @@ def add_run(cfg, suite, build, case_results, run_by=None, run_method="Tự độ
                 "evidence_error_captions": {_normalize_path(k): t for k, t in result.get("error_image_captions", {}).items()},
                 "video": [_normalize_path(a) for a in result.get("videos", [])],
                 "bug": [], "blocked_by": [], "note": result.get("reason", ""),
-                "actual": [{"kind": k["kind"], "title": k["title"], "passed": k["passed"], "note": k.get("note", "")} for k in result.get("checks", [])],
+                "actual": [{"kind": k["kind"], "title": k["title"], "passed": k["passed"], "note": k.get("note", ""),
+                            "expected": k.get("expected", ""), "seen": k.get("seen", "")} for k in result.get("checks", [])],
             }
     for number, st in (status_override or {}).items():
         results[number]["status"] = st
@@ -352,7 +353,9 @@ def _actual_lines(v):
     out = []
     for k in v.get("actual", []):
         plain = k["title"].replace("`", "") + (" (ý phụ)" if k["kind"] == "minor" else "")
-        if k.get("note"):
+        if not k["passed"] and (k.get("expected") or k.get("seen")):
+            plain += f" — mong đợi: {k.get('expected') or '(không ghi)'}; thấy: {k.get('seen') or '(không ghi)'}".replace("`", "")
+        elif k.get("note"):
             plain += " — " + k["note"].replace("`", "")
         out.append((k["passed"], plain))
     if not out and v.get("note"):
