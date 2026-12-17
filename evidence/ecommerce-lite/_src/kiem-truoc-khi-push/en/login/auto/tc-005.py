@@ -1,45 +1,29 @@
 """Ecommerce Lite · Login · TC-005: Clicking Sign out returns to the sign-in form and says the user has signed out.
 
-Written 2026-12-15. Source: testing/ecommerce-lite/login/test-case.md. Ends the saved SHOPPER session.
+Written 2026-12-15; rewritten 2026-12-17 with library functions only (waits for the page like a real user, no waits in
+seconds, every check records what was expected and what was seen). Source: testing/ecommerce-lite/login/test-case.md.
+Uses the saved SHOPPER session; signing out ends the server session, so the runner deletes the saved session after the case.
+No passwords here.
 """
-CASE_INFO = {"code": "TC-005", "title": "Clicking Sign out returns to the sign-in form and says the user has signed out",
-             "accounts": ["SHOPPER"], "invalidates_sessions": ["SHOPPER"]}
+from login_common import STORE, check_on_form
 
-BLUR_SAMPLE_LOGIN = """() => {
-  for (const b of document.querySelectorAll('button')) {
-    if (!/^Use customer$/i.test(b.textContent.trim())) continue;
-    let e = b.parentElement;
-    while (e && !(e.innerText.includes('Customer training login') && !e.innerText.includes('Email address'))) e = e.parentElement;
-    if (e) e.style.filter = 'blur(8px)';
-  }
-}"""
+CASE_INFO = {
+    "code": "TC-005",
+    "title": "Clicking Sign out returns to the sign-in form and says the user has signed out",
+    "accounts": ["SHOPPER"],
+    "invalidates_sessions": ["SHOPPER"],
+}
 
 
 def run(ctx):
-    page = ctx.page
-    ctx.goto("/")                                           # Step 1: already signed in with the saved session
-    ctx.wait_text("WELCOME, SUNNY")
-    buttons = [b for b in page.get_by_role("button", name="Sign out").all() if b.is_visible()]
-    ctx.precondition("a visible Sign out button", len(buttons) > 0)
-    # Step 3: click Sign out and keep the status code of the logout request
-    with page.expect_response(lambda r: r.request.method == "POST" and r.url.rstrip("/").endswith("/api/auth/logout"), timeout=10_000) as info:
-        buttons[0].click()
-    logout_status = info.value.status
-    try:
-        ctx.wait_text("You have been signed out.", timeout_ms=10_000)
-        toast_shown = True
-    except Exception:  # noqa: BLE001
-        toast_shown = False
-    ctx.wait_text("Sign in to your workspace")
-    page.evaluate(BLUR_SAMPLE_LOGIN)
-    body = ctx.page_text()
-    ctx.screenshot("after-sign-out")                        # Step 4
-    email = page.get_by_label("Login email").first.input_value()
-    password = page.locator("input[type=password]").first.input_value()
-    me = page.evaluate("fetch('/api/me').then(r => r.status)")
-    ctx.check_main("Step 4: back to the sign-in form with empty email and password fields",
-                   "Sign in to your workspace" in body and email == "" and password == "", mark_text="Sign in to your workspace",
-                   error_note="Error at step 4: the sign-in form is not back or a field still has content.")
-    ctx.check_main("Step 4: POST /api/auth/logout returns 200", logout_status == 200, note=f"Status code: {logout_status}")
-    ctx.check_minor("Step 4: after signing out /api/me returns 401", me == 401, note=f"Status code: {me}")
-    ctx.check_minor("Step 3: the message You have been signed out. appears", toast_shown, mark_text="You have been signed out.")
+    ctx.goto("/")                                           # Steps 1 and 2: already signed in with the saved session
+    ctx.wait_text(STORE)
+    msgs = ctx.watch_texts(["You have been signed out."])
+    result = ctx.expect_api("POST", "/api/auth/logout", lambda: ctx.click("Sign out"))   # Step 3
+    ctx.check_seen("You have been signed out.", msgs, "Step 3", title="Step 3: the message You have been signed out. shows")
+    check_on_form(ctx, "Step 4")                            # Step 4: look at the screen and the Network tab
+    ctx.screenshot("after-sign-out")
+    ctx.check_equal("Step 4: the email field is empty", ctx.field_value("Login email"), "")
+    ctx.check_equal("Step 4: the password field is empty (number of characters)", ctx.field_length("Login password"), 0)
+    ctx.check_status("Step 4: Network shows POST /api/auth/logout returning 200", result, 200)
+    ctx.check_status("Step 4: after signing out /api/me returns 401", ctx.api_get("/api/me"), 401, main=False)

@@ -2,17 +2,29 @@
  "LOGIN-S01-AC01": {
   "anh": "34-form-man-hinh-dang-nhap.jpg",
   "hien": [
+   "Sign in",
+   "Create account",
+   "WELCOME BACK",
    "Sign in to your workspace",
+   "Use the training account or your own learner account.",
+   "Customer training login",
+   "Use customer",
    "Email address",
    "Password",
    "Forgot password?",
-   "Remember me on this device",
-   "Create account"
+   "Show",
+   "Remember me on this device"
   ],
   "thoang_qua": [],
   "bong_bong": false,
   "dia_chi": true,
-  "yeu_cau": false
+  "yeu_cau": false,
+  "bo_qua": {
+   "shopper@sunny.test": "email của tài khoản mẫu hiện sẵn trên trang; không chép tài khoản vào SRS (xem LOGIN-Q03)",
+   "•••": "mật khẩu mẫu, trang đã che bằng dấu chấm",
+   "→": "mũi tên trang trí trên nút Sign in",
+   "con_lai": "logo, chữ viết tắt tên, lời giới thiệu và dòng chân trang: nội dung trình bày của trang, không phải phần đăng nhập"
+  }
  },
  "LOGIN-S01-AC02": {
   "anh": "35-form-bo-trong-hai-o.jpg",
@@ -198,12 +210,30 @@
  "LOGIN-S03-AC03": {
   "anh": "42-dang-xuat-mo-profile.jpg",
   "hien": [
-   "Sign in to your workspace"
+   "You have been signed out.",
+   "Sign in",
+   "Create account",
+   "WELCOME BACK",
+   "Sign in to your workspace",
+   "Use the training account or your own learner account.",
+   "Customer training login",
+   "Use customer",
+   "Email address",
+   "Password",
+   "Forgot password?",
+   "Show",
+   "Remember me on this device"
   ],
   "thoang_qua": [],
   "bong_bong": false,
   "dia_chi": true,
-  "yeu_cau": false
+  "yeu_cau": false,
+  "bo_qua": {
+   "shopper@sunny.test": "email của tài khoản mẫu hiện sẵn trên trang; không chép tài khoản vào SRS (xem LOGIN-Q03)",
+   "•••": "mật khẩu mẫu, trang đã che bằng dấu chấm",
+   "→": "mũi tên trang trí trên nút Sign in",
+   "con_lai": "logo, chữ viết tắt tên, lời giới thiệu và dòng chân trang: nội dung trình bày của trang, không phải phần đăng nhập"
+  }
  },
  "LOGIN-S01-AC05": {
   "anh": "49-email-khong-ton-tai-enter.jpg",
@@ -218,7 +248,7 @@
   "yeu_cau": true
  },
  "LOGIN-S01-AC07": {
-  "anh": "50-mat-khau-thua-dau-cach-enter.jpg",
+  "anh": "52-mat-khau-thua-dau-cach-enter.jpg",
   "hien": [
    "Email or password is incorrect."
   ],
@@ -230,7 +260,7 @@
   "yeu_cau": true
  },
  "LOGIN-S01-AC10": {
-  "anh": "51-dung-sau-3-lan-sai-vao-cua-hang.jpg",
+  "anh": "53-dung-sau-3-lan-sai-vao-cua-hang.jpg",
   "hien": [
    "WELCOME, SUNNY",
    "My orders"

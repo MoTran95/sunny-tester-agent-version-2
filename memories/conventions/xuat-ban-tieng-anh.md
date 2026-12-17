@@ -164,6 +164,8 @@ Script kiểm khi giá trị đứng riêng một ô bảng, là chữ đậm đ
 | Đạt toàn bộ | All passed |
 | Nhận build | Accept build |
 | Không nhận build | Reject build |
+| Trả build | Reject build |
+| Chưa đủ kết luận | Not enough to conclude |
 | Nhận có điều kiện | Accept with conditions |
 | Chưa có | None |
 | Chưa ghi | Not recorded |

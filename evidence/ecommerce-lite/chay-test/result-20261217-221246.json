@@ -1,0 +1,708 @@
+{
+  "project": "ecommerce-lite",
+  "timestamp": "2026-12-17 22:12:46",
+  "results": [
+    {
+      "case_id": "dang-nhap/tc-001",
+      "code": "TC-001",
+      "title": "Hiện form đăng nhập khi mở trang chủ lúc chưa đăng nhập",
+      "smoke_number": "",
+      "verdict": "Không kết luận",
+      "reason": "Chưa kiểm câu mong đợi của test case: “Email address”. Thêm ý chính kiểm đúng câu này (ctx.check_text) rồi chạy lại",
+      "checks": [
+        {
+          "kind": "main",
+          "title": "Bước 2: có ô email",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có field “Login email” đang hiện",
+          "seen": "có field “Login email”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có ô mật khẩu",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có field “Login password” đang hiện",
+          "seen": "có field “Login password”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có nút Sign in",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Sign in” đang hiện",
+          "seen": "có button “Sign in”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: vẫn ở form đăng nhập (không vào thẳng cửa hàng)",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Sign in to your workspace"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 2: không thấy “Sign in to your workspace”.",
+          "expected": "hiện “Sign in to your workspace”",
+          "seen": "có “Sign in to your workspace”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có Create account",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Create account” đang hiện",
+          "seen": "có button “Create account”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có Remember me on this device",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Remember me on this device” đang hiện",
+          "seen": "có button “Remember me on this device”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có Show password",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Show password” đang hiện",
+          "seen": "có button “Show password”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có Forgot password?",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Forgot password?” đang hiện",
+          "seen": "có button “Forgot password?”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: hiện WELCOME BACK",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "WELCOME BACK"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 2: không thấy “WELCOME BACK”.",
+          "expected": "hiện “WELCOME BACK”",
+          "seen": "có “WELCOME BACK”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có khung Customer training login",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Customer training login"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 2: không thấy “Customer training login”.",
+          "expected": "hiện “Customer training login”",
+          "seen": "có “Customer training login”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có nút Use customer",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Use customer” đang hiện",
+          "seen": "có button “Use customer”",
+          "image": ""
+        }
+      ],
+      "images": [
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-001-form-dang-nhap-20261217-221216.png",
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-001-kiem-20261217-221216.png"
+      ],
+      "error_images": [],
+      "error_image_captions": {},
+      "videos": [],
+      "seconds": 2.2,
+      "diagnosis": {},
+      "notes": [],
+      "manual": [],
+      "apis": [
+        {
+          "method": "GET",
+          "url": "/api/me",
+          "status": 401,
+          "shape": null
+        }
+      ]
+    },
+    {
+      "case_id": "dang-nhap/tc-002",
+      "code": "TC-002",
+      "title": "Đăng nhập thành công và vào cửa hàng khi nhập đúng email và mật khẩu",
+      "smoke_number": "",
+      "verdict": "Đạt",
+      "reason": "",
+      "checks": [
+        {
+          "kind": "main",
+          "title": "Bước 3: nút đổi thành Signing in…",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Signing in…"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 3: không lúc nào thấy “Signing in…”.",
+          "expected": "có lúc hiện “Signing in…” (kể cả chỉ chốc lát)",
+          "seen": "đã hiện “Signing in…”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: vào cửa hàng, hiện WELCOME, SUNNY",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "WELCOME, SUNNY"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 4: không thấy “WELCOME, SUNNY”.",
+          "expected": "hiện “WELCOME, SUNNY”",
+          "seen": "có “WELCOME, SUNNY”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: có nút Sign out (đã đăng nhập, rời form)",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Sign out” đang hiện",
+          "seen": "có button “Sign out”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: có các mục Shop, My orders, Profile, Bag",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Shop",
+            "My orders",
+            "Profile",
+            "Bag"
+          ],
+          "account": "",
+          "error_note": "",
+          "expected": "hiện đủ: “Shop”, “My orders”, “Profile”, “Bag”",
+          "seen": "có đủ",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: Network có đúng một POST /api/auth/login trả 200",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "[200]",
+          "seen": "[200]",
+          "image": ""
+        }
+      ],
+      "images": [
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-002-cua-hang-sau-dang-nhap-20261217-221222.png",
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-002-kiem-20261217-221223.png"
+      ],
+      "error_images": [],
+      "error_image_captions": {},
+      "videos": [],
+      "seconds": 6.2,
+      "diagnosis": {},
+      "notes": [],
+      "manual": [],
+      "apis": [
+        {
+          "method": "GET",
+          "url": "/api/me",
+          "status": 401,
+          "shape": null
+        },
+        {
+          "method": "POST",
+          "url": "/api/auth/login",
+          "status": 200,
+          "shape": [
+            "token: str",
+            "user.id: str",
+            "user.email: str",
+            "user.name: str",
+            "user.role: str",
+            "user.workspaceId: str"
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "/api/store/cart",
+          "status": 200,
+          "shape": [
+            "items: list rỗng",
+            "count: int",
+            "total: int"
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "/api/store/products",
+          "status": 200,
+          "shape": [
+            "items.*.workspace_id: str",
+            "items.*.id: int",
+            "items.*.name: str",
+            "items.*.sku: str",
+            "items.*.category: str",
+            "items.*.price: float",
+            "items.*.stock: int",
+            "items.*.active: bool",
+            "items.*.created_at: str",
+            "items.*.updated_at: str",
+            "total: int"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dang-nhap/tc-008",
+      "code": "TC-008",
+      "title": "Về form đăng nhập và báo đã đăng xuất khi bấm Sign out",
+      "smoke_number": "",
+      "verdict": "Không kết luận",
+      "reason": "Chưa kiểm câu mong đợi của test case: “Email address”. Thêm ý chính kiểm đúng câu này (ctx.check_text) rồi chạy lại",
+      "checks": [
+        {
+          "kind": "main",
+          "title": "Bước 3: hiện thông báo You have been signed out.",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "You have been signed out."
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 3: không lúc nào thấy “You have been signed out.”.",
+          "expected": "có lúc hiện “You have been signed out.” (kể cả chỉ chốc lát)",
+          "seen": "đã hiện “You have been signed out.”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: hiện form đăng nhập",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Sign in to your workspace"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 4: không thấy “Sign in to your workspace”.",
+          "expected": "hiện “Sign in to your workspace”",
+          "seen": "có “Sign in to your workspace”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: có nút Sign in (đang ở form, chưa vào cửa hàng)",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Sign in” đang hiện",
+          "seen": "có button “Sign in”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: ô email vẫn giữ email vừa dùng để đăng nhập",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "'shopper@sunny.test'",
+          "seen": "'shopper@sunny.test'",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: ô mật khẩu trống (số ký tự)",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "0",
+          "seen": "0",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: Network có POST /api/auth/logout trả 200",
+          "passed": true,
+          "note": "POST /api/auth/logout → 200 (653 ms)",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "mã 200",
+          "seen": "POST /api/auth/logout → 200 (653 ms)",
+          "image": ""
+        },
+        {
+          "kind": "minor",
+          "title": "Bước 4: sau đăng xuất /api/me trả 401",
+          "passed": true,
+          "note": "GET /api/me → 401 (1684 ms)",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "mã 401",
+          "seen": "GET /api/me → 401 (1684 ms)",
+          "image": ""
+        }
+      ],
+      "images": [
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-008-sau-dang-xuat-20261217-221228.png",
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-008-kiem-20261217-221230.png"
+      ],
+      "error_images": [],
+      "error_image_captions": {},
+      "videos": [],
+      "seconds": 7.3,
+      "diagnosis": {},
+      "notes": [
+        "Trang tự xóa chữ đã gõ trong ô 'Password' sau khi bấm '↪'"
+      ],
+      "manual": [],
+      "apis": [
+        {
+          "method": "GET",
+          "url": "/api/me",
+          "status": 401,
+          "shape": null
+        },
+        {
+          "method": "POST",
+          "url": "/api/auth/login",
+          "status": 200,
+          "shape": [
+            "token: str",
+            "user.id: str",
+            "user.email: str",
+            "user.name: str",
+            "user.role: str",
+            "user.workspaceId: str"
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "/api/store/products",
+          "status": 200,
+          "shape": [
+            "items.*.workspace_id: str",
+            "items.*.id: int",
+            "items.*.name: str",
+            "items.*.sku: str",
+            "items.*.category: str",
+            "items.*.price: float",
+            "items.*.stock: int",
+            "items.*.active: bool",
+            "items.*.created_at: str",
+            "items.*.updated_at: str",
+            "total: int"
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "/api/store/cart",
+          "status": 200,
+          "shape": [
+            "items: list rỗng",
+            "count: int",
+            "total: int"
+          ]
+        },
+        {
+          "method": "POST",
+          "url": "/api/auth/logout",
+          "status": 200,
+          "shape": [
+            "message: str"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dang-nhap/tc-016",
+      "code": "TC-016",
+      "title": "Lời chào hiện đúng tên của người vừa đăng nhập",
+      "smoke_number": "",
+      "verdict": "Đạt",
+      "reason": "",
+      "checks": [
+        {
+          "kind": "main",
+          "title": "Bước 3: lời chào là WELCOME, SUNNY (tên của tài khoản vừa đăng nhập)",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "WELCOME, SUNNY"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 3: không thấy “WELCOME, SUNNY”.",
+          "expected": "hiện “WELCOME, SUNNY”",
+          "seen": "có “WELCOME, SUNNY”",
+          "image": ""
+        }
+      ],
+      "images": [
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-016-loi-chao-sau-dang-nhap-20261217-221234.png"
+      ],
+      "error_images": [],
+      "error_image_captions": {},
+      "videos": [],
+      "seconds": 4.1,
+      "diagnosis": {},
+      "notes": [],
+      "manual": [],
+      "apis": [
+        {
+          "method": "GET",
+          "url": "/api/me",
+          "status": 401,
+          "shape": null
+        },
+        {
+          "method": "POST",
+          "url": "/api/auth/login",
+          "status": 200,
+          "shape": [
+            "token: str",
+            "user.id: str",
+            "user.email: str",
+            "user.name: str",
+            "user.role: str",
+            "user.workspaceId: str"
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "/api/store/products",
+          "status": 200,
+          "shape": [
+            "items.*.workspace_id: str",
+            "items.*.id: int",
+            "items.*.name: str",
+            "items.*.sku: str",
+            "items.*.category: str",
+            "items.*.price: float",
+            "items.*.stock: int",
+            "items.*.active: bool",
+            "items.*.created_at: str",
+            "items.*.updated_at: str",
+            "total: int"
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "/api/store/cart",
+          "status": 200,
+          "shape": [
+            "items: list rỗng",
+            "count: int",
+            "total: int"
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dang-nhap/tc-018",
+      "code": "TC-018",
+      "title": "Hiện mật khẩu thành chữ khi bấm Show và ẩn lại khi bấm Hide",
+      "smoke_number": "",
+      "verdict": "Đạt",
+      "reason": "",
+      "checks": [
+        {
+          "kind": "main",
+          "title": "Bước 3: ô mật khẩu hiện rõ Demo-1234 (type)",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "'text'",
+          "seen": "'text'",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 3: nút đổi thành Hide",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "'Hide'",
+          "seen": "'Hide'",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: ô mật khẩu ẩn lại (type)",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "'password'",
+          "seen": "'password'",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: nút trở về Show",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "'Show'",
+          "seen": "'Show'",
+          "image": ""
+        }
+      ],
+      "images": [
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-018-mat-khau-da-an-lai-20261217-221235.png"
+      ],
+      "error_images": [],
+      "error_image_captions": {},
+      "videos": [],
+      "seconds": 1.5,
+      "diagnosis": {},
+      "notes": [],
+      "manual": [],
+      "apis": [
+        {
+          "method": "GET",
+          "url": "/api/me",
+          "status": 401,
+          "shape": null
+        }
+      ]
+    },
+    {
+      "case_id": "dang-nhap/tc-019",
+      "code": "TC-019",
+      "title": "Hiện thông báo khôi phục mật khẩu bị tắt khi bấm Forgot password?",
+      "smoke_number": "",
+      "verdict": "Đạt",
+      "reason": "",
+      "checks": [
+        {
+          "kind": "main",
+          "title": "Bước 3: hiện “Password recovery is disabled in the training environment.”",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Password recovery is disabled in the training environment."
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 3: không thấy “Password recovery is disabled in the training environment.”.",
+          "expected": "hiện “Password recovery is disabled in the training environment.”",
+          "seen": "“Password recovery is disabled in the training environment.” đã hiện sau thao tác rồi tự ẩn trước lúc kiểm (thông báo chớp nhanh)",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 3: không chuyển trang (địa chỉ giữ nguyên)",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "'https://staging-ecommerce-lite.vercel.app/'",
+          "seen": "'https://staging-ecommerce-lite.vercel.app/'",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 3: vẫn ở form đăng nhập",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Sign in to your workspace"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 3: không thấy “Sign in to your workspace”.",
+          "expected": "hiện “Sign in to your workspace”",
+          "seen": "có “Sign in to your workspace”",
+          "image": ""
+        }
+      ],
+      "images": [
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-019-quen-mat-khau-20261217-221246.png",
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-019-kiem-20261217-221246.png"
+      ],
+      "error_images": [],
+      "error_image_captions": {},
+      "videos": [],
+      "seconds": 10.5,
+      "diagnosis": {},
+      "notes": [],
+      "manual": [],
+      "apis": [
+        {
+          "method": "GET",
+          "url": "/api/me",
+          "status": 401,
+          "shape": null
+        }
+      ]
+    }
+  ]
+}

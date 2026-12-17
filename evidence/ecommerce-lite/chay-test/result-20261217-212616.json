@@ -1,0 +1,112 @@
+{
+  "project": "ecommerce-lite",
+  "timestamp": "2026-12-17 21:26:16",
+  "results": [
+    {
+      "case_id": "dang-nhap/tc-007",
+      "code": "TC-007",
+      "title": "Vẫn đăng nhập và vào lại cửa hàng khi tải lại trang sau khi đã đăng nhập",
+      "smoke_number": "",
+      "verdict": "Không đạt",
+      "reason": "Sai ý chính: Bước 3: trong lúc tải lại không lúc nào hiện form đăng nhập",
+      "checks": [
+        {
+          "kind": "main",
+          "title": "Bước 3: vào cửa hàng, hiện WELCOME, SUNNY",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "WELCOME, SUNNY"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 3: không thấy “WELCOME, SUNNY”.",
+          "expected": "hiện “WELCOME, SUNNY”",
+          "seen": "có “WELCOME, SUNNY”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 3: có nút Sign out (đã đăng nhập, rời form)",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Sign out” đang hiện",
+          "seen": "có button “Sign out”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 3: trong lúc tải lại không lúc nào hiện form đăng nhập",
+          "passed": false,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "không lúc nào hiện form đăng nhập; hiện Loading your store… rồi vào cửa hàng",
+          "seen": "thứ tự chữ hiện ra sau khi tải lại: Sign in to your workspace → Loading your store…, rồi vào cửa hàng",
+          "image": "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-007-khong-dat-1-20261217-212615.png"
+        },
+        {
+          "kind": "minor",
+          "title": "Bước 3: hiện Loading your store… rồi mới vào cửa hàng",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Loading your store…"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 3: không lúc nào thấy “Loading your store…”.",
+          "expected": "có lúc hiện “Loading your store…” (kể cả chỉ chốc lát)",
+          "seen": "đã hiện “Loading your store…”",
+          "image": ""
+        },
+        {
+          "kind": "minor",
+          "title": "Bước 3: /api/me trả 200 (vẫn đăng nhập)",
+          "passed": true,
+          "note": "GET /api/me → 200 (548 ms)",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "mã 200",
+          "seen": "GET /api/me → 200 (548 ms)",
+          "image": ""
+        }
+      ],
+      "images": [
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-007-cua-hang-sau-tai-lai-20261217-212615.png"
+      ],
+      "error_images": [],
+      "error_image_captions": {},
+      "videos": [
+        "evidence/ecommerce-lite/chay-test/video/dang-nhap-tc-007-shopper-20261217-212616.webm"
+      ],
+      "seconds": 7.4,
+      "diagnosis": {},
+      "notes": [],
+      "manual": [],
+      "apis": [
+        {
+          "method": "GET",
+          "url": "/api/me",
+          "status": 200,
+          "shape": null
+        },
+        {
+          "method": "GET",
+          "url": "/api/store/cart",
+          "status": 200,
+          "shape": null
+        },
+        {
+          "method": "GET",
+          "url": "/api/store/products",
+          "status": 200,
+          "shape": null
+        }
+      ]
+    }
+  ]
+}

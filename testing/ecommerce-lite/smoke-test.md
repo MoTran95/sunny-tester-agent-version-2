@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Ngày lập | 2026-11-20 |
-| Cập nhật lần cuối | 2026-11-20 11:41:09 (+07:00) (cập nhật: Chốt thời gian mục tiêu 10 phút; ghi lượt smoke 1) |
+| Cập nhật lần cuối | 2026-12-17 22:13:53 (+07:00) (cập nhật: SRS Đăng nhập chụp lại 2026-12-17; test case TC-001, 002, 004, 008 sửa theo (TC-007 giữ nguyên, chờ BA câu A1 và BUG-001). Năm ca smoke giữ nguyên, mục đích không đổi; TC-008 nay mong đợi ô email giữ email vừa dùng sau đăng xuất. (xem lại/sửa dang-nhap/TC-001, dang-nhap/TC-004, dang-nhap/TC-002, dang-nhap/TC-007, dang-nhap/TC-008)) |
 | Người lập | Mo Tran |
 | Hệ thống | Ecommerce Lite, staging https://staging-ecommerce-lite.vercel.app/ |
 | Thời gian mục tiêu (tham khảo, không cứng) | **khoảng 10 phút** (người dùng chốt theo đề xuất, 2026-11-20) |
@@ -58,6 +58,9 @@ Chạy theo thứ tự bảng. **Case nào Không đạt thì dừng ngay, trả
 Mỗi lần chạy smoke cho một build ghi một dòng: `python -X utf8 scripts/truy-vet-smoke.py ghi-luot <dự-án> --build "<số bản ở chân trang>" --status "1=Đạt,2=Không đạt" [--note "…"]` (số là cột # của bảng; case không nêu coi là Chưa chạy; script tự tính nhận hay trả build). Cách chạy: skill `tao-smoke-test`, mục "Chạy smoke".
 
 <!-- LUOT-CHAY:BAT-DAU (tự sinh bởi scripts/truy-vet-smoke.py ghi-luot, không sửa tay) -->
+| Thời điểm | Build (số bản ở chân trang) | Người chạy | Kết quả (số là cột # của bảng) | Quyết định | Ghi chú |
+|---|---|---|---|---|---|
+| 2026-12-17 21:30:15 (+07:00) | Không có số bản ở chân trang | Mo Tran | Đạt: 1, 2, 3, 5; Không đạt: 4 | Trả build (dừng tại case 4) | TC-007 Không đạt: BUG-001 (nghi lỗi, chờ BA câu A1) |
 <!-- LUOT-CHAY:KET-THUC -->
 
 ## Truy vết về test case và requirement
@@ -83,8 +86,9 @@ Chạy `python -X utf8 scripts/truy-vet-smoke.py kiem <dự-án>` (chỉ đọc,
 <!-- LICH-SU:BAT-DAU (tự sinh bởi scripts/truy-vet-smoke.py, không sửa tay) -->
 | Thời điểm | Việc | Người | Nội dung | Số case · tổng phút (ước lượng) | Commit |
 |---|---|---|---|---|---|
+| 2026-12-17 22:13:53 (+07:00) | Cập nhật | Mo Tran | SRS Đăng nhập chụp lại 2026-12-17; test case TC-001, 002, 004, 008 sửa theo (TC-007 giữ nguyên, chờ BA câu A1 và BUG-001). Năm ca smoke giữ nguyên, mục đích không đổi; TC-008 nay mong đợi ô email giữ email vừa dùng sau đăng xuất. (xem lại/sửa dang-nhap/TC-001, dang-nhap/TC-004, dang-nhap/TC-002, dang-nhap/TC-007, dang-nhap/TC-008) | 5 case · 5 phút | `3d2b62b` + sửa chưa commit |
 | 2026-11-20 11:41:09 (+07:00) | Cập nhật | Mo Tran | Chốt thời gian mục tiêu 10 phút; ghi lượt smoke 1 | 5 case · 5 phút | `29192bc` + sửa chưa commit |
 | 2026-11-20 11:38:13 (+07:00) | Cập nhật | Mo Tran | Người dùng duyệt tách ý chính/ý phụ trong tiêu chí trả build | 5 case · 5 phút | `29192bc` + sửa chưa commit |
 | 2026-11-20 11:36:33 (+07:00) | Tạo | Mo Tran | Lập bộ smoke đầu tiên: 5 case đăng nhập | 5 case · 5 phút | `29192bc` + sửa chưa commit |
 <!-- LICH-SU:KET-THUC -->
-<!-- SMOKE-MOC: {"case":{"dang-nhap/TC-001":{"r":"6debb30799af","ma":{"S01-AC01":["14c806262ad3","da39a3ee5e6b"]}},"dang-nhap/TC-004":{"r":"7dbe2b5b2b4d","ma":{"M03":["b9aaf5dad995","da39a3ee5e6b"],"R03":["3b61d9f0648d","da39a3ee5e6b"],"S01-AC06":["c0bb56f4ae60","da39a3ee5e6b"]}},"dang-nhap/TC-002":{"r":"549bc203a2e9","ma":{"S01-AC04":["f1635a27e1a1","da39a3ee5e6b"]}},"dang-nhap/TC-007":{"r":"f9fcea9147c7","ma":{"S03-AC01":["cfa4a6bd9d13","da39a3ee5e6b"]}},"dang-nhap/TC-008":{"r":"8316f1ad6acd","ma":{"M05":["8d288d6d92b4","da39a3ee5e6b"],"S03-AC02":["64da7bcae8cf","da39a3ee5e6b"]}}}} -->
+<!-- SMOKE-MOC: {"case":{"dang-nhap/TC-001":{"r":"29bfedc599d3","ma":{"S01-AC01":["e6a0ac8b90b4","da39a3ee5e6b"]}},"dang-nhap/TC-004":{"r":"060369d51501","ma":{"M03":["b9aaf5dad995","da39a3ee5e6b"],"R03":["3b61d9f0648d","da39a3ee5e6b"],"S01-AC06":["acfeec8ea8f6","da39a3ee5e6b"]}},"dang-nhap/TC-002":{"r":"7f21bf48a4c8","ma":{"S01-AC04":["5e2f4414218b","da39a3ee5e6b"]}},"dang-nhap/TC-007":{"r":"f9fcea9147c7","ma":{"S03-AC01":["ee3baaab976f","da39a3ee5e6b"]}},"dang-nhap/TC-008":{"r":"8693298f8cdd","ma":{"M05":["8d288d6d92b4","da39a3ee5e6b"],"S03-AC02":["7135678e29ba","da39a3ee5e6b"]}}}} -->

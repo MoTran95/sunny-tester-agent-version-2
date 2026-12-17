@@ -14,7 +14,7 @@ Cách bắt lẫn (2026-11-19): `scripts/kiem-tra-lan-du-an.py` (chạy trong `k
 4. Tài khoản test: mục "Tài khoản test" bên dưới.
 
 ## Tài khoản test (người dùng dặn 2026-11-20)
-- **Khi hỏi:** (a) chọn/tạo dự án xong; (b) chạy test tự động mà `nhap-tai-khoan.py --trang-thai` báo thiếu tài khoản cần cho ca (kể cả lần trước nói "để sau"). Mỗi lần một câu, cho bỏ qua "để sau".
+- **Khi hỏi:** (a) chọn/tạo dự án xong; (b) chạy test tự động mà `nhap-tai-khoan.py --trang-thai` báo thiếu tài khoản cần cho ca (kể cả lần trước nói "để sau"). Mỗi lần một câu, cho bỏ qua "để sau". Riêng khám phá tính năng: chưa có tài khoản thì chưa khám phá gì, không đề nghị "khám phá phần không cần đăng nhập trước" (Sunny chốt 2026-12-17).
 - **Hỏi gì (một tin nhắn):** địa chỉ môi trường thử, mã tài khoản (chữ và số, vd `NV01`), tên đăng nhập, **mật khẩu**; kèm một câu: chat nằm trong lịch sử phiên, chỉ đưa tài khoản test; muốn gõ ẩn thì nói "gõ ở terminal".
 - **Ghi** (heredoc có nháy quanh `EOF` để `'`, `$`, `` ` `` giữ nguyên; KHÔNG dùng `printf '…'` — dấu `'` trong mật khẩu làm lưu sai mà không báo):
   ```

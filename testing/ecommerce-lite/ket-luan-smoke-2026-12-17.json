@@ -1,0 +1,31 @@
+{
+ "headline": "Trả build theo tiêu chí smoke: 4 case Đạt, 1 case Không đạt là TC-007 vì form đăng nhập hiện ra khi tải lại trang lúc đã đăng nhập (BUG-001, nghi lỗi, chờ BA trả lời câu A1).",
+ "passed": [
+  "TC-001: mở trang khi chưa đăng nhập thì hiện form đăng nhập có ô email, ô mật khẩu và nút Sign in.",
+  "TC-004: email đúng, mật khẩu sai thì hiện “Email or password is incorrect.” và vẫn ở form.",
+  "TC-002: đăng nhập đúng bằng tài khoản SHOPPER thì vào cửa hàng, có “WELCOME, SUNNY”.",
+  "TC-008: bấm Sign out thì hiện “You have been signed out.” và quay về form đăng nhập."
+ ],
+ "not_tested": [
+  {
+   "cases": "Các hành trình ngoài đăng nhập: duyệt cửa hàng, giỏ và đặt hàng, xem đơn, hồ sơ, cổng quản trị",
+   "status": "Chưa có test case",
+   "reason": "Chỉ tính năng Đăng nhập có test case; các hành trình này chưa có test case nên smoke không kiểm được."
+  }
+ ],
+ "risks": [
+  {
+   "title": "Form đăng nhập hiện ra khi tải lại trang",
+   "detail": "Người dùng đã đăng nhập, mỗi lần tải lại trang đều thấy form đăng nhập hiện ra trước khi vào lại cửa hàng (4/4 lần thử ngày 2026-12-17). Phiên vẫn còn, không phải đăng nhập lại. Chưa biết đây có phải lỗi: chờ BA trả lời câu A1."
+  },
+  {
+   "title": "Test case chưa khớp SRS chụp lại 17/12",
+   "detail": "SRS Đăng nhập được chụp lại bằng máy ngày 2026-12-17; 18 test case (có 4 case smoke) cần xem lại theo SRS mới, chưa làm. Kết quả lượt này vẫn chấm theo test case hiện có."
+  },
+  {
+   "title": "Phạm vi smoke hẹp",
+   "detail": "Smoke chỉ cho biết người dùng đăng nhập, giữ phiên và đăng xuất được; nếu mua hàng hoặc xem đơn hỏng thì lượt này không phát hiện, chưa kiểm."
+  }
+ ],
+ "suggestion": "Gửi câu A1 cho BA. BA nói form không được hiện thì Dev sửa BUG-001 rồi chạy lại smoke; BA nói được hiện thì sửa TC-007, đóng bug và chạy lại smoke."
+}

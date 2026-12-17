@@ -1,19 +1,27 @@
 """Ecommerce Lite · Login · TC-002: Signing in with the correct email and password opens the store.
 
-Written 2026-12-15. Source: testing/ecommerce-lite/login/test-case.md. The password is read from .env by the library.
+Written 2026-12-15; rewritten 2026-12-17 with library functions only (waits for the page like a real user, no waits in
+seconds, every check records what was expected and what was seen). Source: testing/ecommerce-lite/login/test-case.md.
+Clicks Use customer so the page fills in the fields, then clicks Sign in once, as the test case says. No passwords here.
 """
-CASE_INFO = {"code": "TC-002", "title": "Signing in with the correct email and password opens the store", "accounts": [], "invalidates_sessions": []}
+from login_common import LOGIN_API, check_in_store, open_form
+
+CASE_INFO = {
+    "code": "TC-002",
+    "title": "Signing in with the correct email and password opens the store",
+    "accounts": [],
+    "invalidates_sessions": [],
+}
 
 
 def run(ctx):
-    ctx.goto("/")                                           # Step 1
-    ctx.wait_text("Sign in to your workspace")
-    ctx.sign_in("SHOPPER")                                  # Steps 2 to 3: fill in email and correct password, click Sign in once
-    ctx.wait_text("WELCOME, SUNNY")                         # Step 4: wait for the store
-    body = ctx.page_text()
+    open_form(ctx)                                          # Step 1
+    calls = ctx.watch_api("POST", LOGIN_API)
+    ctx.click("Use customer")                               # Step 2: the page fills in the email and password
+    button = ctx.watch_button("Sign in")
+    ctx.click("Sign in")                                    # Step 3: click Sign in once
+    ctx.check_seen("Signing in…", [s["text"] for s in button], "Step 3", title="Step 3: the button changes to Signing in…")
+    check_in_store(ctx, "Step 4")                           # Step 4: wait a few seconds, look at the screen
     ctx.screenshot("store-after-sign-in")
-    ctx.check_main("Step 4: sign-in succeeds (POST /api/auth/login returns 200) and the store opens",
-                   "WELCOME, SUNNY" in body.upper(), mark_text="WELCOME",
-                   error_note="Error at step 4 (wait a few seconds): the store does not open after clicking Sign in.")
-    ctx.check_minor("Step 4: Shop, My orders, Profile and Bag are shown",
-                    all(t in body for t in ("Shop", "My orders", "Profile", "Bag")), mark_text=["My orders", "Profile"])
+    ctx.check_texts(["Shop", "My orders", "Profile", "Bag"], "Step 4: Shop, My orders, Profile and Bag show")
+    ctx.check_equal("Step 4: Network shows exactly one POST /api/auth/login returning 200", calls.statuses, [200])

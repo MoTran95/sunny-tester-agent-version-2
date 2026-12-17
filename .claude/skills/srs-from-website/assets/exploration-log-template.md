@@ -14,7 +14,6 @@ Quy tắc: tài khoản test thì tự nhập mật khẩu (thật và sai), kh�
 | Tải lại trang, nút Back, hai tab | | |
 | Link sâu khi chưa đăng nhập / thiếu quyền; địa chỉ không tồn tại | | |
 | Phản hồi mạng (mã trạng thái, `GET /api`) | | |
-| Tệp giao diện (chuỗi thông báo) | | |
 | Nhóm riêng của loại màn hình (form / đăng nhập-phiên / danh sách / nhiều bước): thêm dòng cho từng ca trong `exploration-checklist.md` mục 3 | | |
 
 - Trạng thái: **Đã làm** (ghi số hàng ở mục 1), **Chưa làm** (ghi lý do thật theo mục 4 của checklist, trùng mục 3 bên dưới; đây là ngoại lệ đã ghi, lần sau không khám phá lại), **Không áp dụng** (ghi vì sao, ví dụ "feature không có form"), **Chưa có trong nhật ký** (chỉ dùng khi dựng bảng cho nhật ký cũ mà không thấy hàng nào; đây mới là chỗ thiếu thật → hỏi người dùng).

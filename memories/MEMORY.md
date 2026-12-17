@@ -6,11 +6,13 @@ Chỉ 2 file **LUÔN ĐỌC** (★). Còn lại mở khi việc khớp cột "Kh
 |---|---|---|
 | ★ `user/working-preferences.md` | mọi việc | quy tắc cốt lõi: tiếng Việt, hỏi không đoán, mật khẩu, tối đa 3 lần, commit khi nhờ |
 | ★ `project/overview.md` | mọi việc | repo là gì, danh sách dự án |
+| `project/exploration-eval.md` | sửa skill khám phá/SRS; trước khi xuất bản có đổi phần khám phá | tiêu chí, máy chấm, chạy như máy khách, gốc lỗi khách 17/12 |
 | `user/document-preferences.md` | viết báo cáo/SRS/bảng soát/checklist/bug | cách người dùng muốn tài liệu |
 | `user/connectors-and-plugins.md` | cần connector/plugin; chậm | Notion/Docs tắt; tắt plugin từ repo không được (đã đo) |
 | `conventions/nhieu-du-an.md` | máy mới, đổi/tạo dự án, hỏi/ghi tài khoản test `.env` | chọn dự án, tài khoản test, không lẫn kiến thức |
 | `conventions/xuat-ban-tieng-anh.md` | xuất bug/test case/báo cáo tiếng Anh; Jira tiếng Anh; sửa bảng thuật ngữ | quy tắc, chỗ lưu `xuat-ban-en/`, bảng thuật ngữ (script `so-ban-tieng-anh.py` đọc) |
 | `conventions/dieu-huong-html.md` | sửa trang HTML, thanh điều hướng, trang tổng | thanh trên, tab, menu, chèn ở đâu |
+| `conventions/plain-writing.md` | tự nạp ở mọi phiên (CLAUDE.md `@`, Antigravity `always_on`); sửa cách viết | 12 quy tắc viết câu trả lời và tài liệu cho người đọc, ví dụ đúng/sai |
 | `conventions/memory-writing-rules.md` | trước khi ghi/sửa memory | khuôn viết cho AI, độ dài |
 | `conventions/thiet-ke-skill.md` | được nhờ thiết kế/tạo skill mới | tìm hiểu chất lượng, tối ưu token, dùng chung nhiều dự án |
 | `conventions/ba-question-wording.md` | viết câu hỏi BA | xưng hô, từ chung, khuôn |
@@ -27,7 +29,7 @@ Chỉ 2 file **LUÔN ĐỌC** (★). Còn lại mở khi việc khớp cột "Kh
 | `pitfalls/dont-trigger-lockouts.md` | trước thao tác có thể gây khóa | bài học khóa đăng nhập |
 | `modules/_template.md` | tạo file module | khuôn |
 
-Sản phẩm dùng chung cho người đọc (không phải memory): `testing/chien-luoc-phan-tich-requirement.md` (sách Sunny; đọc khi nhắc "sách"); `docs/bat-dau.md` (hướng dẫn người mới, nguồn duy nhất về cách dùng); `docs/quy-trinh-kiem-thu.md` (bản đồ bước → skill cho người bảo trì); `docs/danh-gia-skill.md` (đánh giá, rà soát); `docs/huong-dan-xay-skill.md` (hướng dẫn dạy người mới build lại bộ skill, prompt mẫu từng bước, ví dụ trung lập; nguồn để đăng lên Notion "Hành trình xây skill AI cho Tester", 2026-11-20). Khuôn test plan: `testing/_template-test-plan.md` (skill `tao-test-plan`).
+Sản phẩm dùng chung cho người đọc (không phải memory): `testing/chien-luoc-phan-tich-requirement.md` (sách Sunny; đọc khi nhắc "sách"); `docs/bat-dau.md` (hướng dẫn người mới, nguồn duy nhất về cách dùng); `docs/quy-trinh-kiem-thu.md` (bản đồ bước → skill cho người bảo trì); `docs/danh-gia-skill.md` (đánh giá, rà soát). Khuôn test plan: `testing/_template-test-plan.md` (skill `tao-test-plan`).
 
 ## Dự án `ecommerce-lite` (chỉ khi `.du-an-hien-tai` = ecommerce-lite)
 | File | Khi | Chứa |

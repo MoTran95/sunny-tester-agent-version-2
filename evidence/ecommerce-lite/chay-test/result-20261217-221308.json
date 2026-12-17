@@ -1,0 +1,371 @@
+{
+  "project": "ecommerce-lite",
+  "timestamp": "2026-12-17 22:13:08",
+  "results": [
+    {
+      "case_id": "dang-nhap/tc-001",
+      "code": "TC-001",
+      "title": "Hiện form đăng nhập khi mở trang chủ lúc chưa đăng nhập",
+      "smoke_number": "",
+      "verdict": "Đạt",
+      "reason": "",
+      "checks": [
+        {
+          "kind": "main",
+          "title": "Bước 2: có ô email",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có field “Login email” đang hiện",
+          "seen": "có field “Login email”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có ô mật khẩu",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có field “Login password” đang hiện",
+          "seen": "có field “Login password”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có nút Sign in",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Sign in” đang hiện",
+          "seen": "có button “Sign in”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: vẫn ở form đăng nhập (không vào thẳng cửa hàng)",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Sign in to your workspace"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 2: không thấy “Sign in to your workspace”.",
+          "expected": "hiện “Sign in to your workspace”",
+          "seen": "có “Sign in to your workspace”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có Create account",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Create account” đang hiện",
+          "seen": "có button “Create account”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có Remember me on this device",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Remember me on this device” đang hiện",
+          "seen": "có button “Remember me on this device”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có Show password",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Show password” đang hiện",
+          "seen": "có button “Show password”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có Forgot password?",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Forgot password?” đang hiện",
+          "seen": "có button “Forgot password?”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: hiện WELCOME BACK",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "WELCOME BACK"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 2: không thấy “WELCOME BACK”.",
+          "expected": "hiện “WELCOME BACK”",
+          "seen": "có “WELCOME BACK”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có khung Customer training login",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Customer training login"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 2: không thấy “Customer training login”.",
+          "expected": "hiện “Customer training login”",
+          "seen": "có “Customer training login”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có nút Use customer",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Use customer” đang hiện",
+          "seen": "có button “Use customer”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có nhãn ô Email address và Password",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Email address",
+            "Password"
+          ],
+          "account": "",
+          "error_note": "",
+          "expected": "hiện đủ: “Email address”, “Password”",
+          "seen": "có đủ",
+          "image": ""
+        }
+      ],
+      "images": [
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-001-form-dang-nhap-20261217-221257.png",
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-001-kiem-20261217-221258.png"
+      ],
+      "error_images": [],
+      "error_image_captions": {},
+      "videos": [],
+      "seconds": 1.9,
+      "diagnosis": {},
+      "notes": [],
+      "manual": [],
+      "apis": [
+        {
+          "method": "GET",
+          "url": "/api/me",
+          "status": 401,
+          "shape": null
+        }
+      ]
+    },
+    {
+      "case_id": "dang-nhap/tc-008",
+      "code": "TC-008",
+      "title": "Về form đăng nhập và báo đã đăng xuất khi bấm Sign out",
+      "smoke_number": "",
+      "verdict": "Đạt",
+      "reason": "",
+      "checks": [
+        {
+          "kind": "main",
+          "title": "Bước 3: hiện thông báo You have been signed out.",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "You have been signed out."
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 3: không lúc nào thấy “You have been signed out.”.",
+          "expected": "có lúc hiện “You have been signed out.” (kể cả chỉ chốc lát)",
+          "seen": "đã hiện “You have been signed out.”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: hiện form đăng nhập",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Sign in to your workspace"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 4: không thấy “Sign in to your workspace”.",
+          "expected": "hiện “Sign in to your workspace”",
+          "seen": "có “Sign in to your workspace”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: có nút Sign in (đang ở form, chưa vào cửa hàng)",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "có button “Sign in” đang hiện",
+          "seen": "có button “Sign in”",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: có nhãn ô Email address và Password",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Email address",
+            "Password"
+          ],
+          "account": "",
+          "error_note": "",
+          "expected": "hiện đủ: “Email address”, “Password”",
+          "seen": "có đủ",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: ô email vẫn giữ email vừa dùng để đăng nhập",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "'shopper@sunny.test'",
+          "seen": "'shopper@sunny.test'",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: ô mật khẩu trống (số ký tự)",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "0",
+          "seen": "0",
+          "image": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: Network có POST /api/auth/logout trả 200",
+          "passed": true,
+          "note": "POST /api/auth/logout → 200 (877 ms)",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "mã 200",
+          "seen": "POST /api/auth/logout → 200 (877 ms)",
+          "image": ""
+        },
+        {
+          "kind": "minor",
+          "title": "Bước 4: sau đăng xuất /api/me trả 401",
+          "passed": true,
+          "note": "GET /api/me → 401 (3524 ms)",
+          "mark_text": [],
+          "account": "",
+          "error_note": "",
+          "expected": "mã 401",
+          "seen": "GET /api/me → 401 (3524 ms)",
+          "image": ""
+        }
+      ],
+      "images": [
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-008-sau-dang-xuat-20261217-221304.png",
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-008-kiem-20261217-221307.png"
+      ],
+      "error_images": [],
+      "error_image_captions": {},
+      "videos": [],
+      "seconds": 9.9,
+      "diagnosis": {},
+      "notes": [
+        "Trang tự xóa chữ đã gõ trong ô 'Password' sau khi bấm '↪'"
+      ],
+      "manual": [],
+      "apis": [
+        {
+          "method": "GET",
+          "url": "/api/me",
+          "status": 401,
+          "shape": null
+        },
+        {
+          "method": "POST",
+          "url": "/api/auth/login",
+          "status": 200,
+          "shape": [
+            "token: str",
+            "user.id: str",
+            "user.email: str",
+            "user.name: str",
+            "user.role: str",
+            "user.workspaceId: str"
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "/api/store/products",
+          "status": 200,
+          "shape": [
+            "items.*.workspace_id: str",
+            "items.*.id: int",
+            "items.*.name: str",
+            "items.*.sku: str",
+            "items.*.category: str",
+            "items.*.price: float",
+            "items.*.stock: int",
+            "items.*.active: bool",
+            "items.*.created_at: str",
+            "items.*.updated_at: str",
+            "total: int"
+          ]
+        },
+        {
+          "method": "GET",
+          "url": "/api/store/cart",
+          "status": 200,
+          "shape": [
+            "items: list rỗng",
+            "count: int",
+            "total: int"
+          ]
+        },
+        {
+          "method": "POST",
+          "url": "/api/auth/logout",
+          "status": 200,
+          "shape": [
+            "message: str"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,94 +1,94 @@
 {
  "ma": {
   "S01-AC01": {
-   "hash": "14c806262ad3",
+   "hash": "e6a0ac8b90b4",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S01-AC02": {
-   "hash": "7b8799d620c1",
+   "hash": "5656a015d7a2",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S01-AC03": {
-   "hash": "e8c20aca3e46",
+   "hash": "4e5813a74c29",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S01-AC04": {
-   "hash": "f1635a27e1a1",
+   "hash": "5e2f4414218b",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S01-AC05": {
-   "hash": "a707c04b0f94",
+   "hash": "a44afdc48f4b",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S01-AC06": {
-   "hash": "c0bb56f4ae60",
+   "hash": "acfeec8ea8f6",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S01-AC07": {
-   "hash": "317cdb77cff0",
+   "hash": "ba646d1e7fd5",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S01-AC08": {
-   "hash": "21d36ca118f2",
+   "hash": "0c5b6bf08cd5",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S01-AC09": {
-   "hash": "6112e9fd564e",
+   "hash": "3f8126ab7e53",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S01-AC10": {
-   "hash": "8858792792a4",
+   "hash": "151686a0b753",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S01-AC11": {
-   "hash": "8e163cedb2c5",
+   "hash": "e37231aef49a",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S02-AC01": {
-   "hash": "1c0f7bd7da12",
+   "hash": "d631ac44c407",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S02-AC02": {
-   "hash": "43bc80651a02",
+   "hash": "fc63b582a412",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S03-AC01": {
-   "hash": "cfa4a6bd9d13",
+   "hash": "ee3baaab976f",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S03-AC02": {
-   "hash": "64da7bcae8cf",
+   "hash": "7135678e29ba",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S03-AC03": {
-   "hash": "3198bf1c2e79",
+   "hash": "dbd82fe8d75e",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S03-AC04": {
-   "hash": "3588eff8e128",
+   "hash": "38402e338b61",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "S04-AC01": {
-   "hash": "fdeee3f6edd4",
+   "hash": "8ff8da449680",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "R01": {
    "hash": "75c6146d0102",
@@ -136,9 +136,9 @@
    "ngay_chot": "2026-11-20"
   },
   "M06": {
-   "hash": "eb799a6c5382",
+   "hash": "cdea7d917811",
    "ba_hash": "da39a3ee5e6b",
-   "ngay_chot": "2026-11-20"
+   "ngay_chot": "2026-12-17"
   },
   "TL-01": {
    "hash": "23cfcbbb8575",
@@ -154,24 +154,24 @@
  "tc": {
   "TC-001": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "6debb30799af",
+   "sua": "2026-12-17",
+   "row_hash": "29bfedc599d3",
    "ma": [
     "S01-AC01"
    ]
   },
   "TC-002": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "549bc203a2e9",
+   "sua": "2026-12-17",
+   "row_hash": "7f21bf48a4c8",
    "ma": [
     "S01-AC04"
    ]
   },
   "TC-003": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "b52f36c6072a",
+   "sua": "2026-12-17",
+   "row_hash": "e7c6e8e79d20",
    "ma": [
     "M03",
     "R03",
@@ -180,8 +180,8 @@
   },
   "TC-004": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "7dbe2b5b2b4d",
+   "sua": "2026-12-17",
+   "row_hash": "060369d51501",
    "ma": [
     "M03",
     "R03",
@@ -219,8 +219,8 @@
   },
   "TC-008": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "8316f1ad6acd",
+   "sua": "2026-12-17",
+   "row_hash": "8693298f8cdd",
    "ma": [
     "M05",
     "S03-AC02"
@@ -228,16 +228,16 @@
   },
   "TC-009": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "f4ade122ae7a",
+   "sua": "2026-12-17",
+   "row_hash": "232b53bfa2f3",
    "ma": [
     "S03-AC03"
    ]
   },
   "TC-010": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "62a48ea96891",
+   "sua": "2026-12-17",
+   "row_hash": "864aa994b950",
    "ma": [
     "M06",
     "S04-AC01"
@@ -255,8 +255,8 @@
   },
   "TC-012": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "6347fffa0199",
+   "sua": "2026-12-17",
+   "row_hash": "123751e48186",
    "ma": [
     "R01",
     "S01-AC08"
@@ -272,16 +272,16 @@
   },
   "TC-014": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "bab338ef9aaa",
+   "sua": "2026-12-17",
+   "row_hash": "2fe467cff906",
    "ma": [
     "S01-AC09"
    ]
   },
   "TC-015": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "de39d99f5a48",
+   "sua": "2026-12-17",
+   "row_hash": "87f731ca4c45",
    "ma": [
     "M03",
     "S01-AC10"
@@ -289,32 +289,32 @@
   },
   "TC-016": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "67f6256effed",
+   "sua": "2026-12-17",
+   "row_hash": "2ed121f47ed5",
    "ma": [
     "S01-AC11"
    ]
   },
   "TC-017": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "f20563090254",
+   "sua": "2026-12-17",
+   "row_hash": "cdbddcb005a8",
    "ma": [
     "S03-AC04"
    ]
   },
   "TC-018": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "cca06fee4de3",
+   "sua": "2026-12-17",
+   "row_hash": "8f067722e854",
    "ma": [
     "S02-AC01"
    ]
   },
   "TC-019": {
    "tao": "2026-11-20",
-   "sua": "2026-11-20",
-   "row_hash": "ed77241cdd66",
+   "sua": "2026-12-17",
+   "row_hash": "94a82874afa7",
    "ma": [
     "M04",
     "S02-AC02"
@@ -482,6 +482,63 @@
    "tc_moi": [],
    "tc_sua": [
     "TC-013"
+   ],
+   "tc_bo": []
+  },
+  {
+   "ngay": "2026-12-17",
+   "thoi_diem": "2026-12-17T22:13:34+07:00",
+   "commit_goc": "3d2b62b",
+   "chua_commit": true,
+   "ngay_ba": null,
+   "doi": [
+    "checklist",
+    "test-case"
+   ],
+   "noi_dung": "SRS Đăng nhập chụp lại bằng máy 2026-12-17 (chỉ ghi điều người dùng nhìn thấy). Đã so 18 test case: sửa TC-001, 002, 003, 004, 008, 009, 010, 012, 014, 015, 016, 017, 018, 019 theo SRS mới; TC-005, 006, 007, 011 giữ nguyên (vẫn đúng). TC-008: ô email giữ email vừa dùng sau đăng xuất (ảnh 41, chạy lại Đạt). TC-016 đổi sang kiểm lời chào thay cho nội dung /api/me. Script TC-001, 008, 016, 018 sửa theo; chạy thật TC-001, 002, 008, 016, 018, 019: Đạt.",
+   "dua_tren": {
+    "srs": "2026-11-20",
+    "bang_soat": "?",
+    "tl_cuoi": "TL-02"
+   },
+   "ma_doi": [
+    "M06",
+    "S01-AC01",
+    "S01-AC02",
+    "S01-AC03",
+    "S01-AC04",
+    "S01-AC05",
+    "S01-AC06",
+    "S01-AC07",
+    "S01-AC08",
+    "S01-AC09",
+    "S01-AC10",
+    "S01-AC11",
+    "S02-AC01",
+    "S02-AC02",
+    "S03-AC01",
+    "S03-AC02",
+    "S03-AC03",
+    "S03-AC04",
+    "S04-AC01"
+   ],
+   "ma_moi": [],
+   "tc_moi": [],
+   "tc_sua": [
+    "TC-001",
+    "TC-002",
+    "TC-003",
+    "TC-004",
+    "TC-008",
+    "TC-009",
+    "TC-010",
+    "TC-012",
+    "TC-014",
+    "TC-015",
+    "TC-016",
+    "TC-017",
+    "TC-018",
+    "TC-019"
    ],
    "tc_bo": []
   }

@@ -31,7 +31,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
-STEP_RE = re.compile(r"Bước\s+(\d+(?:\s*(?:,|và|-|–|đến)\s*\d+)*)", re.I)
+# "Bước N" (bản Việt) hoặc "Step N"/"Steps N to M" (dự án viết tài liệu tiếng Anh, ngon-ngu.json = {"tai_lieu": "en"})
+STEP_RE = re.compile(r"(?:Bước|Steps?)\s+(\d+(?:\s*(?:,|và|and|-|–|đến(?:\s+bước)?|to(?:\s+step)?)\s*\d+)*)", re.I)
 TIME_WAITS = ("wait_for_timeout", "networkidle", "time.sleep")
 # Hàm của Playwright thô: gọi trên thứ không phải `ctx` (Locator, Page) là bỏ qua thư viện
 RAW_METHODS = {"click", "dblclick", "fill", "type", "press", "press_sequentially", "check", "uncheck", "hover", "tap", "focus",
@@ -55,14 +56,16 @@ def step_numbers(text):
     out = set()
     for m in STEP_RE.finditer(text):
         part = m.group(1)
-        for a, b in re.findall(r"(\d+)\s*(?:-|–|đến)\s*(\d+)", part):
+        for a, b in re.findall(r"(\d+)\s*(?:-|–|đến(?:\s+bước)?|to(?:\s+step)?)\s*(\d+)", part, re.I):
             out.update(range(int(a), int(b) + 1))
         out.update(int(x) for x in re.findall(r"\d+", part))
     return out
 
 
 def read_cases(md_file):
-    """Bảng test case → {mã: cột Kết quả mong đợi}."""
+    """Bảng test case → {mã: cột Kết quả mong đợi}. Nhận cả bảng tiếng Anh ('| ID | … | Expected result |', dự án có
+    ngon-ngu.json = {"tai_lieu": "en"}): tên cột đổi về tiếng Việt, "Step N" trong ô đổi thành "Bước N" (ngon_ngu)."""
+    from test_automation import ngon_ngu
     lines = md_file.read_text(encoding="utf-8").splitlines()
     header = None
     cases = {}
@@ -73,14 +76,15 @@ def read_cases(md_file):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if header is None:
-            if cells and cells[0] == "Mã" and "Kết quả mong đợi" in cells:
-                header = cells
+            names = ngon_ngu.tc_header(line)
+            if names and names[0] == "Mã" and "Kết quả mong đợi" in names:
+                header = names
             continue
         if set(line.replace("|", "").strip()) <= set("-: "):
             continue
         code = re.search(r"TC-\d+", cells[0])
         if code and len(cells) >= len(header):
-            cases[code.group(0)] = cells[header.index("Kết quả mong đợi")]
+            cases[code.group(0)] = ngon_ngu.cell_vi(cells[header.index("Kết quả mong đợi")])
     return cases
 
 
@@ -91,7 +95,7 @@ def expected_by_step(text):
         seg = seg.strip()
         if not seg:
             continue
-        m = re.match(r"Bước\s+[\d,\s và\-–đến]+:\s*(.*)", seg, re.I)
+        m = re.match(r"Bước\s+(?:[\d,\s\-–]|và|đến|bước)+:\s*(.*)", seg, re.I)
         steps = step_numbers(seg[:m.start(1)]) if m else set()
         body = m.group(1) if m else seg
         items = [x.strip(" .") for x in body.split(";") if x.strip(" .")]

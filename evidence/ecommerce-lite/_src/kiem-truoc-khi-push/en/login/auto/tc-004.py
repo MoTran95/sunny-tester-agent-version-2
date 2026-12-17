@@ -1,20 +1,28 @@
 """Ecommerce Lite · Login · TC-004: The user stays signed in and returns to the store after reloading the page.
 
-Written 2026-12-15. Source: testing/ecommerce-lite/login/test-case.md. Uses the saved SHOPPER session.
+Written 2026-12-15; rewritten 2026-12-17 with library functions only (waits for the page like a real user, no waits in
+seconds, every check records what was expected and what was seen). Source: testing/ecommerce-lite/login/test-case.md.
+Uses the saved SHOPPER session (auto_login.py). No passwords here.
 """
-CASE_INFO = {"code": "TC-004", "title": "The user stays signed in and returns to the store after reloading the page", "accounts": ["SHOPPER"]}
+from login_common import FORM_TITLE, STORE, check_in_store
+
+CASE_INFO = {
+    "code": "TC-004",
+    "title": "The user stays signed in and returns to the store after reloading the page",
+    "accounts": ["SHOPPER"],
+}
 
 
 def run(ctx):
     ctx.goto("/")                                           # Step 1: already signed in with the saved session
-    ctx.wait_text("WELCOME, SUNNY")
-    ctx.page.reload(wait_until="domcontentloaded")          # Step 2: reload the page
-    ctx.wait_text("WELCOME, SUNNY")                         # Step 3: wait for the store again
-    body = ctx.page_text()
+    ctx.wait_text(STORE)
+    seen = ctx.watch_texts(["Loading your store…", FORM_TITLE])
+    ctx.reload()                                            # Step 2: reload the page (F5)
+    check_in_store(ctx, "Step 3")                           # Step 3: look at the screen
     ctx.screenshot("store-after-reload")
-    form_visible = ctx.page.get_by_label("Login email").first.is_visible()
-    me = ctx.page.evaluate("fetch('/api/me').then(r => r.status)")
-    ctx.check_main("Step 3: the sign-in form does not appear and the store opens again after reloading",
-                   (not form_visible) and "WELCOME, SUNNY" in body.upper(), mark_text="WELCOME",
-                   error_note="Error at step 3 (reload): the sign-in form came back; the user should still be signed in.")
-    ctx.check_minor("Step 3: /api/me returns 200", me == 200, note=f"Status code: {me}")
+    order = " → ".join(seen) or "(neither of the two watched texts showed)"
+    ctx.check_main("Step 3: the sign-in form does not appear at any moment during the reload", FORM_TITLE not in seen,
+                   expected="the sign-in form never shows; Loading your store… shows, then the store opens",
+                   seen=f"texts that showed after the reload, in order: {order}, then the store opened")
+    ctx.check_seen("Loading your store…", seen, "Step 3", main=False, title="Step 3: Loading your store… shows before the store opens")
+    ctx.check_status("Step 3: /api/me returns 200 (still signed in)", ctx.api_get("/api/me"), 200, main=False)

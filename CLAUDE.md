@@ -2,6 +2,9 @@
 
 Đọc ĐẦU TIÊN mọi phiên. Trao đổi với người dùng bằng **tiếng Việt**. Chạy được trên Windows và Mac: lệnh trong repo viết `python`, máy không có `python` (thường là Mac) thì gõ `python3`; đường dẫn viết gạch xuôi `/`.
 
+## Cách viết cho người đọc (mọi câu trả lời, mọi tài liệu; nạp sẵn ở mọi phiên)
+@memories/conventions/plain-writing.md
+
 ## Quy trình bắt buộc với MỌI yêu cầu
 
 0. **Dự án đang làm** (repo nhiều dự án, mỗi dự án là một hệ thống đang test): đọc `.du-an-hien-tai` ở gốc repo (một dòng slug, không commit, mỗi máy một file).
@@ -19,7 +22,7 @@
 Bản đồ mâu thuẫn code → tin code, sửa memory. Đem bộ sang dự án khác/đưa người khác: `python -X utf8 scripts/xuat-bo-loi.py <thư-mục>` (bộ lõi không dữ liệu dự án, không thông tin cá nhân; ranh giới `scripts/bo-loi.json`). Máy mới / "kiểm tra máy mới": `docs/cai-dat-may-moi.md` (Windows và Mac), `python -X utf8 scripts/kiem-tra-may-moi.py`. Người dùng nhờ cài máy qua chat, hoặc lệnh báo thiếu `.venv`/Python không hợp: làm mục "Việc của AI khi cài qua chat" trong `docs/cai-dat-may-moi.md` (lệnh `winget`/`brew` hỏi trước). `kiem-tra-bo-nho.py` còn kiểm: không lẫn thông tin giữa dự án, không mật khẩu `.env` lọt vào file, bug đúng khuôn. Phiên than nặng: nạp sẵn ~74 nghìn token, phần plugin tài khoản chỉ ~3–6%, không tắt được từ repo (`memories/project/session-speed.md`, `memories/user/connectors-and-plugins.md`).
 
 ## Khám phá xong tự tạo báo cáo khám phá + đưa link (người dùng dặn 2026-11-20)
-Người dùng nhờ khám phá một tính năng: làm xong **tự** dựng báo cáo khám phá HTML (skill `feature-exploration-report`, từ nhật ký và ảnh vừa có) cùng lượt, rồi đưa link trang tổng `testing/<slug>/index.html#tn-<tính-năng>` kèm "bấm nút Báo cáo khám phá trong thẻ tính năng". Không chờ nhắc. Khám phá thêm sau đó cũng cập nhật nhật ký + báo cáo cùng lượt (quy tắc 8 của skill).
+Người dùng nhờ khám phá một tính năng (kể cả khi chỉ nói "làm báo cáo khám phá" cho tính năng chưa có nhật ký): làm theo skill `srs-from-website`, ra đủ 4 thứ cùng lượt: nhật ký khám phá, báo cáo khám phá HTML (skill `feature-exploration-report`, từ nhật ký và ảnh vừa có), SRS, thẻ tính năng trên trang tổng (Sunny chốt 2026-12-17; mẫu chuẩn và tiêu chí chấm: `.claude/skills/feature-exploration-report/references/acceptance-criteria.md`). Chưa có tài khoản test thì dừng hỏi trước khi khám phá. Xong rồi đưa link trang tổng `testing/<slug>/index.html#tn-<tính-năng>` kèm "bấm nút Báo cáo khám phá trong thẻ tính năng". Không chờ nhắc. Khám phá thêm sau đó cũng cập nhật nhật ký + báo cáo cùng lượt (quy tắc 8 của skill).
 
 ## Trả kết quả HTML: một link trang tổng (người dùng dặn 2026-11-19)
 Việc làm ra hoặc sửa trang HTML của dự án (tài liệu, test case, kết quả chạy, bug, smoke, regression, test plan, báo cáo tổng kết, báo cáo khám phá): trong câu trả lời chỉ đưa **một link** tới trang tổng `testing/<slug>/index.html`, kèm điểm nhảy tới đúng phần: `#tn-<tính-năng>` (tài liệu, kết quả, bug của tính năng), `#smoke`, `#regression`, `#test-plan`, `#bao-cao-tong-ket`, `#huong-dan`. Người dùng mở một file là tới được mọi trang; **không liệt kê nhiều file HTML**. File md dùng để sửa thì vẫn link được khi cần. Trang tổng tự có link tới mọi trang của dự án; `build_docs.py --check` (trong `kiem-tra-bo-nho.py`) báo LỖI nếu có trang thiếu link.
@@ -41,7 +44,7 @@ Word, PowerPoint, HTML, PDF chữ hoặc nhiều file → đổi sang Markdown t
 
 ## Memory (`memories/`) chỉ cho AI đọc
 - Viết **ngắn, bảng/gạch đầu dòng**; một file một chủ đề; chỉ điều **không suy ra nhanh từ code/SRS** (lý do, ràng buộc, quyết định, bẫy, sở thích người dùng). Không chép lại code hay nội dung đã có ở `srs/`, `testing/`, `evidence/`.
-- Tài liệu cho **người đọc** (`srs/`, `testing/`, `evidence/`, `docs/`, báo cáo HTML) vẫn viết đầy đủ, đọc là hiểu.
+- Tài liệu cho **người đọc** (`srs/`, `testing/`, `evidence/`, `docs/`, báo cáo HTML) vẫn viết đầy đủ, đọc là hiểu, theo mục "Cách viết cho người đọc" ở đầu file.
 - Thêm/đổi tên/xóa file memory → sửa bảng trong `MEMORY.md` cùng lượt. Chi tiết: `memories/conventions/memory-writing-rules.md`.
 - **Ghi ngay điều người dùng dặn, trong cùng lượt**: mọi quy tắc, chỉnh sửa hay quyết định người dùng đưa ra trong chat phải vào đúng chỗ: quy tắc chung → skill hoặc `memories/user|conventions`; riêng một dự án → `memories/modules/<slug>/`. Điều chỉ nằm trong chat sẽ mất khi sang máy khác hoặc phiên khác. Sở thích/hiểu biết riêng của máy (thư mục `.claude` ngoài repo) không đi theo repo.
 - **Không tự đặt con số cho ngưỡng an toàn** (số lần nhập sai, thời gian chặn, thời gian chờ…): lấy từ requirement của dự án hoặc hỏi người test, rồi ghi ở file của dự án (`testing/<slug>/auto-config.json`, `memories/modules/<slug>/`).

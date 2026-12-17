@@ -1,12 +1,14 @@
 ---
 name: feature-exploration-report
-description: Lập báo cáo khám phá dạng HTML cho người mới từ lượt khám phá thật (vai trò, ảnh khoanh nút đánh số, sơ đồ luồng, điểm mơ hồ kèm bằng chứng). Dùng khi nghe "báo cáo khám phá", "làm báo cáo HTML cho feature X", "mô tả vai trò, luồng của hệ thống". Không dùng cho SRS (srs-from-website), bug hay test case.
+description: Lập báo cáo khám phá dạng HTML cho người mới từ lượt khám phá thật (vai trò, ảnh khoanh nút đánh số, sơ đồ luồng, điểm mơ hồ kèm bằng chứng). Dùng khi nghe "báo cáo khám phá", "làm báo cáo HTML cho feature X", "mô tả vai trò, luồng của hệ thống" cho tính năng ĐÃ có nhật ký khám phá. Tính năng chưa khám phá ("khám phá tính năng X") thì dùng srs-from-website, skill đó tự gọi skill này. Không dùng cho bug hay test case.
 ---
 
 # Báo cáo khám phá feature (HTML)
 
 ## Bước 0, bắt buộc trước mọi việc: kiểm máy đủ đồ chưa
-Chạy `python -X utf8 scripts/check-ready.py feature-exploration-report` (Mac: `python3`). Ra `CHƯA SẴN SÀNG` thì **dừng**, gửi người test nguyên danh sách THIẾU kèm câu "Dán câu này cho AI", không làm tiếp, không tự thay bằng cách khác (chụp bằng trình duyệt của app, đọc mã trang, viết thông báo theo thuộc tính `required`/`type`). Chỉ ra `SẴN SÀNG` mới sang bước 1. *Từng xảy ra ở máy học viên: thiếu đồ mà AI vẫn làm, SRS ghi câu mặc định của trình duyệt thay cho câu thật trên trang, báo cáo ghi 5 ảnh mà không có ảnh nào.*
+Chạy `python -X utf8 scripts/check-ready.py feature-exploration-report` (Mac: `python3`). Ra `CHƯA SẴN SÀNG` thì **dừng**, gửi người test nguyên danh sách THIẾU kèm câu "Dán câu này cho AI", không làm tiếp, không tự thay bằng cách khác (chụp bằng trình duyệt của app, đọc mã trang, viết thông báo theo thuộc tính `required`/`type`). Ra `SẴN SÀNG` nhưng có dòng `LƯU Ý  Tài khoản test` thì cũng dừng, hỏi tài khoản test (Sunny chốt 2026-12-17). Chỉ khi đủ cả hai mới sang bước 1. *Từng xảy ra ở máy học viên: thiếu đồ mà AI vẫn làm, SRS ghi câu mặc định của trình duyệt thay cho câu thật trên trang, báo cáo ghi 5 ảnh mà không có ảnh nào.*
+
+**Tính năng chưa có nhật ký khám phá** (`evidence/<dự-án>/features/<tính-năng>/bao-cao.md`): không làm báo cáo riêng. Làm theo skill `srs-from-website` (khám phá, nhật ký, báo cáo, SRS, thẻ trên trang tổng); skill đó gọi lại skill này ở bước 3b. Tiêu chí chấm: `references/acceptance-criteria.md`.
 
 Biến một lượt khám phá thật trên hệ thống thành **một file HTML tự chứa**, mở được ngay trong khung xem trước của app. Khuôn: `assets/report-template.src.html`; sơ đồ mẫu: `assets/so-do-mau/`.
 

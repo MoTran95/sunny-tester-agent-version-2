@@ -2,12 +2,13 @@
 
 Mục tiêu: **khám phá đủ để SRS không phải "bỏ ngõ"**. Chỉ bỏ ca khi có lý do thật (xem cuối file). Mỗi ca làm xong ghi ngay vào nhật ký gốc (hàng đánh số), chụp ảnh nếu có gì để nhìn.
 
-## 1. Ba loại bằng chứng (ghi rõ loại trong SRS)
+## 1. Hai loại bằng chứng (ghi rõ loại trong SRS)
 | Loại | Lấy bằng cách | Lưu ý |
 |---|---|---|
 | **Ảnh** | **Chỉ** bằng `python -X utf8 scripts/chup-thao-tac.py <tệp-bước.json> --tinh-nang <feature>` (tệp bước JSON để ngoài repo: mở, điền, bấm, chụp). Script tự lưu `NN-…jpg` vào `evidence/<hệ thống>/features/<feature>/screenshots/` kèm `.chup.json` (chữ đang hiện, bong bóng lỗi trình duyệt thật, lệnh gửi, sha256). Ảnh chụp bằng công cụ của app không làm bằng chứng | Chụp **trước và sau** khi bấm nút quan trọng (bước `bam` tự chụp sau khi bấm). Câu thông báo ghi vào SRS phải có nguyên văn trong `.chup.json` |
-| **Quan sát bằng công cụ** | Mã trạng thái lệnh gọi mạng (`read_network_requests`), thuộc tính ô nhập/form (`javascript_tool` đọc DOM), **tên** khóa trong `localStorage` | Không có ảnh → SRS ghi "không có ảnh" và chỉ cách mở lại bằng F12. Thuộc tính ô nhập (`required`, `type`, `validationMessage`, `placeholder`) **không phải chữ hiện trên màn hình**: dùng để biết quy tắc, còn câu báo lỗi phải lấy từ chữ hiện sau khi bấm thật |
-| **Tệp giao diện** | `fetch` tệp JavaScript công khai của trang rồi tìm chuỗi thông báo (ví dụ `auth.locked`, `invalidCredentials`) | Cho **toàn bộ câu thông báo hai ngôn ngữ** mà không phải kích hoạt lỗi. Nhưng là suy ra từ mã, **chưa phải hành vi thấy trên màn hình** — ghi rõ như vậy; tên tệp có hash đổi theo bản |
+| **Phản hồi máy chủ** | Mã trạng thái và lệnh gọi mạng mà `chup-thao-tac.py` ghi kèm ảnh (`phan_hoi`, `cookie_dat` trong `.chup.json`) | Ghi kèm nghĩa: "máy chủ từ chối (401)". Cách kiểm lại: F12 → Network |
+
+**Không dùng, kể cả "chỉ để biết" (Sunny chốt 2026-12-17, bỏ hẳn):** mã trang, tệp JavaScript, DOM, thuộc tính ô nhập (`required`, `type`, `validationMessage`, `placeholder`, `minlength`), `localStorage`. Không ghi điều gì lấy từ đó vào nhật ký, SRS, báo cáo. Muốn biết quy tắc (độ dài, định dạng, giới hạn) thì thử thật trên màn hình, hoặc ghi câu hỏi cho team.
 | Báo cáo cũ | Tham chiếu lượt khám phá trước | Ghi tệp nguồn |
 
 **Bẫy đã gặp:** form có `novalidate` thì trình duyệt không hiện bong bóng "Please fill out this field.", nhưng thuộc tính `validationMessage` của ô vẫn trả câu đó; trang tự hiện câu khác. Ghi câu đọc từ thuộc tính là ghi điều không ai nhìn thấy. `kiem-bang-chung-srs.py` (trong `check-srs.py`) bắt lỗi này.
@@ -15,7 +16,7 @@ Mục tiêu: **khám phá đủ để SRS không phải "bỏ ngõ"**. Chỉ b�
 ## 2. Kỹ thuật đã dùng được
 - **Trước mỗi lần bấm có rủi ro**: ghi số lệnh gọi mạng hiện tại; **sau** bấm đọc lại. Nếu số không tăng thì lần bấm **không gửi đi** (từng gặp: khung lỗi biến mất làm nút lệch chỗ, click trượt). Chờ ≥3–4 giây giữa các lần.
 - `read_network_requests` với `urlPattern` (ví dụ `/api/auth`) và `limit` nhỏ để chỉ xem lệnh gọi mới. Thân phản hồi **GET** đọc được bằng `requestId`; thân phản hồi lỗi của POST thường không đọc được.
-- **Đọc `GET /api/<…>` trực tiếp bằng `fetch` trong `javascript_tool`** (ví dụ `await fetch('/api/applications/<id>').then(r => r.json())`) để lấy **đủ mã lý do và chỉ số** mà màn hình không hiện hoặc hiện rút gọn. Nhanh hơn đọc màn hình và lộ cả lỗi hiển thị (từng gặp: API trả lý do `ageAtMaturity` nhưng màn hình không hiện lý do nào). Ba lưu ý: (a) chỉ **GET** (chỉ đọc) — không dùng `fetch` để gửi POST/PUT/DELETE; (b) chỉ in các trường cần ghi nhật ký, không in cookie/token; (c) bằng chứng ghi là "quan sát bằng công cụ, không có ảnh", kèm đường dẫn API và tên trường, để người khác kiểm lại bằng F12 → Network.
+- **Phản hồi máy chủ làm bằng chứng chỉ lấy từ bước chụp**: `.chup.json` ghi lệnh gọi và mã trạng thái (`phan_hoi`). Không gọi API bằng `fetch`/`javascript_tool` để lấy dữ liệu ghi vào SRS (không có bản ghi của máy, người khác không kiểm lại được).
 - **Không đọc thân yêu cầu POST đăng nhập** (chứa mật khẩu). Không in/ghi giá trị cookie, token.
 - Điền ô bằng `form_input` theo `ref` (ổn định hơn gõ từng phím). Phần tử ngoài màn hình: cuộn rồi mới đọc, hoặc `find`.
 - Trang tải chậm ("Đang tải…" 3–5 giây): luôn chờ rồi mới đọc/chụp.
@@ -43,7 +44,7 @@ Chỉ khi có **lý do thật**, ghi kèm lý do:
 - cần nhập mật khẩu của tài khoản mà người dùng **chưa cung cấp**;
 - cần **chờ thời gian** dài (hết hạn phiên) hoặc **trình duyệt/máy thứ hai**;
 - thiếu **tài khoản/dữ liệu** (ví dụ chưa có mật khẩu của một vai trò);
-- **có thể khóa hệ thống / đổi dữ liệu của người khác** → làm tối đa 3 lần rồi hỏi (xem `safety-and-collaboration.md`);
+- **có thể khóa hệ thống / đổi dữ liệu của người khác** → làm tối đa 3 lần rồi hỏi (xem `safety-and-collaboration.md`); đăng nhập chỉ đếm lần email có thật + mật khẩu sai, gặp 429 thì dừng;
 - **bị công cụ chặn** (ví dụ bấm một nút gửi yêu cầu bằng JS bị chặn vì "Destructive or Unwanted Actions") → **không đi đường vòng**; ghi ngay vào "Chưa khám phá" kèm lý do "bị công cụ chặn" và thao tác đã thử (xem `safety-and-collaboration.md` mục 6).
 
 "Ngại rủi ro nhỏ", "hơi lâu", "giá trị thấp" **không phải** lý do — làm luôn, hoặc hỏi người dùng. Mục này không phải chỗ cất việc mình chưa làm.

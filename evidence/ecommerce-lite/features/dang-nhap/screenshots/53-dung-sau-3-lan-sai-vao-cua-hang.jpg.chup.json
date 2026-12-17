@@ -1,8 +1,8 @@
 {
  "cong_cu": "chup-thao-tac.py",
- "anh": "51-dung-sau-3-lan-sai-vao-cua-hang.jpg",
+ "anh": "53-dung-sau-3-lan-sai-vao-cua-hang.jpg",
  "sha256_anh": "a7e50a5dec1f2e34335219023cebd18dc9424225e936e8affd50f796fd03ea96",
- "thoi_gian": "2026-12-17T15:37:08+07:00",
+ "thoi_gian": "2026-12-17T21:23:07+07:00",
  "dia_chi_trang": "https://staging-ecommerce-lite.vercel.app/",
  "tieu_de_trang": "Sunny Commerce",
  "cac_buoc_truoc_do": [
@@ -16,7 +16,7 @@
   "nhấn phím Enter",
   "mở https://staging-ecommerce-lite.vercel.app/",
   "điền ô 'Login email' ('Email address'): <tài khoản SHOPPER, tên đăng nhập từ .env>",
-  "điền ô 'Login password' ('Password'): 'Shopper123! '",
+  "điền ô 'Login password' ('Password'): '${ECOMMERCE_LITE_SHOPPER_PASSWORD} '",
   "nhấn phím Enter",
   "mở https://staging-ecommerce-lite.vercel.app/",
   "điền ô 'Login email' ('Email address'): <tài khoản SHOPPER, tên đăng nhập từ .env>",
@@ -90,7 +90,7 @@
    {
     "lam": "dien",
     "o": "Login password",
-    "gia_tri": "Shopper123! "
+    "gia_tri": "${ECOMMERCE_LITE_SHOPPER_PASSWORD} "
    },
    {
     "lam": "phim",
@@ -865,8 +865,8 @@
   "GET / 200",
   "GET /api/me 401",
   "POST /api/auth/login 200",
-  "GET /api/store/cart 200",
-  "GET /api/store/products 200"
+  "GET /api/store/products 200",
+  "GET /api/store/cart 200"
  ],
  "cookie_dat": [],
  "vung_che": []

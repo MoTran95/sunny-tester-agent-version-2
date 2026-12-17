@@ -22,3 +22,8 @@ def run(ctx):
     for kind, name in (("button", "Create account"), ("button", "Remember me on this device"), ("button", "Show password"),
                        ("button", "Forgot password?")):
         ctx.check_visible(kind, name, f"Bước 2: có {name}")
+    # SRS chụp lại 2026-12-17 (LOGIN-S01-AC01): ghi đủ chữ đang hiện lúc vừa mở trang
+    ctx.check_text("WELCOME BACK", "Bước 2", match="loose", title="Bước 2: hiện WELCOME BACK")
+    ctx.check_text("Customer training login", "Bước 2", title="Bước 2: có khung Customer training login")
+    ctx.check_visible("button", "Use customer", "Bước 2: có nút Use customer")
+    ctx.check_texts(["Email address", "Password"], "Bước 2: có nhãn ô Email address và Password")

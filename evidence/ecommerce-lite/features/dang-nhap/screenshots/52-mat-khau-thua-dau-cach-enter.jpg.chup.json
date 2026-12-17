@@ -1,14 +1,14 @@
 {
  "cong_cu": "chup-thao-tac.py",
- "anh": "50-mat-khau-thua-dau-cach-enter.jpg",
+ "anh": "52-mat-khau-thua-dau-cach-enter.jpg",
  "sha256_anh": "d4b184be5ffe6c68e84b37c9c9383cc4fb44937951af6e464a98d80b307c6853",
- "thoi_gian": "2026-12-17T15:36:51+07:00",
+ "thoi_gian": "2026-12-17T21:22:46+07:00",
  "dia_chi_trang": "https://staging-ecommerce-lite.vercel.app/",
  "tieu_de_trang": "Sunny Commerce",
  "cac_buoc_truoc_do": [
   "mở https://staging-ecommerce-lite.vercel.app/",
   "điền ô 'Login email' ('Email address'): <tài khoản SHOPPER, tên đăng nhập từ .env>",
-  "điền ô 'Login password' ('Password'): 'Shopper123! '",
+  "điền ô 'Login password' ('Password'): '${ECOMMERCE_LITE_SHOPPER_PASSWORD} '",
   "nhấn phím Enter"
  ],
  "buoc_goc": {
@@ -30,7 +30,7 @@
    {
     "lam": "dien",
     "o": "Login password",
-    "gia_tri": "Shopper123! "
+    "gia_tri": "${ECOMMERCE_LITE_SHOPPER_PASSWORD} "
    },
    {
     "lam": "phim",

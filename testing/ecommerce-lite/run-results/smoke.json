@@ -853,6 +853,372 @@
         ],
         "suggestion": "Đề xuất nhận build để test sâu đăng nhập. Quyết định nhận hay trả build là của người test hoặc PO."
       }
+    },
+    {
+      "number": 5,
+      "build": "Không có số bản ở chân trang",
+      "timestamp": "2026-12-17 21:27:29",
+      "run_by": "Mo Tran",
+      "run_method": "Tự động (Playwright)",
+      "verdict": "Trả build",
+      "note": "Lượt smoke 2026-12-17 trên repo làm việc, sau lượt kiểm trước khi push",
+      "sources": [
+        "evidence/ecommerce-lite/chay-test/result-20261217-212729.json"
+      ],
+      "results": {
+        "1": {
+          "status": "Đạt",
+          "evidence": [
+            "evidence/ecommerce-lite/chay-test/dang-nhap-tc-001-form-dang-nhap-20261217-212645.png",
+            "evidence/ecommerce-lite/chay-test/dang-nhap-tc-001-kiem-20261217-212646.png"
+          ],
+          "evidence_error": [],
+          "evidence_error_captions": {},
+          "video": [],
+          "bug": [],
+          "blocked_by": [],
+          "note": "",
+          "actual": [
+            {
+              "kind": "main",
+              "title": "Bước 2: có ô email",
+              "passed": true,
+              "note": "",
+              "expected": "có field “Login email” đang hiện",
+              "seen": "có field “Login email”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 2: có ô mật khẩu",
+              "passed": true,
+              "note": "",
+              "expected": "có field “Login password” đang hiện",
+              "seen": "có field “Login password”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 2: có nút Sign in",
+              "passed": true,
+              "note": "",
+              "expected": "có button “Sign in” đang hiện",
+              "seen": "có button “Sign in”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 2: vẫn ở form đăng nhập (không vào thẳng cửa hàng)",
+              "passed": true,
+              "note": "",
+              "expected": "hiện “Sign in to your workspace”",
+              "seen": "có “Sign in to your workspace”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 2: có Create account",
+              "passed": true,
+              "note": "",
+              "expected": "có button “Create account” đang hiện",
+              "seen": "có button “Create account”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 2: có Remember me on this device",
+              "passed": true,
+              "note": "",
+              "expected": "có button “Remember me on this device” đang hiện",
+              "seen": "có button “Remember me on this device”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 2: có Show password",
+              "passed": true,
+              "note": "",
+              "expected": "có button “Show password” đang hiện",
+              "seen": "có button “Show password”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 2: có Forgot password?",
+              "passed": true,
+              "note": "",
+              "expected": "có button “Forgot password?” đang hiện",
+              "seen": "có button “Forgot password?”"
+            }
+          ]
+        },
+        "2": {
+          "status": "Đạt",
+          "evidence": [
+            "evidence/ecommerce-lite/chay-test/dang-nhap-tc-004-sai-mat-khau-20261217-212653.png",
+            "evidence/ecommerce-lite/chay-test/dang-nhap-tc-004-kiem-20261217-212653.png"
+          ],
+          "evidence_error": [],
+          "evidence_error_captions": {},
+          "video": [],
+          "bug": [],
+          "blocked_by": [],
+          "note": "",
+          "actual": [
+            {
+              "kind": "main",
+              "title": "Bước 5: hiện “Email or password is incorrect.”",
+              "passed": true,
+              "note": "",
+              "expected": "hiện “Email or password is incorrect.”",
+              "seen": "có “Email or password is incorrect.”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 5: Network có POST /api/auth/login trả 401",
+              "passed": true,
+              "note": "",
+              "expected": "[401]",
+              "seen": "[401]"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 5: hiện form đăng nhập",
+              "passed": true,
+              "note": "",
+              "expected": "hiện “Sign in to your workspace”",
+              "seen": "có “Sign in to your workspace”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 5: có nút Sign in (đang ở form, chưa vào cửa hàng)",
+              "passed": true,
+              "note": "",
+              "expected": "có button “Sign in” đang hiện",
+              "seen": "có button “Sign in”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 5: ô mật khẩu giữ nguyên nội dung (số ký tự)",
+              "passed": true,
+              "note": "",
+              "expected": "12",
+              "seen": "12"
+            }
+          ]
+        },
+        "3": {
+          "status": "Đạt",
+          "evidence": [
+            "evidence/ecommerce-lite/chay-test/dang-nhap-tc-002-cua-hang-sau-dang-nhap-20261217-212657.png",
+            "evidence/ecommerce-lite/chay-test/dang-nhap-tc-002-kiem-20261217-212658.png"
+          ],
+          "evidence_error": [],
+          "evidence_error_captions": {},
+          "video": [],
+          "bug": [],
+          "blocked_by": [],
+          "note": "",
+          "actual": [
+            {
+              "kind": "main",
+              "title": "Bước 3: nút đổi thành Signing in…",
+              "passed": true,
+              "note": "",
+              "expected": "có lúc hiện “Signing in…” (kể cả chỉ chốc lát)",
+              "seen": "đã hiện “Signing in…”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 4: vào cửa hàng, hiện WELCOME, SUNNY",
+              "passed": true,
+              "note": "",
+              "expected": "hiện “WELCOME, SUNNY”",
+              "seen": "có “WELCOME, SUNNY”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 4: có nút Sign out (đã đăng nhập, rời form)",
+              "passed": true,
+              "note": "",
+              "expected": "có button “Sign out” đang hiện",
+              "seen": "có button “Sign out”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 4: có các mục Shop, My orders, Profile, Bag",
+              "passed": true,
+              "note": "",
+              "expected": "hiện đủ: “Shop”, “My orders”, “Profile”, “Bag”",
+              "seen": "có đủ"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 4: Network có đúng một POST /api/auth/login trả 200",
+              "passed": true,
+              "note": "",
+              "expected": "[200]",
+              "seen": "[200]"
+            }
+          ]
+        },
+        "4": {
+          "status": "Không đạt",
+          "evidence": [
+            "evidence/ecommerce-lite/chay-test/dang-nhap-tc-007-cua-hang-sau-tai-lai-20261217-212713.png"
+          ],
+          "evidence_error": [],
+          "evidence_error_captions": {},
+          "video": [
+            "evidence/ecommerce-lite/chay-test/video/dang-nhap-tc-007-shopper-20261217-212714.webm"
+          ],
+          "bug": [
+            {
+              "code": "BUG-001",
+              "path": "testing/ecommerce-lite/dang-nhap/bug/BUG-001.md"
+            }
+          ],
+          "blocked_by": [],
+          "note": "Sai ý chính: Bước 3: trong lúc tải lại không lúc nào hiện form đăng nhập",
+          "actual": [
+            {
+              "kind": "main",
+              "title": "Bước 3: vào cửa hàng, hiện WELCOME, SUNNY",
+              "passed": true,
+              "note": "",
+              "expected": "hiện “WELCOME, SUNNY”",
+              "seen": "có “WELCOME, SUNNY”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 3: có nút Sign out (đã đăng nhập, rời form)",
+              "passed": true,
+              "note": "",
+              "expected": "có button “Sign out” đang hiện",
+              "seen": "có button “Sign out”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 3: trong lúc tải lại không lúc nào hiện form đăng nhập",
+              "passed": false,
+              "note": "",
+              "expected": "không lúc nào hiện form đăng nhập; hiện Loading your store… rồi vào cửa hàng",
+              "seen": "thứ tự chữ hiện ra sau khi tải lại: Sign in to your workspace → Loading your store…, rồi vào cửa hàng"
+            },
+            {
+              "kind": "minor",
+              "title": "Bước 3: hiện Loading your store… rồi mới vào cửa hàng",
+              "passed": true,
+              "note": "",
+              "expected": "có lúc hiện “Loading your store…” (kể cả chỉ chốc lát)",
+              "seen": "đã hiện “Loading your store…”"
+            },
+            {
+              "kind": "minor",
+              "title": "Bước 3: /api/me trả 200 (vẫn đăng nhập)",
+              "passed": true,
+              "note": "GET /api/me → 200 (520 ms)",
+              "expected": "mã 200",
+              "seen": "GET /api/me → 200 (520 ms)"
+            }
+          ]
+        },
+        "5": {
+          "status": "Đạt",
+          "evidence": [
+            "evidence/ecommerce-lite/chay-test/dang-nhap-tc-008-sau-dang-xuat-20261217-212728.png",
+            "evidence/ecommerce-lite/chay-test/dang-nhap-tc-008-kiem-20261217-212729.png"
+          ],
+          "evidence_error": [],
+          "evidence_error_captions": {},
+          "video": [],
+          "bug": [],
+          "blocked_by": [],
+          "note": "",
+          "actual": [
+            {
+              "kind": "main",
+              "title": "Bước 3: hiện thông báo You have been signed out.",
+              "passed": true,
+              "note": "",
+              "expected": "có lúc hiện “You have been signed out.” (kể cả chỉ chốc lát)",
+              "seen": "đã hiện “You have been signed out.”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 4: hiện form đăng nhập",
+              "passed": true,
+              "note": "",
+              "expected": "hiện “Sign in to your workspace”",
+              "seen": "có “Sign in to your workspace”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 4: có nút Sign in (đang ở form, chưa vào cửa hàng)",
+              "passed": true,
+              "note": "",
+              "expected": "có button “Sign in” đang hiện",
+              "seen": "có button “Sign in”"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 4: ô email trống",
+              "passed": true,
+              "note": "",
+              "expected": "''",
+              "seen": "''"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 4: ô mật khẩu trống (số ký tự)",
+              "passed": true,
+              "note": "",
+              "expected": "0",
+              "seen": "0"
+            },
+            {
+              "kind": "main",
+              "title": "Bước 4: Network có POST /api/auth/logout trả 200",
+              "passed": true,
+              "note": "POST /api/auth/logout → 200 (3554 ms)",
+              "expected": "mã 200",
+              "seen": "POST /api/auth/logout → 200 (3554 ms)"
+            },
+            {
+              "kind": "minor",
+              "title": "Bước 4: sau đăng xuất /api/me trả 401",
+              "passed": true,
+              "note": "GET /api/me → 401 (303 ms)",
+              "expected": "mã 401",
+              "seen": "GET /api/me → 401 (303 ms)"
+            }
+          ]
+        }
+      },
+      "conclusion": {
+        "headline": "Trả build theo tiêu chí smoke: 4 case Đạt, 1 case Không đạt là TC-007 vì form đăng nhập hiện ra khi tải lại trang lúc đã đăng nhập (BUG-001, nghi lỗi, chờ BA trả lời câu A1).",
+        "passed": [
+          "TC-001: mở trang khi chưa đăng nhập thì hiện form đăng nhập có ô email, ô mật khẩu và nút Sign in.",
+          "TC-004: email đúng, mật khẩu sai thì hiện “Email or password is incorrect.” và vẫn ở form.",
+          "TC-002: đăng nhập đúng bằng tài khoản SHOPPER thì vào cửa hàng, có “WELCOME, SUNNY”.",
+          "TC-008: bấm Sign out thì hiện “You have been signed out.” và quay về form đăng nhập."
+        ],
+        "not_tested": [
+          {
+            "cases": "Các hành trình ngoài đăng nhập: duyệt cửa hàng, giỏ và đặt hàng, xem đơn, hồ sơ, cổng quản trị",
+            "status": "Chưa có test case",
+            "reason": "Chỉ tính năng Đăng nhập có test case; các hành trình này chưa có test case nên smoke không kiểm được."
+          }
+        ],
+        "risks": [
+          {
+            "title": "Form đăng nhập hiện ra khi tải lại trang",
+            "detail": "Người dùng đã đăng nhập, mỗi lần tải lại trang đều thấy form đăng nhập hiện ra trước khi vào lại cửa hàng (4/4 lần thử ngày 2026-12-17). Phiên vẫn còn, không phải đăng nhập lại. Chưa biết đây có phải lỗi: chờ BA trả lời câu A1."
+          },
+          {
+            "title": "Test case chưa khớp SRS chụp lại 17/12",
+            "detail": "SRS Đăng nhập được chụp lại bằng máy ngày 2026-12-17; 18 test case (có 4 case smoke) cần xem lại theo SRS mới, chưa làm. Kết quả lượt này vẫn chấm theo test case hiện có."
+          },
+          {
+            "title": "Phạm vi smoke hẹp",
+            "detail": "Smoke chỉ cho biết người dùng đăng nhập, giữ phiên và đăng xuất được; nếu mua hàng hoặc xem đơn hỏng thì lượt này không phát hiện, chưa kiểm."
+          }
+        ],
+        "suggestion": "Gửi câu A1 cho BA. BA nói form không được hiện thì Dev sửa BUG-001 rồi chạy lại smoke; BA nói được hiện thì sửa TC-007, đóng bug và chạy lại smoke."
+      }
     }
   ]
 }
