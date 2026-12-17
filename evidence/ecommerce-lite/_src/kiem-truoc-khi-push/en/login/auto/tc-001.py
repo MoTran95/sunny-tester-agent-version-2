@@ -22,3 +22,8 @@ def run(ctx):
     for kind, name in (("button", "Create account"), ("button", "Remember me on this device"), ("button", "Show password"),
                        ("button", "Forgot password?")):
         ctx.check_visible(kind, name, f"Step 2: {name} shows")
+    # SRS re-captured 2026-12-17: every text on the first screen is written down
+    ctx.check_text("WELCOME BACK", "Step 2", match="loose", title="Step 2: WELCOME BACK shows")
+    ctx.check_text("Customer training login", "Step 2", title="Step 2: the Customer training login box shows")
+    ctx.check_visible("button", "Use customer", "Step 2: the Use customer button shows")
+    ctx.check_texts(["Email address", "Password"], "Step 2: the Email address and Password labels show")
