@@ -3,6 +3,7 @@
 
 | Ngày | Quyết định | Lý do | Đã loại |
 |---|---|---|---|
+| 2026-12-17 | Gặp lỗi thì báo khách ngay trong khung chat (không làm trang hướng dẫn riêng): mỗi lời chặn của hook kèm dặn viết lời thường (lỗi gì, vì sao, sửa thế nào) và câu `Bạn dán câu này cho mình: "…"` khi khách phải tự làm (bản vá 5, test_hook_user_message.py). Chạy thử Claude Code 3 tình huống: cả 3 trả lời đạt | Sunny chốt | trang "Gặp lỗi thì dán câu nào" |
 | 2026-12-17 | Ảnh chụp ngay sau khi mở trang: mọi chữ đang hiện tính là chữ mới, SRS phải ghi hoặc nêu lý do bỏ (bộ kiểm `chu_phai_ghi` trong kiem-bang-chung-srs.py, bản vá 3 Sunny tự áp, selftest test_first_screen_text.py) | Gốc lỗi SRS 17/12 thiếu nút "Show": máy so trang vừa mở với chính nó nên danh sách chữ mới rỗng, AI tự chọn chữ | chụp bổ sung; để AI tự chọn |
 | 2026-12-17 | Cập nhật 18 test case Đăng nhập theo SRS mới: ý test case cũ mà SRS mới không ghi (ví dụ nút Show) thì chụp bổ sung bằng máy, SRS ghi nhận rồi giữ trong test case; AI sửa luôn rồi đưa Sunny xem; bug dùng thang mức độ mặc định của bộ kit | Sunny chốt | bỏ ý đó; biến thành câu hỏi BA; duyệt bảng trước |
 | 2026-12-17 | Test case lấy theo điều người dùng nhìn thấy trên màn hình (SRS chụp lại bằng máy), không theo thông tin bên dưới trang (mã trang, thuộc tính ô, novalidate); 18 test case Đăng nhập lệch vì viết theo SRS 20/11 nên sửa theo SRS mới | Sunny chốt sau khi hiểu vì sao truy vết báo cần xem lại | giữ test case theo SRS cũ |
