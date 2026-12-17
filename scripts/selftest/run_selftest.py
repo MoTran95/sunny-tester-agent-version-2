@@ -352,6 +352,44 @@ def build_project(root, base_url):
     return project
 
 
+def png_pixel(path, x, y):
+    """Màu (R, G, B) của một điểm trong ảnh PNG 8 bit (ảnh chụp của trình duyệt), chỉ dùng thư viện chuẩn của Python."""
+    import struct
+    import zlib
+    data = Path(path).read_bytes()
+    pos, idat, width = 8, b"", 0
+    while pos < len(data):
+        length, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + length]
+        if kind == b"IHDR":
+            width, _, depth, color = struct.unpack(">IIBB", body[:10])
+            if depth != 8 or color not in (2, 6):
+                raise ValueError(f"PNG không phải 8 bit RGB/RGBA: depth={depth}, color={color}")
+            channels = 3 if color == 2 else 4
+        elif kind == b"IDAT":
+            idat += body
+        pos += 12 + length
+    raw, stride, prev = zlib.decompress(idat), width * channels, bytearray(width * channels)
+    for row in range(y + 1):
+        start = row * (stride + 1)
+        kind, line = raw[start], bytearray(raw[start + 1:start + 1 + stride])
+        for i in range(stride):
+            a = line[i - channels] if i >= channels else 0
+            b = prev[i]
+            c = prev[i - channels] if i >= channels else 0
+            if kind == 1:
+                line[i] = (line[i] + a) & 255
+            elif kind == 2:
+                line[i] = (line[i] + b) & 255
+            elif kind == 3:
+                line[i] = (line[i] + (a + b) // 2) & 255
+            elif kind == 4:
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        prev = line
+    return tuple(prev[x * channels:x * channels + 3])
+
+
 def main():
     server, base_url = fake_server.start()
     root = Path(tempfile.mkdtemp(prefix="selftest-"))
@@ -583,10 +621,10 @@ def main():
               str([c["title"] for c in slow + by_case["tc-017"]["checks"] if not (c["expected"] and c["seen"])]))
         check("every wrong web check has a picture taken at that moment", all(c["image"] and (root / c["image"]).exists() for c in slow),
               str([c["image"] for c in slow]))
-        from PIL import Image
-        if slow and slow[0]["image"] and (root / slow[0]["image"]).exists():
-            pixel = Image.open(root / slow[0]["image"]).convert("RGB").getpixel((460, 30))
-            check("area listed in screenshot_hide is covered in the picture (not the green secret box)", pixel[1] < 150 and pixel[0] > 150, str(pixel))
+        shot = root / slow[0]["image"] if slow and slow[0]["image"] else None
+        pixel = png_pixel(shot, 460, 30) if shot and shot.exists() else None
+        check("area listed in screenshot_hide is covered in the picture (not the green secret box)",
+              pixel is not None and pixel[1] < 150 and pixel[0] > 150, str(pixel))
         c23 = {c["title"].split(":")[1].strip(): c for c in by_case["tc-023"]["checks"]}
         check("'not shown' right after an action, with no sign the page answered: passes but says so honestly",
               "CHƯA có dấu hiệu" in c23["danh sách chỉ còn mục khớp"]["seen"], c23["danh sách chỉ còn mục khớp"]["seen"])
