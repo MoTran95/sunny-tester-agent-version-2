@@ -56,6 +56,25 @@ REGEX = [
 ]
 
 PHRASES = [
+    # khung cảnh báo hook trên trang tổng (docs_pages._canh_bao_hook, câu từ hook-kiem.trang_thai_hook); thiếu thì trang tiếng Anh
+    # còn chữ Việt (lệnh kiểm trước khi push báo, 2026-12-17). Câu đổi ở hook-kiem.py thì sửa cả ở đây (selftest test_khung_en_hook.py bắt).
+    ("Bộ kiểm tự động chưa chạy đủ trên máy này.", "The automatic checks have not fully run on this machine."),
+    ("HOOK CHƯA CHẠY LẦN NÀO trên máy này: AI đã làm việc trong thư mục nhưng ",
+     "THE HOOK HAS NEVER RUN on this machine: the AI has worked in this folder but "),
+    (" chưa gọi bộ kiểm tự động, nên AI có thể ghi sai mà không bị chặn. Cách sửa: ",
+     " has not called the automatic checks, so the AI can write wrong things without being stopped. How to fix: "),
+    ("mở lại thư mục toolkit trong Claude Code và đồng ý khi được hỏi có tin thư mục này không",
+     "reopen the toolkit folder in Claude Code and agree when asked whether you trust this folder"),
+    ("cập nhật Antigravity lên bản mới nhất (trang chính thức antigravity.google), đóng hẳn rồi mở lại thư mục toolkit",
+     "update Antigravity to the latest version (official site antigravity.google), close it fully and reopen the toolkit folder"),
+    ("Trong lúc chưa sửa được, cuối mỗi việc nhờ AI: ", "Until it is fixed, at the end of each task ask the AI: "),
+    ("Chạy python -X utf8 scripts/hook-kiem.py --kiem-tat-ca, sửa hết lỗi rồi mới báo xong, chép dòng kết quả cuối cho mình xem.",
+     "Run python -X utf8 scripts/hook-kiem.py --kiem-tat-ca, fix every error before saying it is done, and show me the last result line."),
+    ("Hook PostToolUse của ", "The PostToolUse hook of "), ("Hook Stop của ", "The Stop hook of "),
+    (" không chạy trên máy này: AI không được báo lỗi ngay sau khi sửa tệp (bộ kiểm báo thay ở thao tác kế tiếp). Cách sửa: ",
+     " does not run on this machine: the AI is not told about errors right after editing a file (the checks report them at the next action instead). How to fix: "),
+    (" không chạy trên máy này: AI có thể báo xong khi bộ kiểm còn lỗi. Cách sửa: ",
+     " does not run on this machine: the AI may say it is done while the checks still report errors. How to fix: "),
     ("Bộ smoke test", "Smoke suite"), ("Bộ regression test", "Regression suite"), ("Kết quả smoke", "Smoke results"),
     ("Chưa có lượt chạy ghi lại", "No recorded run yet"), ("Chưa có lượt chạy nào để tổng hợp.", "No runs to summarise yet."),
     ("Chưa có lượt chạy nào.", "No runs yet."), ("Chưa có bug nào được ghi.", "No bugs recorded."), ("Chưa có bug", "No bugs yet"),

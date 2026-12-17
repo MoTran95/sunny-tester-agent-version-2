@@ -87,9 +87,11 @@ def lenh_xem(anh_list):
         cu = set(kbc.chuan(x) for x in (truoc or {}).get("chu_hien", "").splitlines())
         print(f"== {anh.name}  (địa chỉ {dl.get('dia_chi_trang')})")
         print("Người dùng làm (máy ghi):", kbc.sinh_o({"anh": anh.name, "dia_chi": True}, anh.parent)[0])
-        if "chu_moi" in dl:   # máy ghi lúc chụp: so với lần chụp trước / lúc vừa mở trang trong CÙNG lần chạy
-            moi = dl["chu_moi"]
-            print("Chữ MỚI hiện sau thao tác (phải ghi hết vào \"hien\" hoặc nêu lý do ở \"bo_qua\"):")
+        if kbc.chu_phai_ghi(dl) is not None:   # vừa mở trang: mọi chữ đang hiện; sau thao tác: chữ mới so với mốc trước
+            moi = kbc.chu_phai_ghi(dl)
+            vua_mo = dl.get("cac_buoc_truoc_do", [""])[-1:][0].startswith("mở ")
+            print(("Ảnh vừa mở trang: MỌI chữ đang hiện" if vua_mo else "Chữ MỚI hiện sau thao tác")
+                  + " (phải ghi hết vào \"hien\" hoặc nêu lý do ở \"bo_qua\"):")
         else:
             moi = [kbc.chuan(x) for x in dl.get("chu_hien", "").splitlines() if x.strip() and kbc.chuan(x) not in cu]
             print(f"Chữ MỚI hiện so với {ten[ten.index(anh) - 1].name if truoc else '(không có ảnh trước)'}:")

@@ -146,6 +146,26 @@ def conclusion_for(results, lang, today):
             "suggestion": "Chỉ push khi mọi ca smoke Đạt; nếu không, mở trang kết quả của lượt và sửa nguyên nhân trước."}
 
 
+def open_bug(pdir, case_id):
+    """Bug đang mở (chưa "Đóng") ghi đúng test case này: 'dang-nhap/tc-007' → 'BUG-001', không có thì None.
+    Sunny chốt 2026-12-17: ca smoke Không đạt vì lỗi thật của trang đã ghi bug thì cổng push cho qua (vẫn ghi rõ)."""
+    feature, _, tc = (case_id or "").partition("/")
+    code = tc.upper()
+    bug_dir = pdir / feature / "bug"
+    if not code or not bug_dir.exists():
+        return None
+    for md in sorted(bug_dir.glob("BUG-*.md")):
+        text = md.read_text(encoding="utf-8")
+        sec = re.search(r"^## (?:Test case liên quan|Related test case)[^\n]*\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+        if not sec or not re.search(rf"\b{re.escape(code)}\b", sec.group(1)):
+            continue
+        status = re.search(r"^## (?:Trạng thái|Status)\s*\n+\s*\*\*([^*]+?)\.?\*\*", text, re.M)
+        if status and status.group(1).strip() in ("Đóng", "Closed"):
+            continue
+        return md.stem
+    return None
+
+
 def smoke_run(copy, project, label, lang):
     pdir = copy / "testing" / project
     accounts = smoke_accounts(pdir)
@@ -163,9 +183,15 @@ def smoke_run(copy, project, label, lang):
         return
     data = json.loads(files[-1].read_text(encoding="utf-8"))
     results = data["results"]
-    bad = [f"{r['code']} {r['verdict']}" for r in results if r["verdict"] != "Đạt"]
-    record(f"[{label}] Chạy smoke", code == 0 and not bad and results != [],
-           f"{len(results) - len(bad)}/{len(results)} Đạt" + (f"; {', '.join(bad)}" if bad else ""), started, out if bad or code else "")
+    known = {r["code"]: open_bug(pdir, r.get("case_id")) for r in results if r["verdict"] == "Không đạt"}
+    known = {k: v for k, v in known.items() if v}
+    bad = [f"{r['code']} {r['verdict']}" for r in results if r["verdict"] != "Đạt" and r["code"] not in known]
+    note = "; ".join(f"{k} Không đạt (đã có {v} đang mở)" for k, v in known.items())
+    # chạy lỗi (code != 0) chỉ vì các ca Không đạt đã có bug thì không tính là lỗi
+    ran_ok = code == 0 or (not bad and bool(known))
+    record(f"[{label}] Chạy smoke", ran_ok and not bad and results != [],
+           f"{len(results) - len(bad) - len(known)}/{len(results)} Đạt" + (f"; {note}" if note else "") + (f"; {', '.join(bad)}" if bad else ""),
+           started, out if bad or not ran_ok else "")
     today = datetime.date.today().isoformat()
     cfile = pdir / f"ket-luan-kiem-truoc-push-{today}.json"
     cfile.write_text(json.dumps(conclusion_for(results, lang, today), ensure_ascii=False, indent=1), encoding="utf-8")

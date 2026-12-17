@@ -151,7 +151,8 @@ def _chuoi(s):
 def _duong(url):
     from urllib.parse import urlparse
     u = urlparse(url)
-    return (u.path or "/") + (f"?{u.query}" if u.query else "")
+    # giữ phần sau "#": nhiều trang chuyển màn hình bằng nó (…/#profile); bỏ đi thì SRS ghi sai trang đã mở (2026-12-17)
+    return (u.path or "/") + (f"?{u.query}" if u.query else "") + (f"#{u.fragment}" if u.fragment else "")
 
 
 def dich_buoc(s):
@@ -189,6 +190,17 @@ def _hoa_dau(s):
     return s[:1].upper() + s[1:]
 
 
+def chu_phai_ghi(dl):
+    """Dòng chữ SRS phải ghi (hoặc nêu lý do bỏ) cho một ảnh; None = ảnh cũ chưa có dữ liệu này.
+    Ảnh chụp ngay sau khi mở trang (bước cuối là "mở …"): MỌI chữ đang hiện đều mới với người dùng. Máy chụp so trang với
+    chính nó nên chu_moi rỗng; trước đây SRS không phải ghi gì và AI đã bỏ sót nút "Show" (Sunny chốt 2026-12-17).
+    Ảnh sau thao tác: chữ mới hiện so với mốc trước (chu_moi)."""
+    buoc = dl.get("cac_buoc_truoc_do", [])
+    if buoc and buoc[-1].startswith("mở "):
+        return list(dict.fromkeys(chuan(x) for x in dl.get("chu_hien", "").splitlines() if x.strip()))
+    return dl.get("chu_moi")
+
+
 def sinh_o(muc, thu_muc_anh):
     """Từ một mục su-that.json → (ô Người dùng làm, ô Hệ thống phản hồi, đường dẫn ảnh, [lỗi])."""
     anh = Path(thu_muc_anh) / muc.get("anh", "")
@@ -218,15 +230,18 @@ def sinh_o(muc, thu_muc_anh):
     if tq:
         phan.append("hiện thoáng qua rồi tắt " + ", ".join(f"`{x}`" for x in tq))
     # đủ: mọi dòng chữ MỚI hiện sau thao tác phải được ghi, hoặc nêu lý do không ghi (lý do hiện ngay trong ô)
-    if "chu_moi" in dl:
+    moi = chu_phai_ghi(dl)
+    if moi is not None:
         bo = muc.get("bo_qua", {})
-        thieu = [x for x in dl["chu_moi"] if not any(h in chuan(x) or chuan(x) in h for h in hien) and x not in bo]
+        thieu = [x for x in moi if not any(h in chuan(x) or chuan(x) in h for h in hien) and x not in bo]
         if thieu and "con_lai" not in bo:
-            loi.append(f"chưa ghi {len(thieu)} dòng chữ mới hiện ở {anh.name}: " + "; ".join(f'"{x}"' for x in thieu[:8])
+            loi.append(f"chưa ghi {len(thieu)} dòng chữ mới hiện ở {anh.name}"
+                       + (" (ảnh vừa mở trang: mọi chữ đang hiện đều tính là mới)" if dl.get("cac_buoc_truoc_do", [""])[-1:][0].startswith("mở ") else "")
+                       + ": " + "; ".join(f'"{x}"' for x in thieu[:8])
                        + (" …" if len(thieu) > 8 else "") + ". Thêm vào \"hien\", hoặc ghi lý do trong \"bo_qua\" "
                        "({\"<dòng>\": \"<lý do>\"} hoặc {\"con_lai\": \"<lý do>\"}).")
         for x in [k for k in bo if k != "con_lai"]:
-            if x not in dl["chu_moi"]:
+            if x not in moi:
                 loi.append(f"bo_qua: \"{x}\" không phải dòng chữ mới hiện ở {anh.name}")
         ly_do = {}
         for x in thieu:
