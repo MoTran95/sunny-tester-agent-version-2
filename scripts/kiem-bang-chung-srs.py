@@ -457,6 +457,58 @@ def cac_chup_cua_tinh_nang(thu_muc):
     return kq
 
 
+LOADING_LINE = re.compile(r"^\s*(?:loading|đang tải|please wait|vui lòng chờ)\b.*$", re.I | re.M)
+
+
+def evidence_image_names(thu_muc):
+    """Names of the screenshots this feature actually uses as evidence: su-that.json, diagram JSON, report source."""
+    thu_muc = Path(thu_muc)
+    shots = {p.name for p in (thu_muc / "screenshots").glob("*.jpg")} | {p.name for p in (thu_muc / "screenshots").glob("*.png")}
+    by_number = {}
+    for name in shots:
+        by_number.setdefault(name.split("-", 1)[0], name)
+    used = set()
+    st = thu_muc / "su-that.json"
+    if st.exists():
+        for v in json.loads(st.read_text(encoding="utf-8")).values():
+            if isinstance(v, dict) and v.get("anh") in shots:
+                used.add(v["anh"])
+
+    def walk(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k == "anh" and isinstance(v, list):
+                    used.update(by_number[str(n)] for n in v if str(n) in by_number)
+                else:
+                    walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    for f in sorted((thu_muc / "_src" / "so-do").glob("*.json")):
+        try:
+            walk(json.loads(f.read_text(encoding="utf-8")))
+        except ValueError:
+            pass
+    for f in sorted((thu_muc / "_src").glob("*.src.html")):
+        used.update(n for n in re.findall(r"screenshots/([^\"'\s)]+)", f.read_text(encoding="utf-8")) if n in shots)
+    return sorted(used)
+
+
+def loading_screenshot_errors(thu_muc):
+    """Evidence must show the finished page: a used screenshot whose visible text still has a loading line is an error
+    (người dùng chốt 2026-12-17: chụp lúc "Loading your store…" thì kết quả sai). Unused old screenshots are ignored."""
+    loi = []
+    for name in evidence_image_names(thu_muc):
+        dl, _ = doc_chup(Path(thu_muc) / "screenshots" / name)
+        if not dl:
+            continue
+        m = LOADING_LINE.search(dl.get("chu_hien", ""))
+        if m:
+            loi.append(f"ảnh {name} chụp lúc trang còn đang tải (màn hình còn \"{m.group(0).strip()}\"): kết quả chưa phải "
+                       f"trạng thái cuối. Chụp lại, chờ chữ CHỈ có khi trang đã xong (cho_chu), không chờ chữ có sẵn ở khung trang.")
+    return loi
+
+
 def kiem_ngoai_srs(thu_muc, check_built_page=True):
     """Nhật ký + nguồn báo cáo khám phá: câu dạng thông báo phải có trên màn hình ở một ảnh của tính năng.
     check_built_page=False: bỏ phần kiểm "trang HTML đã dựng khớp nguồn" — build-embed.py dùng khi kiểm TRƯỚC lúc dựng,
@@ -468,7 +520,7 @@ def kiem_ngoai_srs(thu_muc, check_built_page=True):
                     f"(tệp .chup.json): không ý nào kiểm được. Chụp lại bằng chup-thao-tac.py rồi vẽ lại sơ đồ."]
         return []
     tat_ca = chuan("\n".join(d["chu"] for d in chup))
-    loi = []
+    loi = loading_screenshot_errors(thu_muc)
     loi += kiem_so_do_bat_buoc(thu_muc, check_built_page)
     tep = [thu_muc / "bao-cao.md"] + sorted((thu_muc / "_src").glob("*.src.html"))
     for f in tep:

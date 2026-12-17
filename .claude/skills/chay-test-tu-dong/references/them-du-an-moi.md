@@ -14,7 +14,7 @@
    Tùy chọn (ngoài `login`): `"health_api": "/api/health", "version_field": "version"` để runner in số phiên bản hệ thống đang chạy trước khi chạy ca (`--bug-build X` so với bản lúc tạo bug); không khai thì bỏ qua.
    (nhãn ô và API lấy từ hệ thống thật bằng `scripts/inspect_page.py`; nhãn cả hai ngôn ngữ nếu có).
    Đăng nhập SSO, mã xác nhận, captcha: `"login": {"mode": "manual", "session_check_api": "…", "session_minutes": …}`; người test chạy `auto_login.py <mã> --manual` (tự đăng nhập, script chỉ chờ rồi lưu phiên).
-   **Trần nhập sai và thời gian chặn** (`max_consecutive_failures`, `block_minutes`): lấy từ requirement hoặc hỏi người test; chưa khai thì ca cố ý nhập sai bị từ chối. Không đặt số mặc định.
+   **Khóa khi nhập sai** (`lockout`, `max_consecutive_failures`, `block_minutes`): lấy từ requirement hoặc hỏi người test MỘT lần khi tạo dự án: "Nhập sai mật khẩu nhiều lần có bị khóa không? Nếu có thì sau mấy lần, khóa bao lâu?". Không khóa → `"lockout": false` (từ đó không hỏi lại, không giới hạn lần nhập sai). Có khóa → điền hai số kia. Chưa biết thì để `null`: ca cố ý nhập sai bị từ chối kèm đúng câu hỏi đó. Không đặt số mặc định.
 3. `testing/<slug>/auto-data.json`: `{"version": "<số bản ở chân trang>", …id dữ liệu test…}`; bản mới đổi số ở đây.
 4. Test case theo `tao-checklist-test-case` (12 cột; cột Tự động hóa); script ca ở `testing/<slug>/<tính-năng>/auto/tc-xxx.py` dựng từ `assets/mau-ca-tu-dong.py`.
 5. Bộ smoke theo `tao-smoke-test`; chạy `--smoke`; ghi lượt bằng `build_report.py add-run`.

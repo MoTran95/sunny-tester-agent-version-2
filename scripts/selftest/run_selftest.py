@@ -863,6 +863,13 @@ def main():
             "id_labels": ["a"], "button_labels": ["b"], "login_api": "/a", "session_check_api": "/b", "session_minutes": 1}}, {})
         check("no cap in the config: deliberate wrong input is refused, no default number",
               no_cap.max_consecutive_failures is None and failure_counter.refusal_reason(no_cap) == failure_counter.NO_CAP)
+        check("unknown lockout: the refusal tells the AI exactly what to ask the tester",
+              "Nhập sai mật khẩu nhiều lần có bị khóa không" in failure_counter.NO_CAP and "lockout: false" in failure_counter.NO_CAP)
+        no_lock = config.Config("demo", {"env_prefix": "X", "default_url": "http://x", "login": {
+            "id_labels": ["a"], "button_labels": ["b"], "login_api": "/a", "session_check_api": "/b", "session_minutes": 1,
+            "lockout": False}}, {})
+        check("tester confirmed no lockout (lockout: false): wrong input allowed without a cap or a question",
+              no_lock.lockout is False and failure_counter.refusal_reason(no_lock) is None)
         fake_table = [{"number": "1", "id": "TC-001"}, {"number": "2", "id": "TC-002"}, {"number": "3", "id": "TC-003"}]
         fake_results = {"1": {"status": "Đạt"}, "2": {"status": "Bỏ qua"}, "3": {"status": "Chưa chạy"}}
         good = {"headline": "Chưa thể nhận bản này: 1 trong 3 case đã Đạt, 2 case chưa có kết quả như nêu bên dưới.",

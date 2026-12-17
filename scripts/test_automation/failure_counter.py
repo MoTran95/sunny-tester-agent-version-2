@@ -19,7 +19,9 @@ import json
 import time
 
 UNKNOWN_BLOCK = "Hệ thống đã chặn đăng nhập nhưng chưa khai `login.block_minutes`: hỏi người kiểm thử hoặc xem requirement bao lâu, rồi đặt lại bộ đếm bằng --reset-failure-counter khi chắc đã hết chặn"
-NO_CAP = "chưa khai trần nhập sai `login.max_consecutive_failures` trong auto-config.json: lấy từ requirement hoặc hỏi người kiểm thử, không tự đặt số"
+NO_CAP = ("chưa biết hệ thống có khóa khi nhập sai không: hỏi người kiểm thử \"Nhập sai mật khẩu nhiều lần có bị khóa không? "
+          "Nếu có thì sau mấy lần, khóa bao lâu?\" (hoặc lấy từ requirement), rồi ghi vào auto-config.json: không khóa thì "
+          "`login.lockout: false`; có khóa thì `login.max_consecutive_failures` và `login.block_minutes`. Không tự đặt số")
 
 
 def _file(cfg):
@@ -65,6 +67,8 @@ def block_message(cfg):
 
 def refusal_reason(cfg):
     """None nếu được phép cố ý nhập sai thêm một lần; ngược lại câu giải thích vì sao từ chối."""
+    if getattr(cfg, "lockout", None) is False:   # người test xác nhận hệ thống không khóa: không trần, không hỏi lại
+        return None
     maximum = cfg.max_consecutive_failures
     if maximum is None:
         return NO_CAP

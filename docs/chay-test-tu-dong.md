@@ -216,6 +216,7 @@ Tạo dự án bằng `python -X utf8 scripts/tao-du-an.py <slug> "<Tên>" <đ�
     "login_api": "/api/auth/sign-in",
     "session_check_api": "/api/me",
     "session_minutes": 10,
+    "lockout": "<false nếu nhập sai nhiều lần KHÔNG bị khóa; có khóa thì xóa dòng này, điền hai số dưới>",
     "max_consecutive_failures": "<số lần sai tối đa: lấy từ requirement hoặc hỏi người test, điền số>",
     "block_minutes": "<số phút bị chặn: lấy từ requirement hoặc hỏi người test, điền số>"
   }
@@ -225,7 +226,7 @@ Tạo dự án bằng `python -X utf8 scripts/tao-du-an.py <slug> "<Tên>" <đ�
 - `id_labels`, `button_labels`: chữ trên ô mã đăng nhập và nút đăng nhập (liệt kê cả bản tiếng Anh nếu hệ thống đổi ngôn ngữ). Lấy từ hệ thống thật bằng `scripts/inspect_page.py`.
 - `login_api`: đường dẫn yêu cầu đăng nhập, để script biết đăng nhập đã xong chưa.
 - `session_check_api`: đường dẫn trả 200 khi còn đăng nhập, trả khác 200 khi hết phiên.
-- `session_minutes`: thời hạn phiên (chỉ để nhắc). `max_consecutive_failures`: trần nhập sai của bộ đếm; `block_minutes`: thời gian bị chặn. **Hai số này không có mặc định**: lấy từ requirement hoặc hỏi người kiểm thử; chưa khai thì ca cố ý nhập sai bị từ chối (Không kết luận).
+- `session_minutes`: thời hạn phiên (chỉ để nhắc). `max_consecutive_failures`: trần nhập sai của bộ đếm; `block_minutes`: thời gian bị chặn. **Hai số này không có mặc định**: lấy từ requirement hoặc hỏi người kiểm thử; chưa khai thì ca cố ý nhập sai bị từ chối (Không kết luận). Hệ thống không khóa khi nhập sai (người test xác nhận): ghi `"lockout": false`, không cần hai số kia, ca nhập sai chạy không giới hạn và AI không hỏi lại.
 - Hệ thống đăng nhập bằng SSO, mã xác nhận hay captcha: đặt `"mode": "manual"` trong `login` (chỉ cần `session_check_api` và `session_minutes`, không cần nhãn ô, nút, API đăng nhập). Người test tự đăng nhập trong cửa sổ trình duyệt bằng `python -X utf8 scripts/auto_login.py <mã> --manual`; script chỉ chờ rồi lưu phiên, không gõ gì và không đọc mật khẩu. Ca tự động dùng phiên đã lưu.
 - `auto-data.json`: số bản ở chân trang (`version`) và id dữ liệu test. `ten-tinh-nang.json`: tên hiển thị tiếng Việt của từng tính năng, ví dụ `{"dang-nhap": "Đăng nhập"}`; tính năng chưa khai thì trang hiện tên thư mục.
 

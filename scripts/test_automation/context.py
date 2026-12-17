@@ -147,7 +147,7 @@ class Context(WebActions, ApiActions):
         """Mở đầu ca có nhập sai: đăng nhập ĐÚNG một lần trên trang riêng (rồi đóng) để chắc tài khoản dùng được và chưa bị chặn.
         KHÔNG đưa bộ đếm sai về 0 (quan sát 2026-11-19). Bị chặn theo ghi nhận hoặc đăng nhập không được → không kết luận ca.
         Runner tự gọi khi CASE_INFO có `ready_account`."""
-        if self._failure_budget and self.cfg.max_consecutive_failures is None:
+        if self._failure_budget and self.cfg.max_consecutive_failures is None and getattr(self.cfg, "lockout", None) is not False:
             raise PreconditionNotMet("Ca có nhập sai nhưng " + failure_counter.NO_CAP)
         blocked = failure_counter.block_message(self.cfg)
         if blocked:

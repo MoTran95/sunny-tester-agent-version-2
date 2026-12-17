@@ -78,6 +78,8 @@ class Config:
         self.session_minutes = login_cfg["session_minutes"]
         # Không có mặc định: do requirement hoặc người kiểm thử quyết (xem failure_counter.py). None = chưa khai.
         self.max_consecutive_failures = login_cfg.get("max_consecutive_failures")
+        # false = người test xác nhận hệ thống KHÔNG khóa khi nhập sai (không trần, không hỏi lại); null/không có = chưa biết.
+        self.lockout = login_cfg.get("lockout")
         self.block_minutes = login_cfg.get("block_minutes")
 
     def banner(self):

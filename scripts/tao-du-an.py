@@ -57,6 +57,7 @@ def main():
                 "login_api": "</đường dẫn API đăng nhập, lấy bằng scripts/inspect_page.py>",
                 "session_check_api": "</đường dẫn API kiểm phiên, ví dụ /api/me>",
                 "session_minutes": "<số phút phiên sống, điền số>",
+                "lockout": None,
                 "max_consecutive_failures": None,
                 "block_minutes": None,
             },

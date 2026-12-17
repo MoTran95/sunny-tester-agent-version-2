@@ -134,6 +134,20 @@ def main():
         else:
             print("  (bỏ qua: repo chưa có tính năng nào có ảnh máy chụp)")
 
+        print("7. Ảnh chụp lúc trang còn đang tải bị bắt (chỉ ảnh đang dùng làm bằng chứng)")
+        lf = tmp / "evidence" / "demo" / "features" / "tai"
+        (lf / "_src" / "so-do").mkdir(parents=True)
+        (lf / "screenshots").mkdir()
+        shot(lf / "screenshots", "01-vao.png", "Shop\nLoading your store…", ["mở '/'"])
+        shot(lf / "screenshots", "02-xong.png", "Shop\nSmall things.", ["mở '/'"])
+        shot(lf / "screenshots", "03-cu.png", "Đang tải dữ liệu...", ["mở '/'"])
+        (lf / "_src" / "so-do" / "tong-quan.json").write_text(json.dumps({"loai": "tong-quan", "buoc": [{"nhan": "x", "anh": ["01"]}]}), encoding="utf-8")
+        loi = kbc.loading_screenshot_errors(lf)
+        check("ảnh đang dùng còn \"Loading your store…\": báo lỗi", any("01-vao.png" in x for x in loi), "\n".join(loi) or "(không báo)")
+        check("ảnh đã tải xong và ảnh cũ không dùng: không báo", not any("02-xong" in x or "03-cu" in x for x in loi), "\n".join(loi))
+        (lf / "_src" / "so-do" / "tong-quan.json").write_text(json.dumps({"loai": "tong-quan", "buoc": [{"nhan": "x", "anh": ["02"]}]}), encoding="utf-8")
+        check("trỏ sang ảnh đã tải xong: hết lỗi", kbc.loading_screenshot_errors(lf) == [], "\n".join(kbc.loading_screenshot_errors(lf)))
+
         print("6. Bước đầu máy ghi viết hoa \"Điền …\" vẫn được đọc")
         lam = "Điền `Email address`: `SHOPPER@SUNNY.TEST`, nhấn phím `Enter`"
         check("gia_tri_go đọc được giá trị ở bước đầu (chữ Đ hoa)", kbc.gia_tri_go(lam) == ["SHOPPER@SUNNY.TEST"], repr(kbc.gia_tri_go(lam)))

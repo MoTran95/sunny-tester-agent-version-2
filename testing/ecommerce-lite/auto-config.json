@@ -11,7 +11,8 @@
     "login_api": "/api/auth/login",
     "session_check_api": "/api/me",
     "session_minutes": null,
-    "max_consecutive_failures": 10,
+    "lockout": false,
+    "max_consecutive_failures": null,
     "block_minutes": null
   },
   "screenshot_hide": []
