@@ -4,6 +4,10 @@ KHÔNG có con số mặc định. Trần nhập sai (`login.max_consecutive_fai
 do requirement của dự án quy định, hoặc người kiểm thử cho biết; ghi vào `testing/<dự-án>/auto-config.json`.
 Chưa khai thì thư viện TỪ CHỐI mọi lần cố ý nhập sai (ca thành "Không kết luận" kèm lý do), không tự đoán.
 
+Chỉ đếm lần có thể làm khóa tài khoản (Sunny chốt 2026-12-17, mọi dự án): tên đăng nhập là tài khoản test có thật trong .env
++ mật khẩu sai. Email không tồn tại, sai dạng, ô trống không đếm và không bị trần chặn. Máy chủ trả 429 (chặn theo máy /
+địa chỉ mạng) thì dừng mọi lần cố ý nhập sai, kể cả bằng email không tồn tại.
+
 Quy tắc đếm (thận trọng, vì chỉ tin điều đã quan sát):
 - Cộng dồn tổng số lần sai kể từ lần bộ đếm về 0. Đăng nhập đúng KHÔNG đưa bộ đếm về 0 (dự án đầu tiên 2026-11-19 đã thấy
   hệ thống không reset khi đăng nhập đúng, khác quy định BA; đếm cộng dồn luôn dừng sớm hơn, nên an toàn hơn).
@@ -82,10 +86,13 @@ def refusal_reason(cfg):
     return None
 
 
-def record(cfg, status):
-    """Ghi kết quả một lần gửi form đăng nhập theo mã trả về của máy chủ."""
+def record(cfg, status, counts=True):
+    """Ghi kết quả một lần gửi form đăng nhập theo mã trả về của máy chủ. `counts=False`: tên đăng nhập không phải tài khoản
+    có thật, lần sai này không làm khóa tài khoản nào nên không cộng; 429 vẫn ghi chặn."""
     state = read(cfg)
     if status in (400, 401):
+        if not counts:
+            return
         state["consecutive_failures"] = state.get("consecutive_failures", 0) + 1
     elif status == 429:
         if cfg.max_consecutive_failures is not None:

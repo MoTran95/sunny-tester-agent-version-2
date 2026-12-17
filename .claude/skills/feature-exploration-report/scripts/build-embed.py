@@ -87,6 +87,13 @@ used = set(re.findall(r'<img src="' + re.escape(REL) + r'/([^"]+)"', html))
 for n in set(re.findall(r'data-img="(\d+)"', html)):
     used.add(by_num[n])
 
+# Số ảnh ở đầu trang do máy đếm: đúng số ảnh hiện trong báo cáo, không để AI tự ghi (Sunny duyệt 2026-12-17, tiêu chí D2).
+# Từng xảy ra: đầu trang ghi 5 hoặc 31 ảnh (số ảnh đã chụp) trong khi báo cáo chỉ hiện 0 hoặc 9 ảnh.
+_chip_anh = '<span class="chip">%d ảnh bằng chứng</span>' % len(used)
+html, _n = re.subn(r'<span class="chip"[^>]*>\s*(?:\d+|\{\{[^}]*\}\})\s*ảnh[^<]*</span>', _chip_anh, html, count=1)
+if not _n and '<div class="chips">' in html:
+    html = html.replace('<div class="chips">', '<div class="chips">' + _chip_anh, 1)
+
 css_rules = []
 dims = {}
 for f in sorted(used):

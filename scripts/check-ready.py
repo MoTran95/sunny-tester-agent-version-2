@@ -259,8 +259,9 @@ def check_test_account():
                 keys.append(k.strip())
     if keys:
         return Item("ok", "Tài khoản test (.env)", f"{len(keys)} tài khoản (không in giá trị)")
-    return Item("warn", "Tài khoản test (.env)", "chưa có",
-                "chỉ cần khi khám phá phần phải đăng nhập; trang công khai vẫn khám phá được",
+    # Sunny chốt 2026-12-17: khám phá phải có cả phần sau khi đăng nhập (như bản 20/11 đã duyệt), nên thiếu tài khoản là THIẾU
+    return Item("missing", "Tài khoản test (.env)", "chưa có",
+                "báo cáo khám phá phải có cả phần sau khi đăng nhập; chưa có tài khoản thì không khám phá",
                 "Thêm tài khoản test cho dự án theo mục \"Tài khoản test\" trong memories/conventions/nhieu-du-an.md "
                 "(hỏi mình tên đăng nhập và mật khẩu, không ghi mật khẩu vào đâu khác ngoài .env), " + RECHECK)
 
@@ -271,6 +272,12 @@ COMMON = [check_python, check_git_clone, check_kit_up_to_date, check_project, ch
 SKILLS = {
     "feature-exploration-report": ("Báo cáo khám phá tính năng",
                                    [check_project_url, check_playwright, check_browser, check_pillow, check_test_account]),
+    # khám phá tính năng mới: cùng đồ nghề, vì skill này khám phá rồi gọi feature-exploration-report dựng báo cáo
+    "srs-from-website": ("Khám phá tính năng, viết SRS",
+                         [check_project_url, check_playwright, check_browser, check_pillow, check_test_account]),
+    # chỉ đọc SRS / tài liệu và ghi tệp: không cần trình duyệt hay tài khoản (Sunny duyệt tiêu chí 2026-12-17)
+    "phan-tich-requirement": ("Phân tích requirement", []),
+    "tao-checklist-test-case": ("Viết checklist và test case", []),   # đọc SRS, ghi tệp; không cần trình duyệt hay tài khoản
 }
 
 

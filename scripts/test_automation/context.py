@@ -178,11 +178,17 @@ class Context(WebActions, ApiActions):
           Trang đã gửi mà chưa thấy trả lời: Không kết luận, không đoán mã trả về.
         Mật khẩu không bao giờ được in ra.
         """
+        # Chỉ tài khoản có thật + mật khẩu sai mới làm khóa tài khoản (Sunny chốt 2026-12-17): email không tồn tại, sai dạng,
+        # ô trống không đếm và không bị trần chặn. Đang bị chặn theo máy (429) thì dừng mọi lần cố ý nhập sai.
+        counts = self.cfg.is_test_account(username)
         if not expect_success:
-            reason = failure_counter.refusal_reason(self.cfg)
+            blocked = failure_counter.block_message(self.cfg)
+            if blocked:
+                raise PreconditionNotMet(f"Dừng, không cố ý nhập sai thêm: {blocked}")
+            reason = failure_counter.refusal_reason(self.cfg) if counts else None
             if reason:
                 raise PreconditionNotMet(f"Dừng, không cố ý nhập sai thêm: {reason}")
-            if self._failures_used >= self._failure_budget:
+            if counts and self._failures_used >= self._failure_budget:
                 raise PreconditionNotMet(f"Dừng: ca chỉ khai được nhập sai {self._failure_budget} lần (CASE_INFO wrong_attempts)")
         if password_of:
             _, password = self.cfg.get_credentials(password_of)
@@ -194,8 +200,8 @@ class Context(WebActions, ApiActions):
             if note not in self._result.notes:
                 self._result.notes.append(note)
         for code in sent.statuses:
-            failure_counter.record(cfg, code)
-            if code in (400, 401):
+            failure_counter.record(cfg, code, counts=counts)
+            if code in (400, 401) and counts:
                 self._failures_used += 1
         if sent.outcome == "no_answer":
             raise PreconditionNotMet(sent.notes[-1])

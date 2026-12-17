@@ -101,6 +101,25 @@ def main():
         code, out = run(make_repo(tmp, "shop", "Tester A", "https://staging.example.test/"))
         check("real address passes", line_of(out, "ĐỦ", "Địa chỉ trang web") != "", out)
 
+        print("3b. Test account (Sunny 2026-12-17: exploring must include the logged-in part, so no account = THIẾU)")
+        repo = make_repo(tmp, "shop", "Tester A", "https://staging.example.test/")
+        code, out = run(repo)
+        check("no account in .env is THIẾU, not LƯU Ý", line_of(out, "THIẾU", "Tài khoản test") != "", out[-500:])
+        check("not ready without an account", code == 1, f"exit {code}")
+        (repo / ".env").write_text("SHOP_KH01_USER=a@example.test\nSHOP_KH01_PASSWORD=fake-pass-1\n", encoding="utf-8")
+        code, out = run(repo)
+        check("account in .env passes", line_of(out, "ĐỦ", "Tài khoản test") != "", out[-500:])
+        code, out = run(repo, "srs-from-website")
+        check("srs-from-website (exploring a new feature) is declared: same checks, never 'not declared'",
+              "chưa có danh sách yêu cầu riêng" not in out and line_of(out, "ĐỦ", "Tài khoản test") != "", out[-500:])
+
+        code, out = run(repo, "phan-tich-requirement")
+        code, out = run(repo, "tao-checklist-test-case")
+        check("tao-checklist-test-case is declared", "chưa có danh sách yêu cầu riêng" not in out, out[-300:])
+        code, out = run(repo, "phan-tich-requirement")
+        check("phan-tich-requirement is declared and needs no browser or account", "chưa có danh sách yêu cầu riêng" not in out
+              and "Tài khoản test" not in out and "Playwright" not in out, out[-400:])
+
         print("4. Hook declared with an interpreter this machine does not have (Mac without `python`)")
         bad = {"hooks": {"PreToolUse": [{"hooks": [{"type": "command", "command": "python-not-on-this-machine -X utf8 scripts/hook-kiem.py"}]}]}}
         code, out = run(make_repo(tmp, "shop", "Tester A", "https://staging.example.test/", settings=bad))

@@ -8,6 +8,7 @@ và trang tổng `testing/<dự-án>/index.html` link tới mọi tài liệu, k
 - Mã requirement (S01-AC02, R06, M06, E20), câu trả lời BA (TL-07), mã câu hỏi BA (B15), mã test case (TC-014) tự thành link tới đúng dòng định nghĩa.
 - `sync()` sinh lại mọi trang (tài liệu, kết quả chạy, trang bug, trang tổng) và so với file đang có; `--check` dùng để đảm bảo không bao giờ cũ.
 """
+import hashlib
 import html
 import os
 import re
@@ -560,13 +561,26 @@ def _canh_bao_hook():
             + "".join(f"<li>{html.escape(x)}</li>" for x in bao) + "</ul></div>")
 
 
+def _feature_slugs(project, tdir):
+    """Tên thư mục các tính năng của dự án: có test case, có SRS, hoặc đã khám phá."""
+    root = config.ROOT
+    found = {d.name for d in tdir.iterdir() if d.is_dir() and (d / "test-case.md").exists()} if tdir.exists() else set()
+    srs = root / "srs" / project
+    found |= {m.stem for m in srs.glob("*.md") if not m.name.startswith("_")} if srs.exists() else set()
+    ev = root / "evidence" / project / "features"
+    found |= {d.name for d in ev.iterdir() if d.is_dir() and ((d / "bao-cao.md").exists() or any(
+        x.name != "bao-cao.html" for x in d.glob("*.html")))} if ev.exists() else set()
+    return sorted(found)
+
+
 def render_index(project, exists):
     cfg = config.load_for_docs(project)  # trang tổng không cần phần đăng nhập của auto-config.json
     root = config.ROOT
     tdir = cfg.project_dir
     e = html.escape
-    # tính năng hiện ở trang tổng khi đã có test case HOẶC đã có SRS (giai đoạn đầu chưa có test case vẫn phải có link tới SRS và nhật ký khám phá)
-    features = [d for d in sorted(tdir.iterdir()) if d.is_dir() and ((d / "test-case.md").exists() or (root / "srs" / project / f"{d.name}.md").exists())]
+    # Tính năng có thẻ trên trang tổng khi đã có test case, HOẶC SRS, HOẶC đã khám phá (nhật ký / báo cáo khám phá).
+    # Sunny chốt 2026-12-17: khám phá xong là phải thấy thẻ, chưa cần thư mục testing/<dự-án>/<tính-năng>.
+    features = [tdir / f for f in _feature_slugs(project, tdir)]
     names = report_mod.feature_names(project)
     version = cfg.test_data.get("version", "")
     cards, total_tc, total_bug, total_ran, total_fail = [], 0, 0, 0, 0
@@ -630,7 +644,8 @@ def render_index(project, exists):
     ev_items = [(f"Báo cáo khám phá: {p.stem}", p) for p in sorted(ev.glob("*.html"))] if ev.exists() else []
     if (ev / "features").exists():
         for p in sorted((ev / "features").glob("*/*.html")):
-            ev_items.append((f"{names.get(p.parent.name, p.parent.name)}: {p.stem}", p))
+            if p.name != "bao-cao.html":   # nhật ký khám phá có nhãn riêng ngay dưới
+                ev_items.append((f"Báo cáo khám phá: {names.get(p.parent.name, p.parent.name)}", p))
         for p in sorted((ev / "features").glob("*/bao-cao.md")):
             ev_items.append((f"Nhật ký khám phá: {names.get(p.parent.name, p.parent.name)}", p.with_suffix(".html")))
     if (ev / "tai-lieu").exists():   # requirement gốc dạng văn bản (SRS viết từ tài liệu), bằng chứng loại "tài liệu yêu cầu"
@@ -753,14 +768,39 @@ def _unlinked(project, index_path, index_text, planned):
     return out
 
 
+# Dấu build-embed.py ghi cuối báo cáo khám phá (cùng khuôn với DAU_TRANG / dau_trang trong scripts/kiem-bang-chung-srs.py;
+# scripts/selftest/test_report_stamp.py kiểm hai chỗ khớp nhau).
+_STAMP = re.compile(r"\n<!-- nguon-sha256:([0-9a-f]{64}) trang-sha256:([0-9a-f]{64}) \(build-embed\.py ghi, không sửa tay\) -->\n")
+
+
+def _sha(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _restamp(before, after):
+    """Báo cáo khám phá mang dấu nội dung lúc build-embed.py dựng; chèn thanh điều hướng làm đổi nội dung. Đóng dấu lại cho
+    trang mới, nhưng CHỈ khi trang trên đĩa còn đúng dấu cũ (trang bị sửa tay vẫn bị bắt, máy dựng lại từ nguồn)."""
+    m = _STAMP.search(before or "")
+    if not m or _sha(before.replace(m.group(0), "", 1)) != m.group(2):
+        return after
+    n = _STAMP.search(after)
+    if not n or n.group(1) != m.group(1):
+        return after
+    body = after.replace(n.group(0), "", 1)
+    return body + f"\n<!-- nguon-sha256:{m.group(1)} trang-sha256:{_sha(body)} (build-embed.py ghi, không sửa tay) -->\n"
+
+
 def sync(project, write=True):
-    """Sinh lại mọi trang rồi so với file đang có. Trả ([file đổi hoặc chưa có], [md bị bỏ qua]); `write=False` chỉ so sánh."""
+    """Sinh lại mọi trang rồi so với file đang có. Trả ([file đổi hoặc chưa có], [md bị bỏ qua]); `write=False` chỉ so sánh.
+    So và ghi đúng từng byte, xuống dòng LF trên mọi máy (ghi kiểu văn bản trên Windows đổi thành CRLF, làm hỏng dấu báo cáo)."""
     pages, skipped = render_all(project) if project is not None else render_shared()
     changed = []
     for path, text in pages.items():
-        old = path.read_text(encoding="utf-8") if path.exists() else None
+        old = path.read_bytes().decode("utf-8", errors="replace") if path.exists() else None
+        if old is not None and _STAMP.search(text):
+            text = _restamp(old.replace("\r\n", "\n"), text)
         if old != text:
             changed.append(path)
             if write:
-                path.write_text(text, encoding="utf-8")
+                path.write_bytes(text.encode("utf-8"))
     return changed, skipped

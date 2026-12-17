@@ -29,6 +29,8 @@ Tệp bước (JSON):
   - "o": nhãn của ô (get_by_label) hoặc "css=<bộ chọn>".
   - Giá trị ô: "gia_tri" (chữ gõ thẳng), hoặc "tai_khoan" + "phan" ("ten" / "mat_khau") lấy từ .env của dự án
     (khóa <DỰ_ÁN>_<MÃ>_USER / _PASSWORD như scripts/nhap-tai-khoan.py ghi), hoặc "gia_tri_env" (tên biến). Không in ra.
+    Biến thể của mật khẩu (thừa dấu cách, viết hoa…): "gia_tri": "${<DỰ_ÁN>_<MÃ>_PASSWORD}   ", không gõ mật khẩu thật vào tệp bước.
+    Lỡ gõ thẳng mật khẩu thì máy vẫn thay bằng "${KHÓA}" trong nhật ký bước và bước gốc ghi kèm ảnh.
   - "nut": tên nút (get_by_role button) hoặc "css=<bộ chọn>" hoặc "link=<tên liên kết>".
   - "bam" tự chụp sau khi bấm (chờ trang yên). "chup" chụp thêm khi cần. Thông báo hiện rồi tắt nhanh (toast):
     thêm "doi_chu": "<chữ>" vào bước bam/chup để chụp đúng lúc chữ đó hiện, hoặc "chup_ngay": true để không chờ.
@@ -187,7 +189,8 @@ def gia_tri_o(b, du_an):
             return b["tai_khoan"]
     if "gia_tri_env" in b:
         return doc_env(b["gia_tri_env"])
-    return b.get("gia_tri", "")
+    # "${KHOA}" trong chữ gõ thẳng = giá trị của biến KHOA trong .env (ví dụ "${DU_AN_KH01_PASSWORD}   " để thử mật khẩu thừa dấu cách)
+    return re.sub(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}", lambda m: doc_env(m.group(1)), b.get("gia_tri", ""))
 
 
 def tim_o(page, o):
@@ -211,8 +214,8 @@ def vung_che(du_an):
         return []
 
 
-def mat_khau_env():
-    """Mọi giá trị *_PASSWORD trong .env (để xoá khỏi chữ ghi kèm ảnh nếu trang tự hiện ra). Không in."""
+def mat_khau_env_khoa():
+    """[(khóa, giá trị)] mọi *_PASSWORD trong .env, dài nhất trước. Không in."""
     env = ROOT / ".env"
     if not env.exists():
         return []
@@ -220,8 +223,21 @@ def mat_khau_env():
     for dong in env.read_text(encoding="utf-8").splitlines():
         m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_]*PASSWORD)\s*=\s*(.*)\s*$", dong)
         if m and len(m.group(2).strip().strip('"').strip("'")) >= 4:
-            out.append(m.group(2).strip().strip('"').strip("'"))
-    return out
+            out.append((m.group(1), m.group(2).strip().strip('"').strip("'")))
+    return sorted(out, key=lambda kv: -len(kv[1]))
+
+
+def mat_khau_env():
+    """Mọi giá trị *_PASSWORD trong .env (để xoá khỏi chữ ghi kèm ảnh nếu trang tự hiện ra). Không in."""
+    return [v for _, v in mat_khau_env_khoa()]
+
+
+def an_mat_khau(chu, khoa_gia_tri):
+    """Thay mọi mật khẩu của .env trong chữ gõ thẳng bằng "${KHÓA}": nhật ký bước và bước gốc (để chạy lại) không chứa mật khẩu,
+    chạy lại vẫn gõ đúng (gia_tri_o đổi "${KHÓA}" về giá trị). Lỗi 17/12/2026: ca "mật khẩu thừa dấu cách" ghi lộ mật khẩu."""
+    for k, v in khoa_gia_tri:
+        chu = chu.replace(v, "${" + k + "}")
+    return chu
 
 
 def bo_chu_bi_che(chu, chu_che, bi_mat):
@@ -274,6 +290,7 @@ def main():
     da_chup = []
     hide = vung_che(du_an)      # che trong ảnh VÀ bỏ khỏi chữ ghi kèm (mật khẩu mẫu trang tự hiện)
     bi_mat = mat_khau_env()
+    khoa_bi_mat = mat_khau_env_khoa()
 
     with sync_playwright() as p:
         try:
@@ -337,7 +354,8 @@ def main():
                 "tieu_de_trang": page.title(),
                 "cac_buoc_truoc_do": list(nhat_ky),
                 "buoc_goc": {"dia_chi": kb["dia_chi"], "ten": kb.get("ten", "thao-tac"), "rong": a.rong, "cao": a.cao,
-                             "buoc": kb["buoc"][:so_buoc[0]]},   # để scripts/su-that-srs.py chạy lại đúng các bước này
+                             "buoc": [dict(x, gia_tri=an_mat_khau(x["gia_tri"], khoa_bi_mat)) if isinstance(x.get("gia_tri"), str) else x
+                                      for x in kb["buoc"][:so_buoc[0]]]},   # để scripts/su-that-srs.py chạy lại đúng các bước này
                 "chu_moi": [x for x in dong_chu(chu) if x not in set(dong_chu(moc_chu[0]))],
                 "chu_mat": [x for x in dong_chu(moc_chu[0]) if x not in set(dong_chu(chu))],
                 "chu_hien": chu,
@@ -378,7 +396,7 @@ def main():
                 if "tai_khoan" in b:
                     hien = f"<tài khoản {b['tai_khoan']}, {'mật khẩu' if b.get('phan', 'mat_khau') == 'mat_khau' else 'tên đăng nhập'} từ .env>"
                 else:
-                    hien = "<từ .env>" if "gia_tri_env" in b else repr(gt)
+                    hien = "<từ .env>" if "gia_tri_env" in b else repr(an_mat_khau(gt, khoa_bi_mat))
                 nhan = ten_de_doc(o, b["o"])
                 nhat_ky.append(f"điền ô {b['o']!r}{f' ({nhan!r})' if nhan else ''}: {hien}")
             elif lam == "bam":

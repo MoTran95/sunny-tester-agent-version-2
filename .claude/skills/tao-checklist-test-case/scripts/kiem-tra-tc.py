@@ -136,9 +136,26 @@ def check_checklist(path, source, code_re, prefix, merged=False):
             short = re.sub(r"^" + re.escape(prefix) + r"-", "", c) if prefix else c
             if not re.search(r"(?<![\w-])" + re.escape(short) + r"(?![\w])", blob):
                 missing.append(c)
+        # Sunny chốt 2026-12-17: điểm đang chờ BA trả lời được để riêng ở mục "Chưa đưa vào", dòng đó ghi mã requirement
+        # và câu hỏi BA đang chờ ("câu A1", "câu B4"… hoặc TL-xx); BA trả lời rồi mới viết test case.
+        sec = re.search(r"^##\s*Chưa đưa vào[^\n]*\n(.*?)(?=^##\s|\Z)", t, re.S | re.M)
+        waiting = []
+        for line in (sec.group(1).splitlines() if sec else []):
+            # phải có link tới đúng câu hỏi BA ([câu A1](cau-hoi-cho-ba.md#a1)) và link tới SRS (Sunny chốt 2026-12-17)
+            if not (re.search(r"\[câu\s+[ABC]\d{1,2}\]\([^)]*cau-hoi-cho-ba[^)]*#[abc]\d{1,2}\)", line)
+                    and re.search(r"\]\([^)]*srs/[^)]*\.md#", line)):
+                continue
+            for c in missing:
+                short = re.sub(r"^" + re.escape(prefix) + r"-", "", c) if prefix else c
+                if c not in waiting and re.search(r"(?<![\w-])" + re.escape(short) + r"(?![\w])", line):
+                    waiting.append(c)
+        missing = [c for c in missing if c not in waiting]
+        if waiting:
+            print(f"  Chờ BA (mục Chưa đưa vào, có câu hỏi BA): {len(waiting)} mã: {', '.join(waiting)}")
         if missing:
-            add_error(f"Checklist: {len(missing)} mã requirement chưa có dòng nào: {', '.join(missing)}")
-        print(f"  Phủ requirement: {len(codes) - len(missing)}/{len(codes)} mã")
+            add_error(f"Checklist: {len(missing)} mã requirement chưa có dòng nào: {', '.join(missing)}"
+                      " (điểm chờ BA thì ghi ở mục \"Chưa đưa vào\" kèm link SRS và link câu hỏi BA, ví dụ \"([SRS, S01-AC05](../../../srs/…md#…)) Chờ [câu A1](cau-hoi-cho-ba.md#a1)\")")
+        print(f"  Phủ requirement: {len(codes) - len(missing)}/{len(codes)} mã (kể cả mã chờ BA)")
     print(f"  Checklist: {len(rows)} dòng " + ", ".join(f"{p} {sum(1 for r in rows.values() if r.get('Ưu tiên') == p)}" for p in PRI))
     return rows, order
 

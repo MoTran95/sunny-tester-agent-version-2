@@ -600,6 +600,26 @@ def _cum_man_hinh(chup):
     return cum
 
 
+def ma_co_nghia(chu, m):
+    """Mã máy chủ ở vị trí m trong chu có lời giải thích đi kèm: "200: đã đăng xuất", "đồng ý (200)", hoặc từ chỉ nghĩa."""
+    sau = chu[m.end():]
+    truoc = chu[:m.start()]
+    if re.match(r"\s*:\s*\w", sau):
+        return True
+    if re.search(r"\w[^()\n]*\(\s*$", truoc) and re.match(r"\s*\)", sau):
+        return True
+    return bool(Y_NGHIA_MA.search(chu))
+
+
+def goi_y_nghia(ma):
+    return {"404": "không tìm thấy", "401": "từ chối", "403": "từ chối"}.get(ma) or (
+        "đồng ý" if ma.startswith("2") else "chuyển trang" if ma.startswith("3") else "từ chối" if ma.startswith("4") else "lỗi máy chủ")
+
+
+Y_NGHIA_MA = re.compile(r"đồng ý|từ chối|không tìm thấy|lỗi|thành công|chấp nhận|cấm|không có quyền|cần đăng nhập|chuyển|"
+                        r"chưa đăng nhập|hết phiên|không hợp lệ|quá nhiều|trả trang|trả về trang", re.I)
+
+
 def kiem_tu_so_do(chu_sd, chup, ph, ten, co_ma, them=()):
     """Sơ đồ viết bằng lời thường cho người đọc hiểu (người dùng chốt 2026-12-17: quay về cách viết 20/11).
     Mỗi ý trỏ ảnh phải có ít nhất một chỗ đối chiếu được với điều máy ghi ở ảnh đó: chữ trên màn hình (nguyên dòng,
@@ -626,6 +646,12 @@ def kiem_tu_so_do(chu_sd, chup, ph, ten, co_ma, them=()):
     for m in PHU_DINH_SD.finditer(t):   # người dùng chốt 2026-12-17: chỉ ghi điều CÓ trên màn hình
         loi.append(f"{ten}: ghi điều KHÔNG có (\"{m.group(0)}\"): sơ đồ chỉ ghi điều CÓ hiện trên màn hình ở ảnh đã trỏ "
                    f"(ví dụ thay \"không vào cửa hàng\" bằng chữ của màn hình đang hiện).")
+    # Sunny duyệt 2026-12-17 (tiêu chí E1): mã máy chủ máy đã ghi ở ảnh mà đứng một mình ("Bấm Sign in → 200", "401")
+    # thì tester không hiểu. Có nghĩa khi viết "200: đã đăng xuất", "đồng ý (200)", hoặc có từ chỉ nghĩa.
+    for m in re.finditer(r"(?<![\d.,:/])([1-5]\d\d)(?![\d.,%])", chu_sd):
+        if m.group(1) in ma and not ma_co_nghia(chu_sd, m):
+            loi.append(f"{ten}: mã máy chủ {m.group(1)} đứng một mình, người đọc không hiểu: ghi kèm nghĩa, ví dụ "
+                       f"\"máy chủ {goi_y_nghia(m.group(1))} ({m.group(1)})\" hoặc \"{m.group(1)}: <điều xảy ra>\".")
     neo = bool(TRICH.search(chu_sd) or HTTP.search(chu_sd) or DUONG.search(chu_sd))   # chữ đối chiếu được với máy ghi
     if co_ma:   # thao tác máy ghi ngay trước ảnh (mở / bấm / điền / nhấn / chọn) có trong ý này
         vua_lam = {d["cac_buoc_truoc_do"][-1].split(" ", 1)[0].lower() for d in chup if d.get("cac_buoc_truoc_do")}

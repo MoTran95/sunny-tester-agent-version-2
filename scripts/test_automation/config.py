@@ -119,6 +119,14 @@ class Config:
                 code.add(m.group(1).upper())
         return sorted(code)
 
+    def is_test_account(self, username):
+        """Chữ gõ vào ô tên đăng nhập có phải tài khoản test trong .env không (bỏ khoảng trắng hai đầu, không phân biệt hoa thường).
+        Dùng để đếm lần nhập sai: chỉ tài khoản có thật + mật khẩu sai mới làm khóa tài khoản (Sunny chốt 2026-12-17)."""
+        typed = (username or "").strip().casefold()
+        if not typed:
+            return False
+        return any((self._env.get(f"{self.env_prefix}_{c}_USER") or c).strip().casefold() == typed for c in self.available_accounts())
+
     def get_credentials(self, code):
         """(tên đăng nhập, mật khẩu). Chỉ dùng trong module phien."""
         code = code.upper()

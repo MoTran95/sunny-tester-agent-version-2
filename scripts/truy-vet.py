@@ -396,6 +396,17 @@ def main():
             problems.append(f"Mã {c} được dùng ở test case nhưng không có trong SRS/bảng soát")
     srs_codes = [c for c in all_codes if not c.startswith("TL") and c in cur]
     uncovered = [c for c in srs_codes if not tc_of.get(c)]
+    # Sunny chốt 2026-12-17: điểm chờ BA để riêng ở mục "Chưa đưa vào" của test case, dòng có link tới câu hỏi BA và link SRS:
+    # không phải việc tồn của truy vết (giống kiem-tra-tc.py), chỉ liệt kê là "chờ BA".
+    waiting_ba = []
+    sec = re.search(r"^##\s*Chưa đưa vào[^\n]*\n(.*?)(?=^##\s|\Z)", tc_t, re.S | re.M)
+    for line in (sec.group(1).splitlines() if sec else []):
+        if (re.search(r"\[câu\s+[ABC]\d{1,2}\]\([^)]*cau-hoi-cho-ba[^)]*#[abc]\d{1,2}\)", line)
+                and re.search(r"\]\([^)]*srs/[^)]*\.md#", line)):
+            for c in uncovered:
+                if c not in waiting_ba and re.search(r"(?<![\w-])" + re.escape(c) + r"(?![\w])", line):
+                    waiting_ba.append(c)
+    uncovered = [c for c in uncovered if c not in waiting_ba]
 
     def row_h(t):
         return h([checklist_table.get(t, {}).get("row", ""), tcs.get(t, {}).get("row", "")])
@@ -496,6 +507,8 @@ def main():
     L.append("- Trạng thái test case: " + (", ".join(f"{k} {v}" for k, v in sorted(cnt.items())) or "chưa có"))
     L.append(f"- Mã requirement đã đổi so với mốc đã chốt: {', '.join(changed_codes) or 'không có'}; mã mới: {', '.join(new_codes) or 'không có'}.")
     L.append(f"- Mã SRS chưa có test case nào: {', '.join(uncovered) or 'không có'}.")
+    if waiting_ba:
+        L.append(f"- Mã chờ BA trả lời (mục \"Chưa đưa vào\" của test case): {', '.join(waiting_ba)}.")
     L.append(f"- Test case đã bỏ khỏi file: {', '.join(tc_removed) or 'không có'}.")
     L.append("- Vấn đề khác: " + ("; ".join(problems) if problems else "không có") + "\n")
     L.append("## 2. Khi requirement đổi, làm gì")
@@ -622,6 +635,8 @@ def main():
         print("  Mã requirement mới:", ", ".join(new_codes))
     if uncovered:
         print("  Mã SRS chưa có test case:", ", ".join(uncovered))
+    if waiting_ba:
+        print("  Mã chờ BA trả lời (mục Chưa đưa vào của test case, có link câu hỏi):", ", ".join(waiting_ba))
     if tc_removed:
         print("  Test case đã bỏ khỏi file:", ", ".join(tc_removed))
     for p in problems:

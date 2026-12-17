@@ -55,8 +55,8 @@ GOOD = {
         {"id": "shop", "ten": "WELCOME, SUNNY", "kieu": "ok", "cot": 1, "hang": 1, "anh": ["03"]},
     ],
     "chuyen": [
-        {"so": 1, "tu": "form", "den": "loi", "nhan": "401", "anh": ["02"]},
-        {"so": 2, "tu": "form", "den": "shop", "nhan": "200", "anh": ["03"]},
+        {"so": 1, "tu": "form", "den": "loi", "nhan": "máy chủ từ chối (401)", "anh": ["02"]},
+        {"so": 2, "tu": "form", "den": "shop", "nhan": "máy chủ đồng ý (200)", "anh": ["03"]},
     ],
 }
 
@@ -100,15 +100,17 @@ def main():
             "điều KHÔNG có")
         bad("nhãn trả về (tra-ve) cũng bị kiểm câu trích", lambda d: d["chuyen"][0].update(**{"tra-ve": "Báo “Wrong password”"}),
             "không có trên màn hình")
+        bad("mã máy chủ đứng một mình, không kèm nghĩa (tiêu chí E1, Sunny duyệt 2026-12-17)",
+            lambda d: d["chuyen"][0].update(nhan="Bấm Sign in → 401"), "đứng một mình")
         bad("chữ lẻ ('lỗi') không đối chiếu được", lambda d: d["trang-thai"][1].update(ten="lỗi"),
             "không có chữ nào đối chiếu được")
 
         print("2b. Lời thường kèm chữ màn hình: được phép (cách viết 20/11)")
         d = copy.deepcopy(GOOD)
         d["trang-thai"][2].update(ten="Vào cửa hàng, thấy “WELCOME, SUNNY”")
-        d["chuyen"][0].update(nhan="Sai mật khẩu: máy chủ trả 401")
+        d["chuyen"][0].update(nhan="Sai mật khẩu: máy chủ từ chối (401)")   # mã kèm nghĩa (tiêu chí E1, 2026-12-17)
         loi = kbc.kiem_so_do_that(feat, d)
-        check("giải thích bằng lời thường + câu trích đúng màn hình / mã 401: 0 lỗi", loi == [], "\n".join(loi))
+        check("giải thích bằng lời thường + câu trích đúng màn hình / mã 401 kèm nghĩa: 0 lỗi", loi == [], "\n".join(loi))
 
         print("3. Không có ảnh máy chụp")
         bare = tmp / "evidence" / "demo" / "features" / "cu"
