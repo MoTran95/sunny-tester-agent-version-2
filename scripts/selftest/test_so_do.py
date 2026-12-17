@@ -154,14 +154,19 @@ def main():
 
         def stale():
             return [x for x in kbc.kiem_ngoai_srs(rb) if "chưa dựng ra" in x or "không dựng từ đúng nguồn" in x]
-        r = build()
-        check("dựng lần đầu: có trang báo cáo", r.returncode == 0 and out.exists(), f"mã {r.returncode}\n{r.stdout[-600:]}{r.stderr[-400:]}")
-        check("vừa dựng xong: không báo trang cũ", out.exists() and not stale(), "\n".join(stale()))
-        src.write_text(body.format("<p>Thêm một câu giải thích sau khi sửa.</p>"), encoding="utf-8")
-        check("sửa nguồn: kiểm thường báo trang đã cũ (để nhắc dựng lại)", bool(stale()), "(không báo)")
-        r = build()
-        check("dựng lại sau khi sửa nguồn: được, hết báo trang cũ", r.returncode == 0 and not stale(),
-              f"mã {r.returncode}\n{r.stdout[-600:]}{r.stderr[-400:]}\n" + "\n".join(stale()))
+        has_pillow = subprocess.run([sys.executable, "-c", "import PIL"], capture_output=True).returncode == 0
+        if not has_pillow:
+            print("  (bỏ qua: Python này chưa có Pillow nên không dựng được báo cáo; cài bằng scripts/cai-dat-may-moi.py."
+                  " GitHub và máy tester đã cài theo scripts/requirements-tu-dong.txt thì bài này chạy đủ)")
+        if has_pillow:
+            r = build()
+            check("dựng lần đầu: có trang báo cáo", r.returncode == 0 and out.exists(), f"mã {r.returncode}\n{r.stdout[-600:]}{r.stderr[-400:]}")
+            check("vừa dựng xong: không báo trang cũ", out.exists() and not stale(), "\n".join(stale()))
+            src.write_text(body.format("<p>Thêm một câu giải thích sau khi sửa.</p>"), encoding="utf-8")
+            check("sửa nguồn: kiểm thường báo trang đã cũ (để nhắc dựng lại)", bool(stale()), "(không báo)")
+            r = build()
+            check("dựng lại sau khi sửa nguồn: được, hết báo trang cũ", r.returncode == 0 and not stale(),
+                  f"mã {r.returncode}\n{r.stdout[-600:]}{r.stderr[-400:]}\n" + "\n".join(stale()))
 
         print("7. Ảnh chụp lúc trang còn đang tải bị bắt (chỉ ảnh đang dùng làm bằng chứng)")
         lf = tmp / "evidence" / "demo" / "features" / "tai"
