@@ -490,6 +490,64 @@ def _bar(counts):
     return f'<div class="bar-tt">{segs}</div><div class="chu-thich">{legend}</div>'
 
 
+def _canh_bao_bang_chung(srs, feature):
+    """Khung đỏ trên thẻ tính năng khi SRS có chữ "thấy trên màn hình" mà ảnh do scripts/chup-thao-tac.py chụp không chứng minh được.
+    Hiện cả khi AI quên chạy check-srs.py, để người test tự thấy SRS này chưa đáng tin."""
+    if not srs.exists():
+        return ""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("kiem_bang_chung_srs", config.ROOT / "scripts" / "kiem-bang-chung-srs.py")
+        kbc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(kbc)
+        so_loi = len(kbc.kiem(srs)["loi"])
+    except Exception as ex:  # không để trang tổng hỏng vì bộ kiểm
+        return f'<div class="small" style="color:#b42318">Chưa kiểm được bằng chứng của SRS ({html.escape(type(ex).__name__)})</div>'
+    if not so_loi:
+        return ""
+    return ('<div style="border:2px solid #d92d20;background:#fef3f2;color:#b42318;border-radius:8px;padding:8px 10px;margin:6px 0">'
+            f'<b>SRS chưa qua kiểm bằng chứng: {so_loi} lỗi.</b> Có chữ ghi là thấy trên màn hình mà ảnh chụp không chứng minh được. '
+            f'Nhờ AI: "Chạy check-srs cho tính năng {html.escape(feature)} và sửa hết lỗi bằng chứng."</div>')
+
+
+def _chua_chung_minh(thu_muc):
+    """Khung vàng trên thẻ tính năng: ý sơ đồ ghi ❓ chưa thử, sơ đồ bị bỏ — người test thấy ngay phần chưa có bằng chứng."""
+    if not (thu_muc / "_src").exists():
+        return ""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("kbc_ccm", config.ROOT / "scripts" / "kiem-bang-chung-srs.py")
+        kbc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(kbc)
+        cau = kbc.cau_chua_chung_minh(thu_muc)
+    except Exception:  # noqa: BLE001
+        return ""
+    if not cau:
+        return ""
+    return ('<div style="border:2px solid #b54708;background:#fffaeb;color:#93370d;border-radius:8px;padding:8px 10px;margin:6px 0">'
+            f"{html.escape(cau)}</div>")
+
+
+def _canh_bao_hook():
+    """Khung đỏ đầu trang tổng khi hook tự kiểm không chạy trên máy này (scripts/hook-kiem.py trang_thai_hook), kèm cách sửa."""
+    f = config.ROOT / "scripts" / "hook-kiem.py"
+    if not f.exists():
+        return ""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("hook_kiem", f)
+        hk = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(hk)
+        bao = hk.trang_thai_hook()
+    except Exception:  # noqa: BLE001  không để trang tổng hỏng vì hook
+        return ""
+    if not bao:
+        return ""
+    return ('<div style="border:2px solid #d92d20;background:#fef3f2;color:#b42318;border-radius:8px;padding:8px 10px;margin:8px 0">'
+            '<b>Bộ kiểm tự động chưa chạy đủ trên máy này.</b><ul style="margin:4px 0 0 18px">'
+            + "".join(f"<li>{html.escape(x)}</li>" for x in bao) + "</ul></div>")
+
+
 def render_index(project, exists):
     cfg = config.load_for_docs(project)  # trang tổng không cần phần đăng nhập của auto-config.json
     root = config.ROOT
@@ -515,8 +573,10 @@ def render_index(project, exists):
         run_line = (f'Lượt {last["number"]} ({e(last["timestamp"][:10])}, bản {e(last["build"])}): {report_mod._verdict_badge(last["verdict"])}' if last else "Chưa có lượt chạy ghi lại")
         bug_items = "".join(
             f'<li><a href="{_rel(tdir, b.with_suffix(".html"))}">{e(b.stem)}</a> <span class="badge gray">{e(report_mod._bug_severity(cfg, b.stem) or "?")}</span> {e(report_mod._bug_title(cfg, b.stem))}</li>' for b in bugs) or "<li>Chưa có bug</li>"
+        canh_bao_srs = _canh_bao_bang_chung(root / "srs" / project / f"{f}.md", names.get(f, f)) + _chua_chung_minh(
+            root / "evidence" / project / "features" / f)
         cards.append(
-            f'<div class="card" id="tn-{e(f)}"><h3>{e(names.get(f, f))}</h3><div class="small">{n} test case · {auto} có script tự động</div>'
+            f'<div class="card" id="tn-{e(f)}"><h3>{e(names.get(f, f))}</h3>{canh_bao_srs}<div class="small">{n} test case · {auto} có script tự động</div>'
             f"<h4>Tài liệu</h4>{_links(tdir, feature_docs(project, f, exists))}"
             f"<h4>Tiến độ test case</h4>{_bar(counts)}"
             f"<h4>Lượt chạy gần nhất</h4><div>{run_line}</div>"
@@ -584,7 +644,7 @@ def render_index(project, exists):
     system = f'<a href="{e(cfg.url)}/">{e(cfg.url)}</a>' if cfg.url else "chưa khai địa chỉ (điền <code>auto-config.json</code> trước khi chạy test tự động)"
     body = (f'<h1>Trang tổng · {e(project)}</h1><p class="small">Hệ thống: {system}' + (f" · bản test {e(version)}" if version else "") +
             ". Mọi số liệu đọc từ file có sẵn; sau khi sửa tài liệu hoặc chạy test, chạy lại <code>python -X utf8 scripts/build_docs.py</code> để cập nhật.</p>"
-            + stats + '<h2 id="tinh-nang">Từng tính năng</h2><div class="the">' + "".join(cards) + "</div>"
+            + _canh_bao_hook() + stats + '<h2 id="tinh-nang">Từng tính năng</h2><div class="the">' + "".join(cards) + "</div>"
             + '<h2 id="bo-test">Kế hoạch, bộ smoke, regression và tài liệu chung</h2><div class="the">' + plan_card + summary_card + smoke_card + regression_card + other + "</div>")
     return tdir / "index.html", _page(f"Trang tổng {project}", body, tdir, project=project)
 

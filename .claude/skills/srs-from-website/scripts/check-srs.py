@@ -12,6 +12,8 @@ Kiểm tra:
   - Từ/ký hiệu bị cấm làm tên cột hoặc nhãn (cảnh báo)
   - Dòng AC/quy tắc/thông báo/câu hỏi thiếu thẻ neo <a id="<mã chữ thường>"> ở ô đầu (cảnh báo):
     test case link tới đúng dòng SRS nhờ thẻ này. `--them-neo` tự chèn thẻ còn thiếu (ghi vào file).
+  - Chữ ghi là thấy trên màn hình phải có nguyên văn trong ảnh chụp bằng scripts/chup-thao-tac.py; nhãn
+    "đã xác nhận" phải kèm ngày (gọi scripts/kiem-bang-chung-srs.py, lỗi ở đó tính là lỗi ở đây).
 In số liệu để đối chiếu với mục "Lịch sử thay đổi".
 
 Dùng:  python -X utf8 check-srs.py srs/<hệ thống>/<feature>.md [--them-neo]
@@ -23,7 +25,7 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-LABELS = ("đã thấy", "theo tài liệu", "đã xác nhận", "chưa rõ", "đã bỏ")
+LABELS = ("đã thấy", "suy ra", "theo tài liệu", "đã xác nhận", "chưa rõ", "đã bỏ")
 # (mẫu, gợi ý). Chỉ cảnh báo: có thể nằm trong đoạn giải thích hợp lệ.
 FORBIDDEN = [
     (r"\bCho trước\b", "không dùng 'Cho trước/Khi/Thì' làm tên cột"),
@@ -233,6 +235,20 @@ def main():
     print("Số liệu (đối chiếu với 'Lịch sử thay đổi'): "
           f"story={counts.get('S', 0)}, AC={counts.get('AC', 0)}, quy tắc R={counts.get('R', 0)}, "
           f"thông báo M={counts.get('M', 0)}, câu hỏi Q={counts.get('Q', 0)}, bằng chứng E={counts.get('E', 0)}")
+    # Chữ trên màn hình phải có trong ảnh do scripts/chup-thao-tac.py chụp (bằng chứng do máy tạo, không do AI tự ghi)
+    goc = next((p for p in Path(__file__).resolve().parents if (p / "scripts" / "kiem-bang-chung-srs.py").exists()), None)
+    if goc is None:
+        errors.append("không thấy scripts/kiem-bang-chung-srs.py ở gốc repo: chưa kiểm được chữ trên màn hình")
+    else:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("kiem_bang_chung_srs", goc / "scripts" / "kiem-bang-chung-srs.py")
+        kbc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(kbc)
+        kq = kbc.kiem(path)
+        errors += ["bằng chứng: " + x for x in kq["loi"]]
+        warns += ["bằng chứng (SRS khám phá trước khi có kiểm chữ): " + x for x in kq["canh_bao"]]
+        print(f"Kiểm chữ trên màn hình: {kq['so_cau']} câu ở {kq['so_dong']} dòng")
+
     for w in warns:
         print("CẢNH BÁO:", w)
     for e in errors:

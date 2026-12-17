@@ -144,6 +144,30 @@ def write_regression_file(path, text, rows, cache, new_baseline, new_row, projec
     path.write_text(new, encoding="utf-8")
 
 
+
+def _kst():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("kst", ROOT / "scripts" / "kiem-su-that.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def doi_chieu_may(a, ghi, may, ten_bo):
+    """ghi: {khoá: trạng thái AI đưa}; may: {khoá: trạng thái máy ghi cùng build}. Lệch → dừng. Không có máy ghi → bắt buộc --theo-loi."""
+    co_ket_luan = ("Đạt", "Đạt kèm lỗi đã biết", "Đạt kèm ý phụ sai", "Không đạt", "Không kết luận")
+    if may:
+        lech = [f"{k}: ghi `{ghi[k]}`, máy ghi `{may[k]}`" for k in ghi if k in may and may[k] in co_ket_luan and ghi[k] != may[k]
+                and not (ghi[k] == "Đạt kèm lỗi đã biết" and may[k] == "Không đạt")]
+        if lech:
+            sys.exit(f"--ket-qua khác kết quả máy ghi khi chạy build {a.build} ({ten_bo}): " + "; ".join(lech)
+                     + ". Chép đúng kết quả máy ghi; không ghi gì.")
+        return
+    if not a.theo_loi.strip():
+        sys.exit(f"Build {a.build} chưa có lượt chạy tự động nào máy ghi ({ten_bo}). Lượt chạy tay: thêm --theo-loi "
+                 "\"<lời người test báo kết quả, nguyên văn>\" để ghi rõ kết quả đến từ người test. Không ghi gì.")
+    a.ghi_chu = (a.ghi_chu.strip() + " · " if a.ghi_chu.strip() else "") + f"Chạy tay, theo lời người test: “{a.theo_loi.strip()}”"
+
 def record_run(a, text, rows, rg_p):
     """Ghi MỘT lượt chạy của một tầng vào mục "Lượt chạy" (không đụng mốc và lịch sử)."""
     if LC_START not in text:
@@ -164,6 +188,13 @@ def record_run(a, text, rows, rg_p):
         st[k] = v
     for k in targets:
         st.setdefault(k, "Chưa chạy")
+    may = {}
+    for k in st:
+        rd, _, tc = k.partition("/")
+        for so, v in _kst().trang_thai_chay(ROOT, a.du_an, rd, a.build).items():
+            if f"TC-{int(so):03d}" == tc:
+                may[k] = v
+    doi_chieu_may(a, st, may, "run-results/<tính-năng>.json")
     try:  # tên hiển thị của tính năng, theo dự án (testing/<dự-án>/ten-tinh-nang.json)
         feature_names = json.loads((ROOT / "testing" / a.du_an / "ten-tinh-nang.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -204,6 +235,7 @@ def main():
     ap.add_argument("--build", default="", help="với ghi-luot: số bản đọc ở chân trang hệ thống")
     ap.add_argument("--ket-qua", default="", help="với ghi-luot: dang-nhap/TC-005=Đạt,gio-hang/TC-001=Không đạt,...")
     ap.add_argument("--ghi-chu", default="", help="với ghi-luot: quan sát cụ thể, mã bug...")
+    ap.add_argument("--theo-loi", default="", help="với ghi-luot khi chạy TAY (chưa có lượt tự động cùng build): lời người test báo kết quả, nguyên văn")
     ap.add_argument("--ngay", default=None, help="chỉ dùng khi thử: ép ngày, không ghi giờ")
     a = ap.parse_args()
     if getattr(a, "nguoi", "x") is None:

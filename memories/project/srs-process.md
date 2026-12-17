@@ -13,7 +13,7 @@
 | Định dạng | Markdown trong repo; bug nháp MD trước, Jira sau |
 | Khuôn v2 | Story + luồng + AC; cột `Tình huống | Bối cảnh | Người dùng làm | Hệ thống phản hồi | Nhãn·Bằng chứng·Liên quan`; chép nguyên văn thông báo vào ô phản hồi. Bỏ Cho trước/Khi/Thì (người dùng không hiểu). Quy tắc dữ liệu/thông báo chỉ là bảng tra phụ. Khuôn: `srs/_template.md`; ID + nguồn: `srs/id-and-source-rules.md` (đọc trước khi viết SRS) |
 | ID | `CART-S01-AC01`, `-R01` quy tắc, `-M01` thông báo, `-Q01` câu hỏi, `-E01` bằng chứng; mã feature = chữ HOA tiếng Anh ngắn; AC = đơn vị gắn test case |
-| Ghi nguồn | Mỗi AC trỏ `-Exx`; bảng Bằng chứng có link tệp + "Cách kiểm lại"; bằng chứng không ảnh (Network, localStorage) ghi rõ "không có ảnh". Khuôn v1 (FR/BR, `NK#n`…) bỏ vì không truy được |
+| Ghi nguồn | Mỗi AC trỏ `-Exx`; bảng Bằng chứng có link tệp + "Cách kiểm lại"; bằng chứng không ảnh (Network, localStorage) ghi rõ "không có ảnh". Khuôn v1 (FR/BR, `NK#n`…) bỏ vì không truy được. Chữ trên màn hình (thông báo, nhãn) chỉ lấy từ `.chup.json` của ảnh chụp bằng `scripts/chup-thao-tac.py`; `check-srs.py` gọi `scripts/kiem-bang-chung-srs.py` để chặn (17/12/2026) |
 | Bảng checklist v3 | `ID | Tên checklist | Nguồn` (+ Ưu tiên, Lý do viết riêng); tên dạng "Kiểm tra <đối tượng> <hành vi> khi <điều kiện + dữ liệu>"; mỗi TC một mục tiêu, một dữ liệu, không gộp; chỉ functional. Nay thay bằng skill `tao-checklist-test-case` (5 cột) |
 | Câu hỏi BA | Khuôn khối, không bảng: Vấn đề → Ví dụ số thật → Mình đang hiểu → Vì sao hỏi → ô trả lời. Nhóm A hỏi ngay / B hỏi sau / C tự kiểm tra. `CH` = có dấu vết trong SRS, `KN` = kinh nghiệm (chỉ hỏi khi cần). Nguồn câu chữ duy nhất = `cau-hoi-cho-ba.md` |
 | Trả lời BA | Mã `TL-xx`, ghi ai nói + ngày; SRS chỉ sửa khi BA/team xác nhận |

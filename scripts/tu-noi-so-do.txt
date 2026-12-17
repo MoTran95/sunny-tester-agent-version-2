@@ -1,0 +1,168 @@
+# Từ nối được phép trong chữ mô tả của sơ đồ khám phá (scripts/kiem-bang-chung-srs.py dùng).
+# Không có từ chỉ màu, vị trí: màu chỉ dùng được khi máy ghi trạng thái ô có màu đó (vi_tri.trang_thai); vị trí xem ở ảnh.
+# Không có từ KHẲNG ĐỊNH điều hệ thống làm (khóa, lưu, đăng nhập, hợp lệ, báo lỗi, chuyển trang...): điều đó phải là chữ trên màn hình hoặc điều máy ghi (lệnh, mã, cookie).
+# Mỗi dòng một từ hoặc cụm từ. Chỉ gồm từ CHUNG, không nói gì riêng về hệ thống (thao tác, vị trí, nối câu).
+# Mọi chữ khác trong sơ đồ phải là NGUYÊN MỘT DÒNG chữ trên màn hình, tên nút/ô, hoặc lệnh/mã máy ghi ở ảnh đã trỏ.
+# Đây là một phần của bộ kiểm: AI không được thêm từ (hook chặn; khác bản GitHub là lỗi).
+# thao tác
+mở
+bấm
+nhấn
+nhập
+điền
+chọn
+gõ
+dán
+cuộn
+đóng
+gửi
+gửi lại
+gửi lên
+trả
+trả về
+hiện
+hiện ra
+thấy
+vào
+ra
+quay lại
+tải lại
+chờ
+đợi
+bỏ
+giữ
+để
+để trống
+báo
+thử
+bật
+tắt
+# nối câu
+vẫn
+còn
+đã
+đang
+sẽ
+chưa
+không
+có
+là
+thì
+và
+hoặc
+hay
+rồi
+sau
+sau khi
+trước
+trước khi
+khi
+nếu
+lúc
+cùng
+với
+của
+ở
+trên
+trong
+ngoài
+bên
+theo
+từ
+đến
+tới
+qua
+lại
+nữa
+cũng
+chỉ
+mỗi
+mọi
+các
+những
+ngay
+# số đếm
+một
+hai
+ba
+bốn
+năm
+sáu
+bảy
+tám
+chín
+mười
+lần
+lần đầu
+lần thứ
+thứ
+liên tiếp
+# tính chất
+đúng
+sai
+trống
+mới
+cũ
+khác
+dài
+ngắn
+tối đa
+tối thiểu
+ít nhất
+nhiều nhất
+# thành phần giao diện, chung cho mọi hệ thống
+trang
+trang chủ
+trang web
+màn hình
+màn hình liên quan
+form
+ô
+ô nhập
+nút
+liên kết
+menu
+tab
+hộp thoại
+câu
+câu báo
+chữ
+biểu tượng
+danh sách
+bảng
+dòng
+cột
+ảnh
+địa chỉ
+đường dẫn
+máy chủ
+hệ thống
+trình duyệt
+bên ngoài
+bên thứ ba
+# người, dữ liệu, kiểm thử
+người dùng
+khách
+tài khoản
+mật khẩu
+email
+phiên
+cookie
+mã
+yêu cầu
+phản hồi
+dữ liệu
+giá trị
+trạng thái
+bước
+luồng
+sơ đồ
+tổng quan
+tuần tự
+vai trò
+tính năng
+chưa thử
+giây
+phút
+giờ
+ngày

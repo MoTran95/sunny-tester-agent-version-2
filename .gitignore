@@ -10,3 +10,6 @@ evidence/**/video/
 evidence/**/video-tmp/
 .nguoi-test
 .playwright-da-kiem
+
+# dấu hook đã chạy trên máy này (scripts/hook-kiem.py ghi)
+.hook-da-chay.json

@@ -28,6 +28,11 @@ Chưa tốt: *Hệ thống xử lý đúng khi đăng nhập sai.* (không kiể
 - Mỗi AC/quy tắc/thông báo có ID bằng chứng (`<MÃ>-E01`…). Bảng bằng chứng gồm: loại · tài khoản · thao tác đã làm · **tệp (link bấm được, đường dẫn tương đối từ file SRS)** · **cách kiểm lại** (làm theo là thấy lại đúng kết quả).
 - Bằng chứng không có ảnh (Network, `localStorage`, thuộc tính HTML, tệp giao diện) ghi đúng loại và nói "không có ảnh" cùng cách mở lại bằng F12.
 - Thông báo chỉ thấy trong tệp giao diện (chưa thấy trên màn hình) ghi rõ trong bảng thông báo: "chỉ thấy trong tệp giao diện".
+- Câu thông báo, nhãn, tên nút ghi `đã thấy` phải trỏ tới ảnh chụp bằng `scripts/chup-thao-tac.py` có nguyên văn câu đó trong `.chup.json`. Chữ đọc từ thuộc tính ô nhập hay mã trang ghi nhãn `chưa rõ`. `check-srs.py` báo lỗi nếu sai.
+- Nhãn `đã xác nhận` chỉ ghi bằng lệnh `scripts/su-that-srs.py xac-nhan` (tự lấy ngày, người, link từ dòng TL trong bảng soát; từ chối khi TL không áp dụng cho mã đó). `check-srs.py` đối chiếu lại với bảng soát; khám phá chỉ ghi `đã thấy` hoặc `suy ra`.
+- Ô "Người dùng làm" và "Hệ thống phản hồi" của AC "đã thấy" **do máy điền**: chạy `python -X utf8 scripts/su-that-srs.py xem <ảnh>` để xem chữ mới hiện sau thao tác, ghi mã AC + tên ảnh + câu CHỌN vào `evidence/<hệ thống>/features/<feature>/su-that.json`, rồi `python -X utf8 scripts/su-that-srs.py dien <hệ thống>/<feature>.md`. Không gõ tay hai ô này. `check-srs.py` sinh lại hai ô từ máy ghi và báo lỗi khi lệch một chữ.
+- Quy tắc dữ liệu (R) như "email không phân biệt hoa thường" là điều suy ra từ nhiều lần thấy → nhãn `suy ra`, trỏ bằng chứng các lần thấy; thành `đã xác nhận` khi BA trả lời.
+- Mọi dòng chữ MỚI hiện sau thao tác (lệnh `xem` liệt kê) phải vào `hien`, hoặc nêu lý do ở `bo_qua` (lý do hiện ngay trong ô). Trạng thái ô, nút (viền đỏ, bị khoá, đánh dấu lỗi…) chọn qua `trang_thai`, không tả bằng lời. Tên tình huống, bối cảnh phải đúng việc máy ghi (nói "để trống" mà bước có điền → lỗi). Sau `dien`, chạy `python -X utf8 scripts/su-that-srs.py chay-lai <hệ thống>/<feature>.md` để đối chứng trên trang thật; ca có gõ mật khẩu sai hay đổi dữ liệu thì ghi `khong_chay_lai` kèm lý do (check-srs nhắc người test tự xem lại). Chạy lại ra khác → không ghi "đã thấy".
 - Không có bằng chứng thì **không** viết AC; đưa vào "Chưa khám phá" kèm lý do thật.
 
 ## 5. Câu hỏi cho team (`Q`)

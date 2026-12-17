@@ -4,6 +4,7 @@ Nguyên tắc: chỉ kết luận Đạt/Không đạt khi script chạy trọn 
 phiên hết hạn thì KHÔNG kết luận (tránh báo Không đạt giả).
 """
 import json
+import re
 import time
 from dataclasses import asdict, dataclass, field
 
@@ -66,6 +67,61 @@ class CaseResult:
             self.reason = "Sai ý phụ: " + "; ".join(k.title for k in minor_checks if not k.passed)
         else:
             self.verdict, self.reason = PASS, ""
+
+
+def constant_checks(source):
+    """Dòng gọi check_main/check_minor mà ý `passed` là hằng số (True/False, `x or True`…): ý kiểm này không so gì với trang."""
+    import ast
+    found = []
+
+    def is_const(node):
+        if isinstance(node, ast.Constant):
+            return True
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+            return is_const(node.operand)
+        if isinstance(node, ast.BoolOp):
+            return any(isinstance(v, ast.Constant) and bool(v.value) == isinstance(node.op, ast.Or) for v in node.values) \
+                or all(is_const(v) for v in node.values)
+        return False
+
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in ("check_main", "check_minor"):
+            passed = node.args[1] if len(node.args) > 1 else next((k.value for k in node.keywords if k.arg == "passed"), None)
+            if passed is not None and is_const(passed):
+                found.append(node.lineno)
+    return found
+
+
+def expected_texts(expected_cell):
+    """Câu nguyên văn trong ô "Kết quả mong đợi" của test case (`…` hoặc “…”, từ hai chữ, không giống mã)."""
+    out = []
+    for t in re.findall(r"`([^`]+)`|“([^”]+)”", expected_cell or ""):
+        t = " ".join((t[0] or t[1]).split())
+        if len(t.split()) >= 2 and re.search(r"[A-Za-zÀ-ỹ]", t) and not re.search(r"[=(){}<>]", t) and not t.startswith(("/", "http")) \
+                and not re.match(r"^(GET|POST|PUT|PATCH|DELETE)\s", t) and t not in out:
+            out.append(t)
+    return out
+
+
+def guard_verdict(result, source, expected_cell):
+    """Chặn kết luận không có cơ sở: ý kiểm hằng số → Không kết luận; Đạt mà chưa kiểm câu mong đợi nào đó → Không kết luận."""
+    if result.verdict not in (PASS, PASS_MINOR_FAIL, FAIL):
+        return
+    lines = constant_checks(source)
+    if lines:
+        result.verdict = NO_VERDICT
+        result.reason = (f"Ý kiểm ở dòng {', '.join(map(str, lines))} của script dùng giá trị cố định (True/False), không so với trang: "
+                         "kết quả không chứng minh gì. Sửa script cho ý kiểm đọc từ trang (ctx.check_text, ctx.has_text…)")
+        return
+    if result.verdict == FAIL:
+        return
+    covered = " ".join(" ".join([k.title, k.note] + list(k.mark_text)) for k in result.checks if k.kind == "main")
+    covered = " ".join(covered.split())
+    missing = [t for t in expected_texts(expected_cell) if t not in covered]
+    if missing:
+        result.verdict = NO_VERDICT
+        result.reason = ("Chưa kiểm câu mong đợi của test case: " + "; ".join(f"“{t}”" for t in missing)
+                         + ". Thêm ý chính kiểm đúng câu này (ctx.check_text) rồi chạy lại")
 
 
 def print_details(result):

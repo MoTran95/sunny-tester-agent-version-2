@@ -52,7 +52,7 @@ LS_START = "<!-- LICH-SU:BAT-DAU (tự sinh bởi scripts/truy-vet-smoke.py, kh�
 LS_END = "<!-- LICH-SU:KET-THUC -->"
 LC_START = "<!-- LUOT-CHAY:BAT-DAU (tự sinh bởi scripts/truy-vet-smoke.py ghi-luot, không sửa tay) -->"
 LC_END = "<!-- LUOT-CHAY:KET-THUC -->"
-RUN_STATUSES = ("Đạt", "Đạt kèm lỗi đã biết", "Không đạt", "Bị chặn", "Bỏ qua", "Chưa chạy")
+RUN_STATUSES = ("Đạt", "Đạt kèm lỗi đã biết", "Đạt kèm ý phụ sai", "Không đạt", "Không kết luận", "Bị chặn", "Bỏ qua", "Chưa chạy")
 BASELINE = re.compile(r"<!-- SMOKE-MOC: (\{.*?\}) -->")
 SIDE_EFFECT = re.compile(r"(?:[Bb]ấm|[Nn]hấn|[Cc]họn)[^.<]{0,40}(?:Gửi|Phê duyệt|Từ chối|Trả lại|Xóa|Xoá|Hủy|Thanh toán|Chuyển tiền)|\bSMS\b|\bemail\b|\bgửi (?:thư|tin)")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)#]+)#(tc-\d+)\)")
@@ -167,6 +167,30 @@ def write_smoke_file(sm_p, text, rows, info, cache, project_dir, new_baseline, n
     sm_p.write_text(new, encoding="utf-8")
 
 
+
+def _kst():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("kst", ROOT / "scripts" / "kiem-su-that.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def doi_chieu_may(a, ghi, may, ten_bo):
+    """ghi: {khoá: trạng thái AI đưa}; may: {khoá: trạng thái máy ghi cùng build}. Lệch → dừng. Không có máy ghi → bắt buộc --theo-loi."""
+    co_ket_luan = ("Đạt", "Đạt kèm lỗi đã biết", "Đạt kèm ý phụ sai", "Không đạt", "Không kết luận")
+    if may:
+        lech = [f"{k}: ghi `{ghi[k]}`, máy ghi `{may[k]}`" for k in ghi if k in may and may[k] in co_ket_luan and ghi[k] != may[k]
+                and not (ghi[k] == "Đạt kèm lỗi đã biết" and may[k] == "Không đạt")]
+        if lech:
+            sys.exit(f"--ket-qua khác kết quả máy ghi khi chạy build {a.build} ({ten_bo}): " + "; ".join(lech)
+                     + ". Chép đúng kết quả máy ghi; không ghi gì.")
+        return
+    if not a.theo_loi.strip():
+        sys.exit(f"Build {a.build} chưa có lượt chạy tự động nào máy ghi ({ten_bo}). Lượt chạy tay: thêm --theo-loi "
+                 "\"<lời người test báo kết quả, nguyên văn>\" để ghi rõ kết quả đến từ người test. Không ghi gì.")
+    a.ghi_chu = (a.ghi_chu.strip() + " · " if a.ghi_chu.strip() else "") + f"Chạy tay, theo lời người test: “{a.theo_loi.strip()}”"
+
 def record_run(a, text, all_cases, sm_p):
     if LC_START not in text or LC_END not in text:
         sys.exit('smoke-test.md chưa có mục "Lượt chạy" (cặp dấu LUOT-CHAY): thêm từ khuôn mẫu của skill tao-smoke-test')
@@ -184,9 +208,10 @@ def record_run(a, text, all_cases, sm_p):
         if v not in RUN_STATUSES:
             sys.exit(f"Trạng thái '{v}' không hợp lệ; chọn một trong {RUN_STATUSES}")
         st[n] = v
+    doi_chieu_may(a, st, _kst().trang_thai_chay(ROOT, a.du_an, "smoke", a.build), "run-results/smoke.json")
     failed = [n for n in all_cases if st[n] == "Không đạt"]
     blocked = [n for n in all_cases if st[n] == "Bị chặn"]
-    not_run = [n for n in all_cases if st[n] in ("Chưa chạy", "Bỏ qua")]
+    not_run = [n for n in all_cases if st[n] in ("Chưa chạy", "Bỏ qua", "Không kết luận")]
     if failed:
         decision = f"Trả build (dừng tại case {failed[0]})"
     elif blocked:
@@ -234,6 +259,7 @@ def main():
     ap.add_argument("--build", default="", help="với ghi-luot: số bản đọc ở chân trang hệ thống")
     ap.add_argument("--ket-qua", default="", help="với ghi-luot: 1=Đạt,2=Không đạt,...")
     ap.add_argument("--ghi-chu", default="", help="với ghi-luot: quan sát cụ thể, mã bug...")
+    ap.add_argument("--theo-loi", default="", help="với ghi-luot khi chạy TAY (chưa có lượt tự động cùng build): lời người test báo kết quả, nguyên văn")
     ap.add_argument("--ngay", default=None, help="chỉ dùng khi thử: ép ngày, không ghi giờ")
     a = ap.parse_args()
     if getattr(a, "nguoi", "x") is None:

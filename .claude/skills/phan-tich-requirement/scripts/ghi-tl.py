@@ -36,6 +36,7 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 SPLIT = re.compile(r"(?<!\\)\|")
 SEPLINE = re.compile(r"^\|[\s\-:|]+\|$")
@@ -226,6 +227,22 @@ def main():
             notes.append(f"{tid} đã có ở mục 3: bỏ qua việc thêm dòng (không ghi đè)")
         else:
             qs = [x for x in tl["ap_dung"] if re.fullmatch(r"[ABC]\d+", x)]
+            # chặn gắn câu trả lời vào mã BA chưa được hỏi: mã phải nằm trong câu hỏi đã gửi BA mà câu trả lời này trả lời
+            kbc_f = next((g / "scripts" / "kiem-bang-chung-srs.py" for g in Path(__file__).resolve().parents
+                          if (g / "scripts" / "kiem-bang-chung-srs.py").exists()), None)
+            if kbc_f and a.cau_hoi:
+                import importlib.util
+                _sp = importlib.util.spec_from_file_location("kbc", kbc_f)
+                _kbc = importlib.util.module_from_spec(_sp)
+                _sp.loader.exec_module(_kbc)
+                _qs, _lac = _kbc.ma_ngoai_cau_hoi("; ".join(tl["ap_dung"]), _kbc.doc_cau_hoi(a.cau_hoi))
+                if not _qs:
+                    sys.exit(f"{tid}: 'ap_dung' phải có mã câu hỏi BA trả lời (A1, B4…), để biết BA đã thấy câu hỏi nào.")
+                if _lac:
+                    sys.exit(f"{tid}: câu {', '.join(_qs)} gửi BA không nhắc {', '.join(_lac)} (dòng \"Mã cũ\" trong file câu hỏi). "
+                             f"BA chưa trả lời về các mã này: bỏ khỏi 'ap_dung', hoặc hỏi BA thêm một câu nhắc rõ chúng. Chưa ghi gì.")
+            elif not a.cau_hoi:
+                sys.exit("Thiếu --cau-hoi: cần file câu hỏi đã gửi BA để kiểm câu trả lời áp dụng cho đúng mã. Chưa ghi gì.")
             codes = [f"`{x}`" for x in tl["ap_dung"] if x not in qs]
             applies_to_text = ", ".join(qs) + ("; " if qs and codes else "") + ", ".join(codes)
             source = tl.get("nguon") or "BA trả lời, người dùng chuyển lại trong chat"

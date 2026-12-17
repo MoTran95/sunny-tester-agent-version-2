@@ -2,9 +2,10 @@
 KHUÔN SRS v2 — Story + AC (nháp, 2026-11-17). Quy tắc ID và ghi nguồn: srs/id-and-source-rules.md (đọc trước).
 - Mỗi feature một file: srs/<hệ-thống>/<ten-feature>.md. Feature đổi → SỬA TẠI CHỖ + thêm dòng ở mục 7, giữ ID.
 - Chỉ ghi điều ĐÃ THẤY (nhãn "đã thấy"), hoặc điều tài liệu yêu cầu ghi rõ (nhãn "theo tài liệu", khi SRS viết từ tài liệu, xem id-and-source-rules.md mục 2e). Chưa chắc → nhãn "chưa rõ" + câu hỏi ở mục 5. Không ghi "đúng/lỗi" khi chưa có tài liệu nghiệp vụ.
+- AC "đã thấy": ô Người dùng làm + Hệ thống phản hồi do máy điền từ su-that.json (scripts/su-that-srs.py dien). Quy tắc (R) = điều suy ra → nhãn "suy ra". "đã xác nhận" chỉ ghi bằng scripts/su-that-srs.py xac-nhan.
 - AC = MỘT tình huống kiểm chứng được. Viết bằng tiếng Việt thường, câu đầy đủ, 3 phần: Bối cảnh (trước khi làm) → Người dùng làm → Hệ thống phản hồi (điều đã thấy). KHÔNG dùng thuật ngữ "Given/When/Then/Cho trước/Khi/Thì" làm tên cột; chỉ nhắc một lần ở đoạn "Cách đọc". Chép nguyên văn thông báo ngay trong cột phản hồi để người đọc không phải tra chéo. Có bằng chứng (ID E ở mục 6.1).
 - Ô ID đầu mỗi dòng AC, quy tắc (R), thông báo (M), câu hỏi (Q) có thẻ neo `<a id="<mã chữ thường>"></a>` để test case link tới đúng dòng. Quên thì `check-srs.py --them-neo` tự chèn.
-- Thông báo của hệ thống chép NGUYÊN VĂN trong `…` (bảng 4.2), AC chỉ trỏ tới ID thông báo.
+- Thông báo của hệ thống chép NGUYÊN VĂN trong `…` (bảng 4.2); cột Liên quan của AC trỏ tới ID thông báo.
 Xóa khối chú thích này trong file thật.
 -->
 
@@ -46,7 +47,7 @@ Dữ liệu/trạng thái cần có trước khi dùng feature.
 
 ## 4. Bảng tra cứu
 ### 4.1 Quy tắc dữ liệu
-| ID | Trường | Quy tắc quan sát được | Nhãn | Bằng chứng |
+| ID | Trường | Quy tắc suy ra từ điều đã thấy | Nhãn | Bằng chứng |
 |---|---|---|---|---|
 
 ### 4.2 Thông báo hệ thống (nguyên văn)

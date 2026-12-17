@@ -1,5 +1,5 @@
 {
-  "_huong-dan": "MẪU — mỗi phần tử 'buoc' là một mũi tên, đánh số tự động theo thứ tự. 'tra-ve': true = nét đứt (kết quả trả về). Phần tử có 'ghi-chu' là hộp ghi chú (vd nút bị vô hiệu hóa), không đánh số.",
+  "_huong-dan": "MẪU — mỗi phần tử 'buoc' là một mũi tên, đánh số tự động theo thứ tự. 'tra-ve': true = nét đứt (kết quả trả về). Phần tử có 'ghi-chu' là hộp ghi chú (vd nút bị vô hiệu hóa), không đánh số. Mỗi ý phải có \"anh\": [\"số ảnh\"] (ảnh chụp bằng chup-thao-tac.py) hoặc \"chua-thu\": true kèm ❓.",
   "loai": "tuan-tu",
   "mo-ta": "Sơ đồ tuần tự luồng chính",
   "lan": [

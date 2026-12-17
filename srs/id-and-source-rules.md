@@ -21,7 +21,7 @@ Dạng chung: `<FEATURE>-<LOẠI><số>`; riêng tiêu chí chấp nhận nằm 
 2. Một AC = **một** điều kiểm chứng được. Có chữ "và" nối hai hành vi khác nhau → tách thành hai AC.
 3. Bỏ một mục: giữ dòng, đổi nhãn `đã bỏ`, ghi "thay bằng `<ID>`" nếu có. Đổi **ý nghĩa** (không chỉ câu chữ) → tạo ID mới, mục cũ `đã bỏ`. Chỉ sửa câu chữ/ví dụ → giữ ID, ghi dòng ở "Lịch sử thay đổi".
 4. Số hai chữ số (`01`…`99`); quá 99 thì dùng ba chữ số cho các mục mới, giữ nguyên mục cũ.
-5. Nhãn của story/AC/quy tắc: `đã thấy` (có bằng chứng quan sát) · `theo tài liệu` (lấy từ tài liệu yêu cầu/ticket, chưa đối chiếu hệ thống; bằng chứng là chính tài liệu, xem mục 2e) · `chưa rõ` (thấy một phần hoặc mâu thuẫn, có Q) · `đã bỏ`. Sau này team xác nhận → thêm nhãn `đã xác nhận` (ghi ngày + người).
+5. Nhãn của story/AC/quy tắc: `đã thấy` (có bằng chứng quan sát) · `theo tài liệu` (lấy từ tài liệu yêu cầu/ticket, chưa đối chiếu hệ thống; bằng chứng là chính tài liệu, xem mục 2e) · `suy ra` (quy tắc mình rút ra từ nhiều lần thấy, chưa ai xác nhận) · `chưa rõ` (thấy một phần hoặc mâu thuẫn, có Q) · `đã bỏ`. Sau này team xác nhận → nhãn `đã xác nhận`, chỉ ghi bằng `scripts/su-that-srs.py xac-nhan` từ một TL đã có.
 6. Không ghi AC nào không có bằng chứng. Điều chưa thử → mục "Chưa khám phá", không phải AC.
 
 ### 2b. Khi BA xác nhận yêu cầu thay cho bản quan sát (thêm 2026-11-18)

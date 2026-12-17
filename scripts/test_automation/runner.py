@@ -97,6 +97,8 @@ def run_single_case(browser, cfg, number, feature, case_code, record_video=True)
             ctx.verify_account_ready(mod.CASE_INFO["ready_account"])  # ca có nhập sai: chắc tài khoản dùng được, chưa bị chặn
         mod.run(ctx)
         result.compute_verdict()
+        from . import report as _report   # chặn kết luận không có cơ sở (ý kiểm hằng số, thiếu câu mong đợi)
+        results.guard_verdict(result, path.read_text(encoding="utf-8"), _report.read_test_case(cfg, feature, case_code)["expected"])
         try:
             ctx.capture_error_screenshots()  # ý sai có khai mark_text → thêm ảnh tô đỏ chỗ lỗi
         except Exception as error:  # noqa: BLE001

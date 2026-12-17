@@ -1,5 +1,5 @@
 {
-  "_huong-dan": "MẪU — thay toàn bộ chữ bằng điều đã thấy thật. Cách viết: references/so-do.md. Số 'so' = số trong danh sách 'Giải thích từng số'.",
+  "_huong-dan": "MẪU — thay toàn bộ chữ bằng điều đã thấy thật. Cách viết: references/so-do.md. Số 'so' = số trong danh sách 'Giải thích từng số'. Mỗi ý phải có \"anh\": [\"số ảnh\"] (ảnh chụp bằng chup-thao-tac.py) hoặc \"chua-thu\": true kèm ❓.",
   "loai": "tong-quan",
   "mo-ta": "Sơ đồ tổng quan và kết nối hệ thống",
   "he-thong": {

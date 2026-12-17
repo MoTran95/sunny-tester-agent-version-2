@@ -2,11 +2,11 @@
 
 ## Chụp ảnh khi khám phá
 
-- Dùng trình duyệt tích hợp của app. Trang tải chậm: **chờ xong rồi mới chụp** (thường 3–5 giây).
+- **Ảnh làm bằng chứng chụp bằng** `python -X utf8 scripts/chup-thao-tac.py <tệp-bước.json> --tinh-nang <feature>` (skill `srs-from-website`, checklist mục 1). Trình duyệt của app chỉ để nhìn, thăm dò. Script tự chờ trang yên rồi chụp; thông báo hiện rồi tắt nhanh (toast) thì thêm `"doi_chu": "<chữ>"` vào bước để chụp đúng lúc chữ hiện.
 - Phần tử ngoài màn hình không hiện trong cây trang: cuộn xuống rồi chụp/đọc. Bấm link trong danh sách có thể chỉ cuộn trang → dùng URL trực tiếp của bước nếu biết.
 - Với mỗi nút quan trọng: chụp **trước khi bấm** (thấy nút) và **sau khi bấm** (thấy kết quả). Báo cáo đầu tiên thiếu ảnh nút hành động chính vì chỉ chụp sau — đừng lặp lại.
 - Chụp cả trường hợp lỗi/chặn (thông báo nguyên văn). Chụp cả “không có nút” khi đổi tài khoản (so sánh vai trò).
-- Ảnh trình duyệt tự lưu ở thư mục kết quả công cụ của phiên → **copy sang** `evidence/<feature>/screenshots/` để giữ lâu dài.
+- Script lưu thẳng vào `evidence/<dự-án>/features/<feature>/screenshots/`, mỗi ảnh kèm `.chup.json` (chữ đang hiện, chữ thoáng qua, các bước đã chạy, vị trí phần tử). Không copy ảnh chụp bằng công cụ khác vào đây.
 - Đặt tên: `NN-<tài-khoản>-<mã-bản-ghi>-<mô-tả-ngắn>.jpg`, `NN` hai chữ số tăng dần (số này = “Ảnh NN” trong báo cáo; script dùng tiền tố này).
 - Giữ danh sách “ảnh còn thiếu” để ghi vào mục 6.
 
@@ -19,7 +19,7 @@ Trong `<figure class="shot" style="--W:<rộng gốc>;--H:<cao gốc>">` (px c�
 <i class="mk neg" data-n="2" style="--x:19;--y:158;--w:235;--h:35"></i>   <!-- cam đứt: không có -->
 ```
 
-- Toạ độ `x,y` = góc trên trái, `w,h` = kích thước, **đơn vị px ảnh gốc**. Đo bằng cách mở ảnh và đọc vị trí phần tử; đừng đoán.
+- Toạ độ `x,y` = góc trên trái, `w,h` = kích thước, **đơn vị px ảnh gốc**. **Lấy từ `"vi_tri"` trong `<ảnh>.chup.json`** (phần tử có `ten` đúng ô/nút được nói tới), không đo tay, không đoán. `build-embed.py` báo **LỖI** khi một khung không trùng phần tử thật nào (độ trùng < 0.4), và khi câu trích dạng thông báo trong báo cáo hay nhật ký không có trên màn hình ở ảnh nào; chưa 0 lỗi thì báo cáo chưa xong. Ảnh chụp kiểu cũ (không có `.chup.json`) thì không kiểm.
 - Đặt khung **ôm sát đúng ô được nói tới**, không phủ sang ô bên cạnh (lỗi từng gặp: khung ghi nhãn của ô này nằm đè lên ô bên cạnh). Mỗi số trong legend phải khớp một khung.
 - Script tự: nới khung vài px (viền vẽ bằng `outline`, không che chữ), **chọn vị trí số thứ tự** ít đè chữ nhất (đo độ “rối” của ảnh gốc), tránh đè khung/số khác, thu nhỏ độ nới khi hai khung chạm nhau. Không cần (và không nên) tự đặt vị trí số.
 - Nhiều khung cùng một số được (vd thanh trên + menu); số đánh theo thứ tự đọc.

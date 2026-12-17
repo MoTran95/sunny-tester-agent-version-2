@@ -72,7 +72,7 @@ WARN += ['sơ đồ: ' + w for w in VSD.WARNINGS]
 n_hand = len(re.findall(r'<svg (?![^>]*data-ve-boi)[^>]*viewBox', html))
 if n_hand:
     WARN.append('%d sơ đồ SVG vẽ tay (không qua ve-so-do.py) — nên chuyển sang data-so-do để giữ đúng mẫu' % n_hand)
-files = sorted(os.listdir(SHOTS))
+files = sorted(f for f in os.listdir(SHOTS) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')))  # bỏ tệp .chup.json đi kèm ảnh
 by_num = {f.split('-')[0]: f for f in files}
 
 # ảnh cần dùng: có trong <img> hoặc được liên kết bằng data-img
@@ -280,6 +280,28 @@ html = giao_dien.embed_fonts(html, WARN)   # font cắt theo chữ thật của 
 html = re.sub(r'<!--.*?-->', '', html, flags=re.S)
 html = '\n'.join(l.lstrip() for l in html.split('\n') if l.strip())
 
+def _dau_nguon():   # dấu nguồn (nguồn + sơ đồ JSON): bộ kiểm biết trang này dựng từ đúng nguồn hiện tại, không sửa tay
+    from pathlib import Path as _P
+    goc = next((g for g in _P(__file__).resolve().parents if (g / 'scripts' / 'kiem-bang-chung-srs.py').exists()), None)
+    if goc is None:
+        return ''
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('kbc_dau', goc / 'scripts' / 'kiem-bang-chung-srs.py')
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    cau = m.cau_chua_chung_minh(_P(SRC).parent.parent)   # phần chưa chứng minh: hiện ngay đầu báo cáo cho người đọc
+    if cau:
+        hop = ('<div class="chua-chung-minh" style="border:2px solid #b54708;background:#fffaeb;color:#93370d;'
+               'border-radius:8px;padding:8px 12px;margin:10px 0">' + _html.escape(cau) + '</div>')
+        moc = re.search(r'</h1>', html) or re.search(r'<body[^>]*>', html)
+        html2 = html[:moc.end()] + hop + html[moc.end():] if moc else hop + html
+    else:
+        html2 = html
+    return m.dau_trang(html2, m.dau_nguon(SRC))
+
+
+import html as _html
+html = _dau_nguon() or html
 io.open(OUT, 'w', encoding='utf-8', newline='').write(html)
 size = os.path.getsize(OUT)
 print('span.im:', n_img, '| images:', len(used), '| sơ đồ vẽ từ JSON:', n_diag, '| js:', n_js, '| size: %d bytes (%.1f%% of 512KiB limit)' % (size, size * 100 / LIMIT))
@@ -322,3 +344,26 @@ if ARGS.review:
             sheet.paste(t, (xx, 0)); xx += t.width + 8
         sheet.save(os.path.join(outdir, 'sheet-%02d.png' % (si // per)))
     print('review sheets:', (len(tiles) + per - 1) // per)
+
+
+# ---- kiểm bằng chứng (ảnh chụp bằng scripts/chup-thao-tac.py): khung khoanh nút trùng phần tử thật, câu trích có trên màn hình ----
+def _kiem_bang_chung():
+    from pathlib import Path as _P
+    goc = next((g for g in _P(__file__).resolve().parents if (g / 'scripts' / 'kiem-bang-chung-srs.py').exists()), None)
+    co_chup = any(_P(SHOTS).glob('*.chup.json'))
+    if goc is None or not co_chup:   # ảnh chụp kiểu cũ: không kiểm (dự án khám phá trước khi có script chụp)
+        return 0
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('kiem_bang_chung_srs', goc / 'scripts' / 'kiem-bang-chung-srs.py')
+    kbc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(kbc)
+    loi = kbc.kiem_bao_cao(SRC, SHOTS) + kbc.kiem_ngoai_srs(_P(SHOTS).parent)
+    for x in loi:
+        print('LỖI bằng chứng:', x)
+    print('Kiểm bằng chứng báo cáo: %d lỗi' % len(loi))
+    return 1 if loi else 0
+
+
+if not ARGS.review:
+    sys.exit(_kiem_bang_chung())
+

@@ -1,5 +1,5 @@
 {
-  "_huong-dan": "MẪU — đặt ô theo 'cot' (0,1,2… trái sang phải) và 'hang' (0,1,2… trên xuống). 'kieu': xam (nháp), xanh (đang xử lý), ok (thành công), loi (bị từ chối), cho (chờ/trả lại), tim. Mũi tên quay lại cột trái tự vẽ đường cong.",
+  "_huong-dan": "MẪU — đặt ô theo 'cot' (0,1,2… trái sang phải) và 'hang' (0,1,2… trên xuống). 'kieu': xam (nháp), xanh (đang xử lý), ok (thành công), loi (bị từ chối), cho (chờ/trả lại), tim. Mũi tên quay lại cột trái tự vẽ đường cong. Mỗi ý phải có \"anh\": [\"số ảnh\"] (ảnh chụp bằng chup-thao-tac.py) hoặc \"chua-thu\": true kèm ❓.",
   "loai": "trang-thai",
   "mo-ta": "Sơ đồ trạng thái",
   "trang-thai": [

@@ -1,5 +1,9 @@
 # Sơ đồ và giao diện chuẩn (dùng chung cho mọi dự án)
 
+> **Sơ đồ phải đúng điều đã thấy (máy kiểm):** Mỗi ý (vai trò, bước, trạng thái, chuyển) PHẢI có "anh": ["03"] trỏ ảnh chụp bằng scripts/chup-thao-tac.py chứng minh ý đó, hoặc "chua-thu": true kèm ❓ trong chữ. Câu trích, lệnh (POST /api/...), mã máy chủ trả, cookie, nút bấm phải đúng điều máy ghi ở chính ảnh đã trỏ; máy kiểm và báo lỗi. Ví dụ: `{"tu": "UI", "den": "API", "nhan": "POST /api/auth/login", "anh": ["04"]}`, `{"tu": "API", "den": "UI", "nhan": "401", "tra-ve": true, "anh": ["04"]}`, `{"nhan": "Sai 5 lần → khóa ❓ chưa thử", "chua-thu": true}`. Chữ ngoài các ý (tiêu đề, ghi chú chung): câu trích, lệnh, cookie phải có ở một ảnh của tính năng.
+>
+> **Chữ mô tả cũng do máy kiểm từng chữ:** mọi chữ trong sơ đồ phải là NGUYÊN một dòng chữ trên màn hình, tên nút/ô, tiêu đề trang, trạng thái ô máy đo (viền đỏ, đang trống), lệnh/mã máy chủ trả ở ảnh đã trỏ, hoặc từ nối chung trong `scripts/tu-noi-so-do.txt` (không có từ chỉ màu, vị trí; AI không được thêm từ). Mỗi ý phải có ít nhất một chữ đối chiếu được với máy ghi (chữ trên màn hình, tên nút, lệnh, mã, hoặc thao tác máy ghi ngay trước ảnh). "Không hiện X" mà ảnh có X là lỗi. Ví dụ: viết "Bấm Sign in, hiện “Enter your email address.”", không viết "Vào trang cửa hàng" khi màn hình không có chữ đó. Không có từ khẳng định (khóa, lưu, đăng nhập, hợp lệ, báo lỗi, chuyển trang): viết theo chữ màn hình, ví dụ trạng thái "Form Sign in", không viết "Chưa đăng nhập". Tên tính năng chỉ dùng ở tiêu đề, ghi chú chung.
+
 Người dùng đã chốt **một** giao diện cho báo cáo khám phá: font, màu, bố cục và ba kiểu sơ đồ. Cách giữ cho giống nhau trên mọi máy và mọi dự án:
 
 | Phần | Nằm ở đâu | Ai lo |

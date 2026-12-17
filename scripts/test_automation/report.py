@@ -192,6 +192,14 @@ def add_run(cfg, suite, build, case_results, run_by=None, run_method="Tự độ
                             "expected": k.get("expected", ""), "seen": k.get("seen", "")} for k in result.get("checks", [])],
             }
     for number, st in (status_override or {}).items():
+        # chỉ được ghi đè sang các trạng thái KHÔNG phải kết luận chạy, hoặc "Đạt kèm lỗi đã biết" có bug thật gắn kèm;
+        # Đạt / Không đạt / Đạt kèm ý phụ sai chỉ do script chạy ra
+        if st in (PASS, PASS_MINOR_FAIL, FAIL):
+            raise ValueError(f"Không được ghi đè ca {number} thành `{st}`: kết luận này chỉ do script chạy ra. Sửa script rồi chạy lại.")
+        if st == PASS_KNOWN_ISSUE:
+            gan = (bug or {}).get(number, [])
+            if not gan or not all(_find_bug_file(cfg, c) for c in gan):
+                raise ValueError(f"Ca {number} ghi `{st}` phải gắn bug đã có file (--bug \"{number}=BUG-xxx\"); chưa có bug thì để kết quả script ra.")
         results[number]["status"] = st
     for number, entries in (add_error_images or {}).items():
         results[number]["evidence_error"] += [_normalize_path(a) for a in entries]
@@ -297,6 +305,19 @@ def validate_conclusion(suite, table, results, conclusion):
             if m:
                 problems.append(f"{where} có cụm chung chung `{m.group(0)}`: thay bằng số liệu cụ thể")
                 break
+    # con số và trạng thái nêu trong kết luận phải đúng dữ liệu máy ghi (không viết theo trí nhớ)
+    status_of = {str(b.get("id", "")).upper(): results[b["number"]]["status"] for b in table if b.get("id")}
+    counts = {}
+    for b in table:
+        counts[results[b["number"]]["status"]] = counts.get(results[b["number"]]["status"], 0) + 1
+    names = "Đạt kèm lỗi đã biết|Đạt kèm ý phụ sai|Không đạt|Không kết luận|Chưa chạy|Bị chặn|Bỏ qua|Đạt"
+    for where, text in texts:
+        for code, st in re.findall(rf"\b([A-Z]+-\d+)\s*[:(]?\s*({names})\b", text):
+            if code.upper() in status_of and status_of[code.upper()] != st:
+                problems.append(f"{where} ghi {code} `{st}` nhưng kết quả máy ghi là `{status_of[code.upper()]}`")
+        for n, st in re.findall(rf"\b(\d+)\s*(?:/\s*\d+\s*)?(?:ca|case)\s+({names})\b", text):
+            if int(n) != counts.get(st, 0):
+                problems.append(f"{where} ghi {n} ca `{st}` nhưng máy đếm được {counts.get(st, 0)} ca `{st}` trong lượt này")
     # mọi ca chưa có kết quả phải được nêu đúng trạng thái trong not_tested
     listed = {}
     for item in conclusion["not_tested"]:

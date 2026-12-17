@@ -59,11 +59,11 @@ CASES = {
     "tc-005": ('{"code": "TC-005", "title": "public login form", "accounts": []}', """
     ctx.goto("/"); ctx.wait_text("Đăng nhập")
     ctx.check_main("Có ô mật khẩu", ctx.page.locator("input[type=password]").count() == 1)
-    ctx.check_main("Có chữ Đăng nhập (khung xanh)", True, mark_text="Đăng nhập")
+    ctx.check_main("Có chữ Đăng nhập (khung xanh)", "Đăng nhập" in ctx.page_text(), mark_text="Đăng nhập")
 """),
     "tc-006": ('{"code": "TC-006", "title": "main check fails", "accounts": ["P1"]}', """
     ctx.goto("/"); ctx.wait_text("Danh sách việc")
-    ctx.check_main("Điều không đúng", False)
+    ctx.check_main("Điều không đúng", "Chữ không có trên trang" in ctx.page_text())
 """),
     "tc-007": ('{"code": "TC-007", "title": "logout invalidates session", "accounts": ["P2"], "invalidates_sessions": ["P2"]}', """
     ctx.goto("/"); ctx.wait_text("Danh sách việc")
@@ -259,8 +259,8 @@ CASES = {
     ctx.check_visible("text", "Chữ không có ở đâu", "SAI 23", seconds=1)
     ctx.check_equal("SAI 24: None khác chuỗi rỗng", None, "")
     ctx.check_all("SAI 25", ["a", "b"], lambda t: t == "a")
-    ctx.check_main("SAI 26: ý tự viết", False, expected="có", seen="không")
-    ctx.check_minor("SAI 27: ý phụ tự viết", False, expected="có", seen="không")
+    ctx.check_main("SAI 26: ý tự viết", ctx.has_text("Không có chữ này", 1), expected="có", seen="không")
+    ctx.check_minor("SAI 27: ý phụ tự viết", ctx.has_text("Không có chữ này", 1), expected="có", seen="không")
 """),
     "tc-018": ('{"code": "TC-018", "title": "ambiguous click gives no verdict", "accounts": []}', """
     ctx.goto("/lab"); ctx.wait_text("Phòng thử")
@@ -843,6 +843,29 @@ def main():
         check("run banner names project and address", "demo" in config.load("demo").banner() and "127.0.0.1" in config.load("demo").banner())
         video_html = bug_page._images_in_line("- Video: evidence/demo/chay-test/video/khong-co-tren-may-nay.webm", str(project))
         check("bug page embeds a video even when the file is not on this machine", "<video" in video_html, video_html[:80])
+        # chặn kết luận không có cơ sở
+        check("constant check is found", results.constant_checks('ctx.check_main("a", True)\nctx.check_main("b", x or True)\nctx.check_main("c", x == 1)') == [1, 2])
+        fake = results.CaseResult(case_id="x/tc-1")
+        fake.checks.append(results.Check("main", "Bước 2: hiện “Enter your email address.”", True, "", [], "", ""))
+        fake.compute_verdict()
+        results.guard_verdict(fake, "ctx.check_text('Enter your email address.')", "Hiện `Enter your email address.` và `Enter your password.`")
+        check("pass without checking an expected text gives no verdict", fake.verdict == results.NO_VERDICT and "Enter your password." in fake.reason, fake.reason)
+        fake2 = results.CaseResult(case_id="x/tc-2")
+        fake2.checks.append(results.Check("main", "ok", True, "", [], "", ""))
+        fake2.compute_verdict()
+        results.guard_verdict(fake2, "ctx.check_main('ok', True)", "")
+        check("constant check gives no verdict", fake2.verdict == results.NO_VERDICT, fake2.reason)
+        try:
+            report.add_run(cfg, "smoke", "9.9.8", [], status_override={"1": "Đạt"}, conclusion=smoke_conclusion)
+            refused = False
+        except ValueError:
+            refused = True
+        check("overriding a case to Đạt by hand is refused", refused)
+        bad = report.validate_conclusion("x", [{"number": "1", "id": "TC-001"}, {"number": "2", "id": "TC-002"}],
+                                         {"1": {"status": "Không đạt"}, "2": {"status": "Đạt"}},
+                                         {"headline": "TC-001 Đạt và 2 ca Đạt trong lượt chạy build thử nghiệm này.", "passed": [],
+                                          "not_tested": [], "risks": [], "suggestion": "Nhận build sau khi Dev xác nhận lại."})
+        check("conclusion numbers must match recorded results", sum("máy" in x for x in bad) == 2, str(bad))
     finally:
         server.shutdown()
         shutil.rmtree(root, ignore_errors=True)

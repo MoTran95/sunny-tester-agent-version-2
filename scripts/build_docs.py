@@ -35,6 +35,16 @@ def main():
         if args.all and not names:   # chưa có dự án nào (bộ lõi mới xuất): vẫn sinh trang dùng chung docs/, srs/, testing/
             names = [None]
         total_changed, total_skipped = [], []
+        if not args.check:   # báo cáo khám phá không còn khớp nguồn (nguồn hoặc sơ đồ đã đổi): máy dựng lại
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("kbc", config.ROOT / "scripts" / "kiem-bang-chung-srs.py")
+            if spec and (config.ROOT / "scripts" / "kiem-bang-chung-srs.py").exists():
+                kbc = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(kbc)
+                for tm in sorted(config.ROOT.glob("evidence/*/features/*")):
+                    for ten in kbc.dung_lai_bao_cao(tm):
+                        print(f"  {ten}" if ten.startswith("LỖI") else
+                              f"  dựng lại báo cáo khám phá {tm.relative_to(config.ROOT).as_posix()}/{ten} (nguồn đã đổi)")
         for project in names:
             changed, skipped = docs_pages.sync(project, write=not args.check)
             total_changed += changed

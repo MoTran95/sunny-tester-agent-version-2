@@ -5,10 +5,12 @@ Mục tiêu: **khám phá đủ để SRS không phải "bỏ ngõ"**. Chỉ b�
 ## 1. Ba loại bằng chứng (ghi rõ loại trong SRS)
 | Loại | Lấy bằng cách | Lưu ý |
 |---|---|---|
-| **Ảnh** | `computer screenshot` rồi copy từ thư mục kết quả công cụ sang `evidence/<hệ thống>/features/<feature>/screenshots/` | Đặt tên `NN-<tài-khoản>-<mô-tả-ngắn>.jpg` (NN hai chữ số tăng dần). Chụp **trước và sau** khi bấm nút quan trọng |
-| **Quan sát bằng công cụ** | Mã trạng thái lệnh gọi mạng (`read_network_requests`), thuộc tính ô nhập/form (`javascript_tool` đọc DOM), **tên** khóa trong `localStorage` | Không có ảnh → SRS ghi "không có ảnh" và chỉ cách mở lại bằng F12 |
+| **Ảnh** | **Chỉ** bằng `python -X utf8 scripts/chup-thao-tac.py <tệp-bước.json> --tinh-nang <feature>` (tệp bước JSON để ngoài repo: mở, điền, bấm, chụp). Script tự lưu `NN-…jpg` vào `evidence/<hệ thống>/features/<feature>/screenshots/` kèm `.chup.json` (chữ đang hiện, bong bóng lỗi trình duyệt thật, lệnh gửi, sha256). Ảnh chụp bằng công cụ của app không làm bằng chứng | Chụp **trước và sau** khi bấm nút quan trọng (bước `bam` tự chụp sau khi bấm). Câu thông báo ghi vào SRS phải có nguyên văn trong `.chup.json` |
+| **Quan sát bằng công cụ** | Mã trạng thái lệnh gọi mạng (`read_network_requests`), thuộc tính ô nhập/form (`javascript_tool` đọc DOM), **tên** khóa trong `localStorage` | Không có ảnh → SRS ghi "không có ảnh" và chỉ cách mở lại bằng F12. Thuộc tính ô nhập (`required`, `type`, `validationMessage`, `placeholder`) **không phải chữ hiện trên màn hình**: dùng để biết quy tắc, còn câu báo lỗi phải lấy từ chữ hiện sau khi bấm thật |
 | **Tệp giao diện** | `fetch` tệp JavaScript công khai của trang rồi tìm chuỗi thông báo (ví dụ `auth.locked`, `invalidCredentials`) | Cho **toàn bộ câu thông báo hai ngôn ngữ** mà không phải kích hoạt lỗi. Nhưng là suy ra từ mã, **chưa phải hành vi thấy trên màn hình** — ghi rõ như vậy; tên tệp có hash đổi theo bản |
 | Báo cáo cũ | Tham chiếu lượt khám phá trước | Ghi tệp nguồn |
+
+**Bẫy đã gặp:** form có `novalidate` thì trình duyệt không hiện bong bóng "Please fill out this field.", nhưng thuộc tính `validationMessage` của ô vẫn trả câu đó; trang tự hiện câu khác. Ghi câu đọc từ thuộc tính là ghi điều không ai nhìn thấy. `kiem-bang-chung-srs.py` (trong `check-srs.py`) bắt lỗi này.
 
 ## 2. Kỹ thuật đã dùng được
 - **Trước mỗi lần bấm có rủi ro**: ghi số lệnh gọi mạng hiện tại; **sau** bấm đọc lại. Nếu số không tăng thì lần bấm **không gửi đi** (từng gặp: khung lỗi biến mất làm nút lệch chỗ, click trượt). Chờ ≥3–4 giây giữa các lần.
