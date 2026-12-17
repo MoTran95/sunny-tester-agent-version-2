@@ -179,10 +179,9 @@ class Context(WebActions, ApiActions):
             password = _vary_password(password, variant)
         page = self.page_for(page_key)
         cfg = self.cfg
-        id_input = page.get_by_label(re.compile("|".join(re.escape(x) for x in cfg.id_labels), re.I)).first
-        password_input = page.locator("input[type=password]").first
-        id_input.fill(username)
-        password_input.fill(password)
+        id_input, password_input = session.fill_login_form(page, cfg, username, password)
+        if not session.form_still_filled(id_input, password_input, username, password):
+            raise PreconditionNotMet("Trang tự xóa chữ vừa điền vào form đăng nhập hai lần liền; chưa gửi, không tính là lần sai")
         button = page.get_by_role("button", name=re.compile("^(" + "|".join(re.escape(x) for x in cfg.button_labels) + ")$", re.I)).first
 
         def is_login_request(r):

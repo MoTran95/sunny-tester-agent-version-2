@@ -134,6 +134,19 @@ document.getElementById('t2').onclick = () => { document.getElementById('t1').se
 load();
 </script>"""
 
+# Form đăng nhập hiện sẵn; trang tự hỏi /api/me, nghe "chưa đăng nhập" thì 300 ms sau dọn ô mật khẩu (như nhiều trang thật).
+# ?always: dọn ô mật khẩu mỗi lần có chữ gõ vào (để thử nhánh thư viện dừng, không gửi).
+RESET_PAGE = """<!doctype html><meta charset=utf-8><title>Reset</title>
+<form id=f><label>Tên đăng nhập *<input name=u></label><label>Mật khẩu *<input type=password name=p id=p></label><button type=submit>Đăng nhập</button></form>
+<script>
+const f = document.getElementById('f'), p = document.getElementById('p');
+if (location.search.includes('always')) p.addEventListener('input', () => { p.value = ''; });
+fetch('/api/me').then(r => { if (r.status !== 200) setTimeout(() => { p.value = ''; }, 300); });
+f.onsubmit = async (e) => { e.preventDefault(); if (!p.value) return;
+  const r = await fetch('/api/auth/sign-in', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({employeeId: f.u.value, password: p.value})});
+  if (r.status === 200) location.href = '/'; };
+</script>"""
+
 FRAME_PAGE = """<!doctype html><meta charset=utf-8><label>Số thẻ thử <input id=c></label><button id=pay>Thanh toán</button><p id=r></p>
 <script>document.getElementById('pay').onclick = () => document.getElementById('r').textContent = 'Đã nhận ' + document.getElementById('c').value.length + ' số';</script>"""
 
@@ -193,6 +206,8 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write("id,name\n1,Bút bi\n".encode("utf-8"))
         elif self.path.startswith("/lab"):
             self._send(200, LAB_PAGE.encode("utf-8"), "text/html; charset=utf-8")
+        elif self.path.startswith("/reset-form"):
+            self._send(200, RESET_PAGE.encode("utf-8"), "text/html; charset=utf-8")
         elif self.path.startswith("/frame"):
             self._send(200, FRAME_PAGE.encode("utf-8"), "text/html; charset=utf-8")
         elif self.path.startswith("/api/items"):

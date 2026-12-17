@@ -61,13 +61,40 @@ def session_status(browser, cfg, account):
         context.close()
 
 
-def login_once(page, cfg, username, password):
-    """Điền form và bấm Đăng nhập ĐÚNG MỘT LẦN. Trả về (thanh_cong, mo_ta)."""
+def fill_login_form(page, cfg, username, password):
+    """Điền ô tên đăng nhập và ô mật khẩu, chưa bấm gì. Trả (ô tên, ô mật khẩu).
+    Chờ trang yên mạng trước khi điền (tối đa 5 giây): nhiều trang mở ra tự hỏi máy chủ "đã đăng nhập chưa",
+    nghe "chưa" thì dọn form, xóa mất chữ vừa điền."""
+    try:
+        page.wait_for_load_state("networkidle", timeout=5_000)
+    except Exception:  # noqa: BLE001  (trang gọi mạng liên tục thì không bao giờ yên: điền luôn, bước kiểm sau vẫn bắt)
+        pass
     password_input = page.locator("input[type=password]").first
     password_input.wait_for(state="visible", timeout=MAX_WAIT_MS)
     id_input = page.get_by_label(re.compile("|".join(re.escape(x) for x in cfg.id_labels), re.I)).first
     id_input.fill(username)
     password_input.fill(password)
+    return id_input, password_input
+
+
+def form_still_filled(id_input, password_input, username, password):
+    """Ngay trước khi bấm: chữ vừa điền còn trong ô không (trang có thể dọn form sau khi điền). Bị xóa thì điền lại
+    MỘT lần; vẫn bị xóa thì trả False để người gọi dừng, không gửi. Điền lại không phải một lần đăng nhập.
+    Ô tên chỉ so có chữ / trống, vì ô email của trình duyệt tự bỏ khoảng trắng đầu cuối."""
+    for attempt in range(2):
+        if password_input.input_value() == password and bool(id_input.input_value()) == bool(username):
+            return True
+        if attempt == 0:
+            id_input.fill(username)
+            password_input.fill(password)
+    return False
+
+
+def login_once(page, cfg, username, password):
+    """Điền form và bấm Đăng nhập ĐÚNG MỘT LẦN. Trả về (thanh_cong, mo_ta)."""
+    id_input, password_input = fill_login_form(page, cfg, username, password)
+    if not form_still_filled(id_input, password_input, username, password):
+        return False, "trang tự xóa chữ vừa điền vào form đăng nhập hai lần liền; chưa bấm Đăng nhập, không tính là lần sai"
 
     button = page.get_by_role(
         "button", name=re.compile("^(" + "|".join(re.escape(x) for x in cfg.button_labels) + ")$", re.I)

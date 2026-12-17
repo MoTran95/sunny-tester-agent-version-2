@@ -312,6 +312,25 @@ def main():
             for account in ("P1", "P2"):
                 exit_code, _, _ = session.login(p, cfg, account, headless=True)
                 check(f"login {account}", exit_code == 0 and session.session_file(cfg, account).exists())
+            # Trang tự dọn form sau khi hỏi /api/me: thư viện phải chờ trang yên, điền lại nếu bị xóa, không gửi form trống
+            browser = session.launch_browser(p, True)
+            username, password = cfg.get_credentials("P1")
+            page = browser.new_context().new_page()
+            page.goto(base_url + "/reset-form", wait_until="domcontentloaded")
+            check("login after the page clears the form on load", session.login_once(page, cfg, username, password) == (True, "200"))
+            page = browser.new_context().new_page()
+            page.goto(base_url + "/reset-form", wait_until="domcontentloaded")
+            id_input, password_input = session.fill_login_form(page, cfg, username, password)
+            page.evaluate("document.getElementById('p').value = ''")
+            check("form cleared after filling is filled again once", session.form_still_filled(id_input, password_input, username, password)
+                  and password_input.input_value() == password)
+            page = browser.new_context().new_page()
+            posts = []
+            page.on("request", lambda r: r.method == "POST" and posts.append(r.url))
+            page.goto(base_url + "/reset-form?always", wait_until="domcontentloaded")
+            ok, desc = session.login_once(page, cfg, username, password)
+            check("form that keeps clearing: stop, nothing sent, not a wrong attempt", not ok and "không tính là lần sai" in desc and not posts, desc)
+            browser.close()
 
         print("2b. Explore page (read-only)")
         from test_automation import explore
