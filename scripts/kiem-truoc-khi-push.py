@@ -10,7 +10,8 @@ Kiểm bản đã commit (HEAD), không kiểm thay đổi chưa commit: lệnh 
 rồi làm mọi việc trong đó, nên dữ liệu dự án thật và file đang sửa dở (kể cả của phiên khác) không bị đụng.
 
 1. Lệnh kiểm tự động: tên cũ (tra-ten-cu --kiem), bộ nhớ và trang HTML (kiem-tra-bo-nho), lẫn dự án (kiem-tra-lan-du-an),
-   selftest thư viện chạy test (run_selftest), mọi scripts/selftest/test_*.py đã commit.
+   selftest thư viện chạy test (run_selftest), quy tắc trên mọi tệp (hook-kiem --kiem-toan-bo: script test, SRS, sơ đồ,
+   bằng chứng), mọi scripts/selftest/test_*.py đã commit. GitHub chạy đúng lệnh này mỗi lần push (.github/workflows/kiem-tra.yml).
 2. Smoke thật trên địa chỉ trong auto-config.json của dự án (mặc định đọc .du-an-hien-tai):
    - bản tiếng Việt: dự án như đang commit; đăng nhập các tài khoản smoke cần, chạy --smoke, ghi lượt, sinh trang;
    - bản tiếng Anh: thay thư mục dự án bằng bộ mẫu `evidence/<dự-án>/_src/kiem-truoc-khi-push/en/` (nếu có), chạy như trên,
@@ -49,6 +50,7 @@ def venv_python():
 
 PY = venv_python()
 ENV = dict(os.environ, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
+ENV["KIEM_BAN_SAO_HEAD"] = "1"   # bản sao HEAD (git archive, không phải bản git): bộ kiểm bỏ phần so với GitHub
 RESULTS = []  # (tên mục, đạt?, ghi chú, giây)
 
 
@@ -96,6 +98,8 @@ def static_checks(copy):
     step("Không lẫn thông tin giữa các dự án", [PY, "-X", "utf8", "scripts/kiem-tra-lan-du-an.py"], copy, note_from=last_line(r"\S"))
     step("Selftest thư viện chạy test", [PY, "-X", "utf8", "scripts/selftest/run_selftest.py"], copy,
          ok_test=lambda c, o: c == 0 and "RESULT: ALL OK" in o, note_from=last_line(r"RESULT"))
+    step("Quy tắc: script test, SRS, sơ đồ, bằng chứng (mọi tệp)", [PY, "-X", "utf8", "scripts/hook-kiem.py", "--kiem-toan-bo"], copy,
+         note_from=last_line(r"Kết quả"))
     for t in sorted((copy / "scripts" / "selftest").glob("test_*.py")):
         step(f"Test {t.name}", [PY, "-X", "utf8", f"scripts/selftest/{t.name}"], copy, note_from=last_line(r"\S"))
 

@@ -19,7 +19,7 @@ Trong `<figure class="shot" style="--W:<rộng gốc>;--H:<cao gốc>">` (px c�
 <i class="mk neg" data-n="2" style="--x:19;--y:158;--w:235;--h:35"></i>   <!-- cam đứt: không có -->
 ```
 
-- Toạ độ `x,y` = góc trên trái, `w,h` = kích thước, **đơn vị px ảnh gốc**. **Lấy từ `"vi_tri"` trong `<ảnh>.chup.json`** (phần tử có `ten` đúng ô/nút được nói tới), không đo tay, không đoán. `build-embed.py` báo **LỖI** khi một khung không trùng phần tử thật nào (độ trùng < 0.4), và khi câu trích dạng thông báo trong báo cáo hay nhật ký không có trên màn hình ở ảnh nào; chưa 0 lỗi thì báo cáo chưa xong. Ảnh chụp kiểu cũ (không có `.chup.json`) thì không kiểm.
+- Toạ độ `x,y` = góc trên trái, `w,h` = kích thước, **đơn vị px ảnh gốc**. **Lấy từ `"vi_tri"` trong `<ảnh>.chup.json`** (phần tử có `ten` đúng ô/nút được nói tới), không đo tay, không đoán. `build-embed.py` báo **LỖI** khi một khung không trùng phần tử thật nào (độ trùng < 0.4), và khi câu trích dạng thông báo trong báo cáo hay nhật ký không có trên màn hình ở ảnh nào; chưa 0 lỗi thì báo cáo chưa xong. Ảnh không có `.chup.json` (chụp tay, chụp kiểu cũ) là LỖI: `build-embed.py` không ghi trang; chụp lại bằng `scripts/chup-thao-tac.py`.
 - Đặt khung **ôm sát đúng ô được nói tới**, không phủ sang ô bên cạnh (lỗi từng gặp: khung ghi nhãn của ô này nằm đè lên ô bên cạnh). Mỗi số trong legend phải khớp một khung.
 - Script tự: nới khung vài px (viền vẽ bằng `outline`, không che chữ), **chọn vị trí số thứ tự** ít đè chữ nhất (đo độ “rối” của ảnh gốc), tránh đè khung/số khác, thu nhỏ độ nới khi hai khung chạm nhau. Không cần (và không nên) tự đặt vị trí số.
 - Nhiều khung cùng một số được (vd thanh trên + menu); số đánh theo thứ tự đọc.

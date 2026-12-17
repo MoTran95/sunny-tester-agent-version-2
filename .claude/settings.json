@@ -23,8 +23,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -X utf8 \"$CLAUDE_PROJECT_DIR/scripts/hook-kiem.py\"",
-            "timeout": 120
+            "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/hook-kiem.sh\"",
+            "timeout": 120,
+            "onFailure": "block"
           }
         ]
       }
@@ -35,8 +36,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -X utf8 \"$CLAUDE_PROJECT_DIR/scripts/hook-kiem.py\"",
-            "timeout": 120
+            "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/hook-kiem.sh\"",
+            "timeout": 120,
+            "onFailure": "block"
           }
         ]
       }
@@ -46,7 +48,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -X utf8 \"$CLAUDE_PROJECT_DIR/scripts/hook-kiem.py\"",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/scripts/hook-kiem.sh\"",
             "timeout": 120
           }
         ]

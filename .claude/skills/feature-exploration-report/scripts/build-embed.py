@@ -18,6 +18,12 @@ Quy ước ảnh: tên file bắt đầu bằng số thứ tự 2 chữ số, vd
 Sửa nội dung ở file nguồn rồi chạy lại; đừng sửa file đã build.
 """
 import argparse, base64, io, os, re, sys
+from pathlib import Path as _Goc
+_g = next((g for g in _Goc(__file__).resolve().parents if (g / 'scripts' / '_venv.py').exists()), None)
+if _g:   # máy chưa có Pillow ở Python đang chạy: chạy lại bằng .venv của repo (máy mới, hook gọi bằng Python hệ thống)
+    sys.path.insert(0, str(_g / 'scripts'))
+    import _venv
+    _venv.ensure_module('PIL', 'Pillow (dựng ảnh báo cáo)')
 from PIL import Image
 
 ap = argparse.ArgumentParser()
@@ -70,10 +76,11 @@ def diag_sub(m):
 html, n_diag = re.subn(r'<div class="diag" data-so-do="([^"]+)">.*?</div>', diag_sub, html, flags=re.S)
 WARN += ['sơ đồ: ' + w for w in VSD.WARNINGS]
 n_hand = len(re.findall(r'<svg (?![^>]*data-ve-boi)[^>]*viewBox', html))
-if n_hand:
-    WARN.append('%d sơ đồ SVG vẽ tay (không qua ve-so-do.py) — nên chuyển sang data-so-do để giữ đúng mẫu' % n_hand)
 files = sorted(f for f in os.listdir(SHOTS) if f.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')))  # bỏ tệp .chup.json đi kèm ảnh
 by_num = {f.split('-')[0]: f for f in files}
+_trung = sorted({f.split('-')[0] for f in files if sum(g.split('-')[0] == f.split('-')[0] for g in files) > 1})
+if _trung:   # hai ảnh cùng số thì sơ đồ trỏ "anh": ["03"] không biết là ảnh nào
+    sys.exit('LỖI: nhiều ảnh cùng số ' + ', '.join(_trung) + ': mỗi ảnh một số riêng (chup-thao-tac.py tự đánh số)')
 
 # ảnh cần dùng: có trong <img> hoặc được liên kết bằng data-img
 used = set(re.findall(r'<img src="' + re.escape(REL) + r'/([^"]+)"', html))
@@ -300,8 +307,38 @@ def _dau_nguon():   # dấu nguồn (nguồn + sơ đồ JSON): bộ kiểm bi�
     return m.dau_trang(html2, m.dau_nguon(SRC))
 
 
+# ---- kiểm bằng chứng (ảnh chụp bằng scripts/chup-thao-tac.py): khung khoanh nút trùng phần tử thật, câu trích có trên màn hình ----
+def _kiem_bang_chung():
+    from pathlib import Path as _P
+    goc = next((g for g in _P(__file__).resolve().parents if (g / 'scripts' / 'kiem-bang-chung-srs.py').exists()), None)
+    if goc is None:
+        print('LỖI bằng chứng: không thấy scripts/kiem-bang-chung-srs.py (bộ kiểm) trong repo')
+        return 1
+    if n_hand:
+        print('LỖI bằng chứng: %d sơ đồ SVG vẽ tay: sơ đồ phải vẽ bằng ve-so-do.py từ JSON (data-so-do) để bộ kiểm đối chiếu '
+              'được từng ý với ảnh chụp' % n_hand)
+        return 1
+    if not any(_P(SHOTS).glob('*.chup.json')):   # không có ảnh máy chụp thì không có gì chứng minh sơ đồ, chữ trong báo cáo
+        print('LỖI bằng chứng: thư mục ảnh không có tệp .chup.json: ảnh phải chụp bằng scripts/chup-thao-tac.py '
+              '(lưu ảnh + chữ đang hiện); chụp lại rồi dựng lại báo cáo')
+        return 1
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('kiem_bang_chung_srs', goc / 'scripts' / 'kiem-bang-chung-srs.py')
+    kbc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(kbc)
+    # check_built_page=False: lần dựng này chính là việc làm trang khớp nguồn, nên không đòi trang đã khớp trước khi dựng
+    loi = kbc.kiem_bao_cao(SRC, SHOTS) + kbc.kiem_ngoai_srs(_P(SHOTS).parent, check_built_page=False)
+    for x in loi:
+        print('LỖI bằng chứng:', x)
+    print('Kiểm bằng chứng báo cáo: %d lỗi' % len(loi))
+    return 1 if loi else 0
+
+
 import html as _html
 html = _dau_nguon() or html
+if _kiem_bang_chung():   # kiểm TRƯỚC khi ghi: bằng chứng sai thì không ra trang báo cáo (trang cũ, nếu có, bị báo là không khớp nguồn)
+    print('Không ghi', OUT, ': sửa hết LỖI bằng chứng ở trên rồi dựng lại.')
+    sys.exit(1)
 io.open(OUT, 'w', encoding='utf-8', newline='').write(html)
 size = os.path.getsize(OUT)
 print('span.im:', n_img, '| images:', len(used), '| sơ đồ vẽ từ JSON:', n_diag, '| js:', n_js, '| size: %d bytes (%.1f%% of 512KiB limit)' % (size, size * 100 / LIMIT))
@@ -344,26 +381,3 @@ if ARGS.review:
             sheet.paste(t, (xx, 0)); xx += t.width + 8
         sheet.save(os.path.join(outdir, 'sheet-%02d.png' % (si // per)))
     print('review sheets:', (len(tiles) + per - 1) // per)
-
-
-# ---- kiểm bằng chứng (ảnh chụp bằng scripts/chup-thao-tac.py): khung khoanh nút trùng phần tử thật, câu trích có trên màn hình ----
-def _kiem_bang_chung():
-    from pathlib import Path as _P
-    goc = next((g for g in _P(__file__).resolve().parents if (g / 'scripts' / 'kiem-bang-chung-srs.py').exists()), None)
-    co_chup = any(_P(SHOTS).glob('*.chup.json'))
-    if goc is None or not co_chup:   # ảnh chụp kiểu cũ: không kiểm (dự án khám phá trước khi có script chụp)
-        return 0
-    import importlib.util
-    spec = importlib.util.spec_from_file_location('kiem_bang_chung_srs', goc / 'scripts' / 'kiem-bang-chung-srs.py')
-    kbc = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(kbc)
-    loi = kbc.kiem_bao_cao(SRC, SHOTS) + kbc.kiem_ngoai_srs(_P(SHOTS).parent)
-    for x in loi:
-        print('LỖI bằng chứng:', x)
-    print('Kiểm bằng chứng báo cáo: %d lỗi' % len(loi))
-    return 1 if loi else 0
-
-
-if not ARGS.review:
-    sys.exit(_kiem_bang_chung())
-

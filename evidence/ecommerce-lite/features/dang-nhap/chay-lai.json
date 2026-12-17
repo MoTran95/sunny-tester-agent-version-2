@@ -1,0 +1,74 @@
+{
+ "LOGIN-S01-AC01": {
+  "thoi_gian": "2026-12-17T13:07:17+07:00",
+  "khop": true,
+  "khac": [],
+  "dau_vet": "b2f1cf0de9cc1956f3d2fa287f5a5bb3fe55c1d8ae257f5507369b0d8a0ae539"
+ },
+ "LOGIN-S01-AC02": {
+  "thoi_gian": "2026-12-17T13:07:22+07:00",
+  "khop": true,
+  "khac": [],
+  "dau_vet": "649439026ab5fc7f42b021da6a093d2e85863323f31bc15a16d50d5211264924"
+ },
+ "LOGIN-S01-AC03": {
+  "thoi_gian": "2026-12-17T13:07:29+07:00",
+  "khop": true,
+  "khac": [],
+  "dau_vet": "faca225e25e2e2890187aa45f9ae5a5f0686e13843b25edea704a891712c4629"
+ },
+ "LOGIN-S01-AC04": {
+  "thoi_gian": "2026-12-17T13:07:35+07:00",
+  "khop": true,
+  "khac": [],
+  "dau_vet": "950fdb9747b347d3e7f8e25a033e3b7b7c3f5b0a88b42a5ad4776db9bd18bd29"
+ },
+ "LOGIN-S01-AC08": {
+  "thoi_gian": "2026-12-17T13:07:42+07:00",
+  "khop": true,
+  "khac": [],
+  "dau_vet": "06aaf30ce0bf554744013ae6eafc98cd5e21101cac128954c2d4c9c1e220dfbf"
+ },
+ "LOGIN-S01-AC09": {
+  "thoi_gian": "2026-12-17T13:07:49+07:00",
+  "khop": true,
+  "khac": [],
+  "dau_vet": "11af600b60c7ea78358bfb12d361e0f19cd6b0503e9f6eb2f1ef0c11915c3cb3"
+ },
+ "LOGIN-S01-AC11": {
+  "thoi_gian": "2026-12-17T13:07:57+07:00",
+  "khop": true,
+  "khac": [],
+  "dau_vet": "2e28539bd25154b65f8942029e4f51388a0af0c6361865bcc3cd04682c3e8ae7"
+ },
+ "LOGIN-S02-AC02": {
+  "thoi_gian": "2026-12-17T13:08:06+07:00",
+  "khop": true,
+  "khac": [],
+  "dau_vet": "b0b31d9323e4d89239262c69b80cda3d27e0d6c3ebf20c31177e1a3b061d2572"
+ },
+ "LOGIN-S03-AC01": {
+  "thoi_gian": "2026-12-17T13:08:16+07:00",
+  "khop": true,
+  "khac": [],
+  "dau_vet": "562e8b85a509ba330cf96e4ec19123b18a4fa16b8ceef2a483d9a921e69c697e"
+ },
+ "LOGIN-S03-AC02": {
+  "thoi_gian": "2026-12-17T13:08:23+07:00",
+  "khop": true,
+  "khac": [],
+  "dau_vet": "1bd62257e42fd719ac5c6bde6b17e61fe3418f865e79172e27552ed18ec90434"
+ },
+ "LOGIN-S03-AC03": {
+  "thoi_gian": "2026-12-17T13:08:32+07:00",
+  "khop": true,
+  "khac": [],
+  "dau_vet": "bd1d75773220ea8f4961222c244f5f309b74b662cda2b64774729b1b3d4eede1"
+ },
+ "LOGIN-S02-AC01": {
+  "thoi_gian": "2026-12-17T13:09:00+07:00",
+  "khop": true,
+  "khac": [],
+  "dau_vet": "79fbb929513f7b962d2d5ee486e8a299afc46917d0001dc6c34e4afa2d432651"
+ }
+}

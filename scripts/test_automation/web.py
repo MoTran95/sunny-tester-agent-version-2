@@ -204,7 +204,7 @@ class WebActions:
 
     def field(self, label, *, exact=False, seconds=10, account=None):
         """Tìm ô nhập (ô chữ, ô chọn, ô số, ô tìm kiếm) theo nhãn, chữ gợi ý (placeholder) hoặc tên đọc được; trả Locator. Khớp nhiều ô → Không kết luận.
-        Ví dụ: `ctx.field("Email").fill("a@b.test")`"""
+        Script test không gọi thẳng hàm của Locator: dùng `ctx.fill("Email", …)`, `ctx.field_type(…)`… (lệnh đối chiếu chặn)."""
         root = self._root(account)
         cands = [root.get_by_label(label, exact=exact), root.get_by_placeholder(label, exact=exact)]
         cands += [root.get_by_role(role, name=label, exact=exact) for role in _FIELD_ROLES]
@@ -212,14 +212,14 @@ class WebActions:
 
     def button(self, name, *, exact=False, seconds=10, account=None):
         """Tìm nút (hoặc liên kết, tab, mục menu, ô chọn) đang hiện theo tên; nút trùng tên đang ẩn bị bỏ qua; nhiều nút cùng tên → Không kết luận. Trả Locator.
-        Ví dụ: `ctx.button("Sign out").click()`"""
+        Script test không gọi thẳng hàm của Locator: dùng `ctx.click("Sign out")`, `ctx.button_text(…)` (lệnh đối chiếu chặn)."""
         root = self._root(account)
         cands = [root.get_by_role(role, name=name, exact=exact) for role in _CLICK_ROLES]
         return self._find(cands, f"nút '{name}'", seconds)
 
     def element(self, text, *, exact=False, seconds=10, account=None):
         """Tìm một phần tử đang hiện có chữ `text` (khi không phải ô nhập hay nút). Trả Locator.
-        Ví dụ: `ctx.element("Đơn hàng SUN-1049").inner_text()`"""
+        Script test không gọi thẳng hàm của Locator: dùng `ctx.check_text`, `ctx.wait_text` (lệnh đối chiếu chặn)."""
         return self._find([self._root(account).get_by_text(text, exact=exact)], f"chữ '{text}'", seconds)
 
     def row(self, text, *, seconds=10, account=None):
@@ -626,6 +626,29 @@ class WebActions:
         self._settle(account)
         return self.field(label, seconds=seconds, account=account).get_attribute(name)
 
+    def field_style(self, label, prop, *, seconds=10, account=None):
+        """Giá trị CSS đang áp lên ô sau khi trang xử lý xong (màu viền, màu nền…), dạng trình duyệt trả: 'rgb(220, 38, 38)'.
+        Ví dụ: `ctx.field_style("Email", "border-top-color")`"""
+        self._settle(account)
+        return self.field(label, seconds=seconds, account=account).evaluate("(e, p) => getComputedStyle(e).getPropertyValue(p)", prop)
+
+    def button_text(self, name, *, exact=False, seconds=10, account=None):
+        """Chữ đang hiện trên nút (tìm theo tên đọc được), sau khi trang xử lý xong. Dùng khi chữ trên nút khác tên đọc được,
+        ví dụ nút tên "Show password" hiện chữ "Show". Ví dụ: `ctx.button_text("Hide password") == "Hide"`"""
+        self._settle(account)
+        return self.button(name, exact=exact, seconds=seconds, account=account).inner_text().strip()
+
+    def viewport_size(self, account=None):
+        """Kích thước khung nhìn đang dùng, ví dụ {"width": 375, "height": 812} sau `ctx.set_viewport("mobile")`."""
+        return self._pg(account).viewport_size
+
+    def bring_to_front(self, account=None):
+        """Đưa tab về phía trước (như bấm vào tab đó), rồi đợi trang xử lý xong. Không ghi `account` là tab chính của ca.
+        Ví dụ: `ctx.bring_to_front()` sau khi làm việc ở `tab2 = ctx.new_tab("/")`"""
+        page = self._pg(account)
+        page.bring_to_front()
+        self.wait_settled(account=account)
+
     def field_error(self, label, *, seconds=10, account=None):
         """Chữ báo lỗi gắn với ô (dòng lỗi dưới ô); '' khi có chỗ báo lỗi nhưng đang trống; None khi không xác định được chỗ báo lỗi của ô. Dùng `check_field_error` để kiểm.
         Ví dụ: `ctx.field_error("Email")`"""
@@ -740,7 +763,9 @@ class WebActions:
 
     def check_text(self, text, step="", *, main=True, absent=False, match=None, seconds=5, title=None, error_note=None, account=None,
                    brief=False):
-        """Kiểm chữ `text` CÓ hiện (phân biệt hoa thường) hoặc `absent=True`: KHÔNG còn hiện (không phân biệt hoa thường); tự đặt tên ý, khoanh chữ, câu lỗi. `match`: xem `has_text`. Trả True/False.
+        """Kiểm chữ `text` CÓ hiện (phân biệt hoa thường); tự đặt tên ý, khoanh chữ, câu lỗi. `match`: xem `has_text`. Trả True/False.
+        Không kiểm "KHÔNG hiện" (người dùng chốt 2026-12-17): `absent=True` ra Không kết luận; đổi sang điều CÓ hiện thay thế,
+        không có thì `ctx.check_manual(...)`.
         Chữ đã hiện sau thao tác rồi tự ẩn trước lúc kiểm: `brief=True` (thông báo chớp nhanh, toast) thì tính là đã hiện;
         không ghi `brief` thì Không kết luận (không biết chữ đó phải hiện lâu hay chỉ chốc lát).
         Ví dụ: `ctx.check_text("Email or password is incorrect.", "Bước 5")`, `ctx.check_text("Đã lưu", "Bước 4", brief=True)`"""
@@ -748,35 +773,35 @@ class WebActions:
         where = _where(step)
         note = ""
         if absent:
-            ok = self.wait_text_gone(text, seconds, match=match or "loose", account=account)
-            title = title or f"{prefix}không còn hiện “{text}”"
-            error_note = error_note if error_note is not None else f"{where}vẫn hiện “{text}”, đáng ra không có."
-            expected = f"không hiện “{text}”"
-            if not ok:
-                seen = f"vẫn hiện “{text}” sau {seconds} giây"
-            elif self._confirmed_now(account):
-                seen = (f"không thấy “{text}”; đã đợi trang xử lý xong việc do thao tác gây ra, và trước đó đã thấy dấu hiệu "
-                        "trang phản hồi thao tác này")
-            else:
-                seen = (f"không thấy “{text}” sau khi trang xử lý xong việc do thao tác gây ra; CHƯA có dấu hiệu nào (chữ hiện, "
-                        "địa chỉ đổi) xác nhận trang đã phản hồi thao tác vừa rồi: nếu trang hẹn giờ mới hiện chữ thì ý này có thể Đạt quá sớm")
-                note = "Chưa có dấu hiệu trang đã phản hồi: thêm một ý kiểm CÓ hiện trước ý này"
-        else:
-            ok = self.has_text(text, seconds, match=match or "contains", account=account)
-            title = title or f"{prefix}hiện “{text}”"
-            error_note = error_note if error_note is not None else f"{where}không thấy “{text}”."
-            expected, seen = f"hiện “{text}”", (f"có “{text}”" if ok else f"không thấy “{text}” sau {seconds} giây")
-            if not ok and self._appeared_then_hid(text, match or "contains", account):
-                if not brief:
-                    raise PreconditionNotMet(f"{title}: “{text}” có hiện sau thao tác vừa rồi nhưng đã tự ẩn trước lúc kiểm. Thông báo "
-                                             "chớp nhanh (toast) thì ghi brief=True; chữ phải hiện lâu thì đây có thể là lỗi: xem video rồi quyết định")
-                ok = True
-                self._confirm(account)
-                seen = f"“{text}” đã hiện sau thao tác rồi tự ẩn trước lúc kiểm (thông báo chớp nhanh)"
-            if not ok and self.has_text(text, 0.3, match="loose", account=account):
-                note = "Có chữ gần giống nhưng khác hoa thường hoặc khác nguyên văn"
-                seen += " (có chữ gần giống: khác hoa thường hoặc khác nguyên văn)"
+            raise PreconditionNotMet(f"{prefix}script kiểm “KHÔNG hiện {text}” (absent=True): không kiểm điều không hiện vì không bao giờ "
+                                     "chắc chắn. Đổi sang điều CÓ hiện thay thế, không có thì ctx.check_manual(...)")
+        ok = self.has_text(text, seconds, match=match or "contains", account=account)
+        title = title or f"{prefix}hiện “{text}”"
+        error_note = error_note if error_note is not None else f"{where}không thấy “{text}”."
+        expected, seen = f"hiện “{text}”", (f"có “{text}”" if ok else f"không thấy “{text}” sau {seconds} giây")
+        if not ok and self._appeared_then_hid(text, match or "contains", account):
+            if not brief:
+                raise PreconditionNotMet(f"{title}: “{text}” có hiện sau thao tác vừa rồi nhưng đã tự ẩn trước lúc kiểm. Thông báo "
+                                         "chớp nhanh (toast) thì ghi brief=True; chữ phải hiện lâu thì đây có thể là lỗi: xem video rồi quyết định")
+            ok = True
+            self._confirm(account)
+            seen = f"“{text}” đã hiện sau thao tác rồi tự ẩn trước lúc kiểm (thông báo chớp nhanh)"
+        if not ok and self.has_text(text, 0.3, match="loose", account=account):
+            note = "Có chữ gần giống nhưng khác hoa thường hoặc khác nguyên văn"
+            seen += " (có chữ gần giống: khác hoa thường hoặc khác nguyên văn)"
         return self._record(main, title, ok, note=note, mark_text=text, account=account, error_note=error_note, expected=expected, seen=seen)
+
+    def check_manual(self, title, how, *, seen_wrong=None, seen=""):
+        """Ý KIỂM TAY: điều test case mong đợi mà máy không kiểm chắc được (thường là điều KHÔNG xảy ra, ví dụ "không gửi yêu cầu").
+        Script không tự kết luận ý này: ca ra Không kết luận kèm danh sách ý kiểm tay (không bao giờ ra Đạt khi còn ý kiểm tay).
+        `how`: tester xem gì để kết luận. `seen_wrong`: điều SAI máy đã THẤY được (ví dụ có yêu cầu gửi đi); True thì ý này
+        thành ý chính Không đạt, vì điều đã thấy thì chắc chắn. `seen`: chữ mô tả điều đã thấy.
+        Ví dụ: `ctx.check_manual("Bước 4: không gửi POST /api/auth/login", "xem tab Network trong video", seen_wrong=bool(ds.statuses),
+        seen=f"đã gửi {len(ds.statuses)} yêu cầu")`"""
+        if seen_wrong:
+            return self._record(True, title, False, error_note=f"{title}: máy đã thấy điều sai.", expected=title, seen=seen)
+        self._result.manual.append(f"{title} (cách xem: {how})")
+        return None
 
     def check_seen(self, text, watched, step="", *, main=True, seconds=5, title=None, error_note=None, account=None):
         """Kiểm chữ `text` ĐÃ TỪNG hiện (phân biệt hoa thường) trong danh sách đang ghi (`watch_texts`, `watch_messages`, hoặc chữ của

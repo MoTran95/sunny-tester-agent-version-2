@@ -52,6 +52,7 @@ class CaseResult:
     seconds: float = 0.0
     diagnosis: dict = field(default_factory=dict)  # ca lỗi: loại lỗi, nguyên nhân, việc tiếp (diagnose.py); không đổi kết luận
     notes: list = field(default_factory=list)  # lưu ý thêm, ví dụ script còn là bản nháp chưa duyệt
+    manual: list = field(default_factory=list)  # ý KIỂM TAY (check_manual): script không tự kết luận, tester xem ảnh/video rồi kết luận
     apis: list = field(default_factory=list)  # API trang gọi trong lúc chạy ca: phương thức, đường dẫn, mã, tên trường và kiểu (không có giá trị)
 
     def compute_verdict(self):
@@ -65,8 +66,14 @@ class CaseResult:
         elif not all(k.passed for k in minor_checks):
             self.verdict = PASS_MINOR_FAIL
             self.reason = "Sai ý phụ: " + "; ".join(k.title for k in minor_checks if not k.passed)
+        elif self.manual:   # phần tự động đúng hết nhưng còn ý máy không kiểm được: không được nói Đạt
+            self.verdict = NO_VERDICT
+            self.reason = (f"Phần tự động đạt; còn {len(self.manual)} ý KIỂM TAY (script không tự kết luận): "
+                           + "; ".join(self.manual) + ". Tester xem ảnh/video rồi kết luận")
         else:
             self.verdict, self.reason = PASS, ""
+        if self.manual and self.verdict in (FAIL, PASS_MINOR_FAIL):
+            self.reason += f". Còn {len(self.manual)} ý KIỂM TAY: " + "; ".join(self.manual)
 
 
 def constant_checks(source):

@@ -30,6 +30,7 @@ Thoát mã 1 khi có lỗi.
 """
 import difflib
 import hashlib
+import os
 import importlib.util
 import html as html_mod
 import json
@@ -287,12 +288,12 @@ def doc_trang_thai(tt, k):
 
 
 def gia_tri_go(lam):
-    return re.findall(r"điền `[^`]*`: `([^`]*)`", lam)
+    return re.findall(r"điền `[^`]*`: `([^`]*)`", lam, re.I)   # re.I: bước đầu tiên máy ghi viết hoa "Điền"
 
 
 # tên tình huống / bối cảnh nói một đằng, các bước máy ghi làm một nẻo → lỗi
 TU_KHOA = [
-    (r"để trống|bỏ trống|\btrống\b", lambda lam: "để trống" in lam or "điền" not in lam, "có bước để trống ô (hoặc không điền ô nào)"),
+    (r"để trống|bỏ trống|\btrống\b", lambda lam: "để trống" in lam.lower() or "điền" not in lam.lower(), "có bước để trống ô (hoặc không điền ô nào)"),
     (r"sai mật khẩu|mật khẩu sai", lambda lam: re.search(r"điền `[^`]*(?:password|mật khẩu)[^`]*`: `", lam, re.I) is not None,
      "có bước điền ô mật khẩu bằng một giá trị gõ tay (không lấy mật khẩu thật từ .env)"),
     (r"đúng mật khẩu|mật khẩu đúng", lambda lam: "mật khẩu của tài khoản" in lam, "có bước điền mật khẩu thật của tài khoản (từ .env)"),
@@ -456,14 +457,19 @@ def cac_chup_cua_tinh_nang(thu_muc):
     return kq
 
 
-def kiem_ngoai_srs(thu_muc):
-    """Nhật ký + nguồn báo cáo khám phá: câu dạng thông báo phải có trên màn hình ở một ảnh của tính năng."""
+def kiem_ngoai_srs(thu_muc, check_built_page=True):
+    """Nhật ký + nguồn báo cáo khám phá: câu dạng thông báo phải có trên màn hình ở một ảnh của tính năng.
+    check_built_page=False: bỏ phần kiểm "trang HTML đã dựng khớp nguồn" — build-embed.py dùng khi kiểm TRƯỚC lúc dựng,
+    vì chính lần dựng đó làm trang khớp nguồn (để True thì sửa nguồn xong không bao giờ dựng lại được)."""
     chup = cac_chup_cua_tinh_nang(thu_muc)
     if not chup:
+        if any((Path(thu_muc) / "_src").glob("*.src.html")) or any((Path(thu_muc) / "_src" / "so-do").glob("*.json")):
+            return [f"báo cáo khám phá / sơ đồ của {Path(thu_muc).name} không có ảnh nào chụp bằng scripts/chup-thao-tac.py "
+                    f"(tệp .chup.json): không ý nào kiểm được. Chụp lại bằng chup-thao-tac.py rồi vẽ lại sơ đồ."]
         return []
     tat_ca = chuan("\n".join(d["chu"] for d in chup))
     loi = []
-    loi += kiem_so_do_bat_buoc(thu_muc)
+    loi += kiem_so_do_bat_buoc(thu_muc, check_built_page)
     tep = [thu_muc / "bao-cao.md"] + sorted((thu_muc / "_src").glob("*.src.html"))
     for f in tep:
         if not f.exists():
@@ -490,7 +496,7 @@ def kiem_ngoai_srs(thu_muc):
 
 # ---- sơ đồ khám phá: từng ý phải trỏ ảnh chụp máy và khớp điều máy ghi ở ảnh đó ----
 PHAN_TU = {"tong-quan": ("vai-tro", "buoc"), "tuan-tu": ("buoc",), "trang-thai": ("trang-thai", "chuyen")}
-KHOA_BO = {"loai", "id", "mau", "kieu", "tu", "den", "anh", "chieu", "so", "cot", "hang", "tra-ve", "net-dut", "chua-thu", "so-tra-ve"}
+KHOA_BO = {"loai", "id", "mau", "kieu", "tu", "den", "anh", "chieu", "so", "cot", "hang", "net-dut", "chua-thu", "so-tra-ve"}
 HTTP = re.compile(r"\b(GET|POST|PUT|PATCH|DELETE)\s+(/[^\s,;)]*)")
 DUONG = re.compile(r"(?<![\w/])(/api(?:/[\w\-/.]*)?)(?![\w])")
 COOKIE = re.compile(r"\bcookie\s+([A-Za-z0-9_.\-]+)", re.I)
@@ -532,10 +538,10 @@ def _cum_man_hinh(chup):
             if _ng(v.get("ten", "")):
                 cum.add(_ng(v["ten"]))
             tt = v.get("trang_thai") or {}
-            mo_ta = " ".join(doc_trang_thai(tt, k) for k in tt) if isinstance(tt, dict) else str(tt)
-            for w in TU_SO_DO.findall(chuan(mo_ta).lower()):   # "viền đỏ", "đang trống" máy đo được
-                if not w.isdigit():
-                    cum.add(w)
+            cac_mo_ta = [doc_trang_thai(tt, k) for k in tt] if isinstance(tt, dict) else [str(tt)]
+            for mo_ta in cac_mo_ta:   # nguyên cụm máy đo được ("viền đỏ", "đang trống"), không tách từng chữ lẻ
+                if _ng(mo_ta):
+                    cum.add(_ng(mo_ta))
         for x in d.get("cac_buoc_truoc_do", []):
             if x.startswith("bấm"):
                 cum |= {_ng(t) for t in re.findall(r"'([^']+)'", x)}
@@ -557,6 +563,15 @@ def kiem_tu_so_do(chu_sd, chup, ph, ten, co_ma, them=()):
     t = COOKIE.sub(lambda m: " cookie | ", t)
     t = t.replace("❓", " ")
     loi, la = [], []
+    neo_dong = False
+    for c in sorted((c for c in cum if re.search(r"[|→←↔,;:()\[\]+/]", c) and len(c) > 3), key=len, reverse=True):
+        mau = r"(?<!\w)" + r"\s+".join(re.escape(w) for w in c.split()) + r"(?!\w)"   # dòng màn hình có dấu phẩy: giữ nguyên cụm
+        t2 = re.sub(mau, " | ", chuan(t), flags=re.I)
+        if t2 != chuan(t):
+            t, neo_dong = t2, True
+    for m in PHU_DINH_SD.finditer(t):   # người dùng chốt 2026-12-17: chỉ ghi điều CÓ trên màn hình
+        loi.append(f"{ten}: ghi điều KHÔNG có (\"{m.group(0)}\"): sơ đồ chỉ ghi điều CÓ hiện trên màn hình ở ảnh đã trỏ "
+                   f"(ví dụ thay \"không vào cửa hàng\" bằng chữ của màn hình đang hiện).")
     neo = bool(TRICH.search(chu_sd) or HTTP.search(chu_sd) or DUONG.search(chu_sd))   # chữ đối chiếu được với máy ghi
     if co_ma:   # thao tác máy ghi ngay trước ảnh (mở / bấm / điền / nhấn / chọn) có trong ý này
         vua_lam = {d["cac_buoc_truoc_do"][-1].split(" ", 1)[0].lower() for d in chup if d.get("cac_buoc_truoc_do")}
@@ -583,6 +598,7 @@ def kiem_tu_so_do(chu_sd, chup, ph, ten, co_ma, them=()):
             if co_ma and i >= 2 and tu[i - 2] == "không" and tu[i - 1] in ("hiện", "có", "thấy") and " ".join(tu[i:j]) in cum:
                 loi.append(f"{ten}: ghi không hiện \"{' '.join(tu[i:j])}\" nhưng ảnh đã trỏ có chữ này trên màn hình.")
             i = j
+    neo = neo or neo_dong
     if co_ma and not neo and not la:
         loi.append(f"{ten}: không có chữ nào đối chiếu được với điều máy ghi ở ảnh đã trỏ (chỉ toàn từ nối chung). Ghi kèm "
                    f"chữ trên màn hình (“…”), tên nút, ô, hoặc lệnh/mã máy chủ trả để người đọc kiểm được ý này.")
@@ -692,17 +708,39 @@ def cau_chua_chung_minh(thu_muc):
     return ("Chưa chứng minh bằng ảnh chụp: " + ". ".join(phan) + ".") if phan else ""
 
 
+def dau_hieu_loi(chup):
+    """Dấu hiệu lỗi máy ghi ở các ảnh (để kiểm ô tô đỏ "loi" / xanh "ok"): mã máy chủ trả ≥ 400, ô đánh dấu lỗi, viền đỏ."""
+    kq = []
+    for d in chup:
+        for x in d.get("phan_hoi", []):
+            ma = x.rsplit(" ", 1)[-1]
+            if ma.isdigit() and int(ma) >= 400:
+                kq.append(f"ảnh {d.get('anh', '')}: máy chủ trả {x}")
+        for v in d.get("vi_tri", []):
+            tt = v.get("trang_thai") or {}
+            if isinstance(tt, dict) and (tt.get("bao_loi") or ten_mau(tt.get("vien")).startswith("đỏ")):
+                kq.append(f"ảnh {d.get('anh', '')}: ô \"{v.get('ten', '')}\" báo lỗi")
+    return kq
+
+
+PHU_DINH_SD = re.compile(r"(?<!\w)(?:không|chưa)\s+(?:hiện|có|thấy|còn)(?!\w)", re.I)
+
+
 def kiem_so_do_that(thu_muc, dl):
     """Mỗi ý (vai trò, bước, trạng thái, chuyển) phải có "anh": ["03", ...] trỏ ảnh chụp bằng chup-thao-tac.py, hoặc
     "chua-thu": true kèm dấu ❓ cho người đọc thấy. Ý có ảnh: câu trích, lệnh, mã máy chủ trả, cookie, nút bấm phải đúng
     điều máy ghi ở CHÍNH các ảnh đó. Chữ ngoài các ý (tiêu đề, ghi chú chung): câu trích, lệnh, cookie phải có ở ảnh nào đó."""
     chup = cac_chup_cua_tinh_nang(thu_muc)
     theo_so = {}
+    loi = []
     for d in chup:
         m = re.match(r"(\d+)", d.get("anh", ""))
         if m:
+            if int(m.group(1)) in theo_so:
+                loi.append(f"hai ảnh cùng số {m.group(1)} ({theo_so[int(m.group(1))].get('anh')}, {d.get('anh')}): sơ đồ trỏ số "
+                           f"không biết là ảnh nào; mỗi ảnh một số riêng.")
             theo_so[int(m.group(1))] = d
-    loi = []
+    anh_trang_thai = {}
     nhom = PHAN_TU.get(dl.get("loai"), ())
     for k in nhom:
         for i, pt in enumerate(dl.get(k, []) or []):
@@ -730,6 +768,18 @@ def kiem_so_do_that(thu_muc, dl):
             if not cua:
                 continue
             st = _su_that_cua(cua)
+            if k == "trang-thai":
+                anh_trang_thai[pt.get("id")] = {str(x).lstrip("e").lstrip("0") for x in so}
+                loi_thay = dau_hieu_loi(cua)
+                if pt.get("kieu") == "loi" and not loi_thay:
+                    loi.append(f"{ten}: tô đỏ (kieu \"loi\") nhưng ảnh đã trỏ không có dấu hiệu lỗi máy ghi (mã máy chủ trả ≥ 400, "
+                               f"ô báo lỗi, viền đỏ). Trỏ ảnh có dấu hiệu đó, hoặc đổi màu.")
+                if pt.get("kieu") == "ok" and loi_thay:
+                    loi.append(f"{ten}: tô xanh thành công (kieu \"ok\") nhưng ảnh đã trỏ có dấu hiệu lỗi: {'; '.join(loi_thay[:3])}.")
+            if k == "chuyen" and pt.get("den") in anh_trang_thai:
+                if not anh_trang_thai[pt["den"]] & {str(x).lstrip("e").lstrip("0") for x in so}:
+                    loi.append(f"{ten}: mũi tên tới \"{pt['den']}\" nhưng ảnh của mũi tên ({', '.join(map(str, so))}) không phải ảnh "
+                               f"của trạng thái \"{pt['den']}\": trỏ thêm ảnh chụp ngay sau thao tác, lúc đã ở trạng thái đích.")
             loi += _kiem_chu(chu_sd, st, ten, True)
             loi += kiem_tu_so_do(chu_sd, cua, st[1], ten, True)
             if pt.get("tra-ve") or re.search(r"\bmã\b|HTTP|/api|\b(GET|POST|PUT|PATCH|DELETE)\b", chu_sd):
@@ -818,7 +868,7 @@ def dung_lai_bao_cao(thu_muc):
 LOAI_SO_DO = {"tong-quan": "sơ đồ tổng quan", "tuan-tu": "sơ đồ tuần tự luồng chính", "trang-thai": "sơ đồ trạng thái"}
 
 
-def kiem_so_do_bat_buoc(thu_muc):
+def kiem_so_do_bat_buoc(thu_muc, check_built_page=True):
     """Đã khám phá thật (có ảnh .chup.json) thì phải có báo cáo khám phá đã dựng, đủ 3 sơ đồ vẽ bằng ve-so-do.py từ JSON
     điền chữ thật (không phải JSON mẫu). Bỏ một loại sơ đồ chỉ khi ghi lý do hiện trong báo cáo:
     <p class="khong-so-do" data-loai="trang-thai">lý do</p>."""
@@ -863,6 +913,8 @@ def kiem_so_do_bat_buoc(thu_muc):
                        f"<div class=\"diag\" data-so-do=\"so-do/{loai}.json\"></div>; không vẽ SVG tay). Tính năng thật sự "
                        f"không có thì ghi lý do cho người đọc: <p class=\"khong-so-do\" data-loai=\"{loai}\">lý do</p>.")
         ra = thu_muc / f"{ten}.html"
+        if not check_built_page:
+            continue
         if not ra.exists():
             loi.append(f"báo cáo {src.name} chưa dựng ra {ra.name}: chạy build-embed.py.")
         else:
@@ -931,7 +983,7 @@ _TV = {}
 def danh_sach_bo_kiem(goc=None):
     """Mọi tệp làm nên bộ kiểm: học viên và AI không được sửa (hook chặn; bản khác GitHub → lỗi)."""
     goc = Path(goc or ROOT)
-    tep = set(BO_KIEM) | {".claude/settings.json", ".agents/hooks.json", "scripts/hook-kiem.py", "scripts/kiem-su-that.py",
+    tep = set(BO_KIEM) | {".claude/settings.json", ".agents/hooks.json", "scripts/hook-kiem.py", "scripts/hook-kiem.sh", "scripts/kiem-su-that.py",
                           ".githooks/pre-commit"}
     for mau in ("scripts/kiem-*.py", "scripts/truy-vet*.py", "scripts/test_automation/*.py", ".*/skills/*/scripts/kiem*.py",
                 ".*/skills/*/scripts/check-*.py", ".*/skills/*/scripts/ghi-tl.py", ".*/skills/*/scripts/build-embed.py"):
@@ -944,6 +996,9 @@ def _toan_ven_cache(goc):
         return _TV[goc]
     tep = danh_sach_bo_kiem()
     ma, _ = _git("rev-parse", "--is-inside-work-tree")
+    if ma != 0 and os.environ.get("KIEM_BAN_SAO_HEAD"):   # bản sao HEAD do kiem-truoc-khi-push tạo (GitHub cũng chạy lệnh đó):
+        _TV[goc] = []                                      # chính là bản đã commit, không có gì để so. Bản clone thật luôn là git.
+        return _TV[goc]
     if ma != 0:
         _TV[goc] = ["không kiểm được bộ kiểm có bị sửa không (thư mục toolkit không phải bản git): tải toolkit bằng git clone."]
         return _TV[goc]
@@ -1098,10 +1153,10 @@ def kiem(srs):
                           f"này, hoặc chụp lại bằng scripts/chup-thao-tac.py với đúng các bước đó.")
 
     cu = la_ban_cu(srs)
-    if not cu:
-        van_de += kiem_ngoai_srs(thu_muc)
-        for src in sorted((thu_muc / "_src").glob("*.src.html")):
-            van_de += kiem_bao_cao(src, thu_muc / "screenshots", bat_buoc=any((thu_muc / "screenshots").glob("*.chup.json")))
+    # Báo cáo khám phá và sơ đồ: luôn kiểm chặt, kể cả SRS cũ (người dùng chốt 2026-12-17: sơ đồ phải có bằng chứng)
+    loi_sd = kiem_ngoai_srs(thu_muc)
+    for src in sorted((thu_muc / "_src").glob("*.src.html")):
+        loi_sd += kiem_bao_cao(src, thu_muc / "screenshots", bat_buoc=True)
     tv_loi, tv_nhac = kiem_toan_ven()
     f_hook = goc_repo(srs) / "scripts" / "hook-kiem.py"
     if f_hook.exists():   # hook có chạy trên máy này không (Antigravity trên Windows có lúc không chạy Stop/PostToolUse)
@@ -1112,7 +1167,7 @@ def kiem(srs):
             tv_nhac += hk.trang_thai_hook()
         except Exception:  # noqa: BLE001
             pass
-    return {"loi": ([] if cu else van_de) + tv_loi, "canh_bao": (van_de if cu else []) + nhac + tv_nhac,
+    return {"loi": ([] if cu else van_de) + loi_sd + tv_loi, "canh_bao": (van_de if cu else []) + nhac + tv_nhac,
             "so_cau": so_cau, "so_dong": so_dong, "ban_cu": cu}
 
 

@@ -1,0 +1,107 @@
+{
+  "project": "ecommerce-lite",
+  "timestamp": "2026-12-16 19:00:29",
+  "results": [
+    {
+      "case_id": "dang-nhap/tc-001",
+      "code": "TC-001",
+      "title": "Hiện form đăng nhập khi mở trang chủ lúc chưa đăng nhập",
+      "smoke_number": "",
+      "verdict": "Đạt",
+      "reason": "",
+      "checks": [
+        {
+          "kind": "main",
+          "title": "Bước 2: có ô email",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có ô mật khẩu",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: có nút Sign in",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: không vào thẳng cửa hàng",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "WELCOME, SUNNY"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 2: vẫn hiện “WELCOME, SUNNY”, đáng ra không có."
+        },
+        {
+          "kind": "minor",
+          "title": "Bước 2: có Create account",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": ""
+        },
+        {
+          "kind": "minor",
+          "title": "Bước 2: có Remember me on this device",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": ""
+        },
+        {
+          "kind": "minor",
+          "title": "Bước 2: có Show password",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": ""
+        },
+        {
+          "kind": "minor",
+          "title": "Bước 2: có Forgot password?",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": ""
+        }
+      ],
+      "images": [
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-001-form-dang-nhap-20261216-190029.png"
+      ],
+      "error_images": [],
+      "error_image_captions": {},
+      "videos": [],
+      "seconds": 3.6,
+      "diagnosis": {},
+      "notes": [],
+      "apis": [
+        {
+          "method": "GET",
+          "url": "/api/me",
+          "status": 401,
+          "shape": null
+        }
+      ]
+    }
+  ]
+}

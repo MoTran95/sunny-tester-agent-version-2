@@ -22,11 +22,12 @@ Chỉ 2 file **LUÔN ĐỌC** (★). Còn lại mở khi việc khớp cột "Kh
 | `project/git-remote.md` | commit/push | remote, `.env` loại trừ |
 | `project/architecture.md` | thêm thư mục, đổi quyền, máy mới | cấu trúc, script |
 | `project/cong-cu-markitdown.md` | đọc docx/pdf/xlsx/pptx; cài máy | cách dùng, bẫy |
+| `project/khoa-hoc-xay-skill.md` | nhờ làm khóa học, slide, bài giảng, bài viết | đã chuyển sang `D:/AI/sunny-content-studio`, lý do tách |
 | `decisions/decision-log.md` | trước khi đề xuất đổi hướng | quyết định + lý do + phương án loại |
 | `pitfalls/dont-trigger-lockouts.md` | trước thao tác có thể gây khóa | bài học khóa đăng nhập |
 | `modules/_template.md` | tạo file module | khuôn |
 
-Sản phẩm dùng chung cho người đọc (không phải memory): `testing/chien-luoc-phan-tich-requirement.md` (sách Sunny; đọc khi nhắc "sách"); `docs/bat-dau.md` (hướng dẫn người mới, nguồn duy nhất về cách dùng); `docs/quy-trinh-kiem-thu.md` (bản đồ bước → skill cho người bảo trì); `docs/danh-gia-skill.md` (đánh giá, rà soát). Khuôn test plan: `testing/_template-test-plan.md` (skill `tao-test-plan`).
+Sản phẩm dùng chung cho người đọc (không phải memory): `testing/chien-luoc-phan-tich-requirement.md` (sách Sunny; đọc khi nhắc "sách"); `docs/bat-dau.md` (hướng dẫn người mới, nguồn duy nhất về cách dùng); `docs/quy-trinh-kiem-thu.md` (bản đồ bước → skill cho người bảo trì); `docs/danh-gia-skill.md` (đánh giá, rà soát); `docs/huong-dan-xay-skill.md` (hướng dẫn dạy người mới build lại bộ skill, prompt mẫu từng bước, ví dụ trung lập; nguồn để đăng lên Notion "Hành trình xây skill AI cho Tester", 2026-11-20). Khuôn test plan: `testing/_template-test-plan.md` (skill `tao-test-plan`).
 
 ## Dự án `ecommerce-lite` (chỉ khi `.du-an-hien-tai` = ecommerce-lite)
 | File | Khi | Chứa |

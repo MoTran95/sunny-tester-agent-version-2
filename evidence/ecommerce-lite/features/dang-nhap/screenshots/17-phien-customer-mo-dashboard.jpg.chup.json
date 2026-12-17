@@ -1,0 +1,262 @@
+{
+ "cong_cu": "chup-thao-tac.py",
+ "anh": "17-phien-customer-mo-dashboard.jpg",
+ "sha256_anh": "a923e9c43bc71f599f8265c8e5062c2e17c034d2e511972e73ca3de9c7e654cc",
+ "thoi_gian": "2026-12-17T13:02:07+07:00",
+ "dia_chi_trang": "https://staging-ecommerce-lite.vercel.app/#dashboard",
+ "tieu_de_trang": "Sunny Commerce",
+ "cac_buoc_truoc_do": [
+  "mở https://staging-ecommerce-lite.vercel.app/",
+  "điền ô 'Login email' ('Email address'): <tài khoản SHOPPER, tên đăng nhập từ .env>",
+  "điền ô 'Login password' ('Password'): <tài khoản SHOPPER, mật khẩu từ .env>",
+  "bấm 'Sign in' ('Sign in →')",
+  "mở https://staging-ecommerce-lite.vercel.app/",
+  "mở https://staging-ecommerce-lite.vercel.app/#dashboard"
+ ],
+ "buoc_goc": {
+  "dia_chi": "https://staging-ecommerce-lite.vercel.app/",
+  "ten": "phien",
+  "rong": 1280,
+  "cao": 900,
+  "buoc": [
+   {
+    "lam": "mo",
+    "duong_dan": "/"
+   },
+   {
+    "lam": "dien",
+    "o": "Login email",
+    "tai_khoan": "SHOPPER",
+    "phan": "ten"
+   },
+   {
+    "lam": "dien",
+    "o": "Login password",
+    "tai_khoan": "SHOPPER",
+    "phan": "mat_khau"
+   },
+   {
+    "lam": "bam",
+    "nut": "Sign in",
+    "ten": "bam-sign-in",
+    "chup_ngay": true
+   },
+   {
+    "lam": "cho_chu",
+    "chu": "My orders",
+    "giay": 60
+   },
+   {
+    "lam": "chup",
+    "ten": "vao-cua-hang"
+   },
+   {
+    "lam": "mo",
+    "duong_dan": "/"
+   },
+   {
+    "lam": "cho_chu",
+    "chu": "My orders",
+    "giay": 60
+   },
+   {
+    "lam": "chup",
+    "ten": "tai-lai-trang"
+   },
+   {
+    "lam": "mo",
+    "duong_dan": "/#dashboard"
+   },
+   {
+    "lam": "chup",
+    "ten": "customer-mo-dashboard"
+   }
+  ]
+ },
+ "chu_moi": [],
+ "chu_mat": [],
+ "chu_hien": "S\nsunny\nShop\nMy orders\nProfile\nBag\n0\nSS\n↪\nLoading your store…\nS\nsunny\n\nEveryday goods for brighter routines.\n\nSunny Commerce training environment",
+ "chu_thoang_qua": [
+  "Welcome, Sunny Small things. Brighter days. Thoughtful essentials for movement, focus, and the rituals that make every day feel good. Explore the collection →"
+ ],
+ "vi_tri": [
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "Sunny Store home",
+   "x": 64,
+   "y": 20,
+   "w": 474,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "S",
+   "x": 64,
+   "y": 20,
+   "w": 35,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "sunny",
+   "x": 109,
+   "y": 23,
+   "w": 66,
+   "h": 30
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "Shop",
+   "x": 538,
+   "y": 2,
+   "w": 32,
+   "h": 71
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "My orders",
+   "x": 604,
+   "y": 2,
+   "w": 64,
+   "h": 71
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "Profile",
+   "x": 702,
+   "y": 2,
+   "w": 40,
+   "h": 71
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Open shopping cart",
+   "x": 1046,
+   "y": 18,
+   "w": 80,
+   "h": 39,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(231, 232, 226)",
+    "chu": "rgb(0, 0, 0)",
+    "nen": "rgb(255, 255, 255)"
+   }
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "Bag",
+   "x": 1062,
+   "y": 30,
+   "w": 22,
+   "h": 16
+  },
+  {
+   "the": "b",
+   "vai_tro": "",
+   "ten": "0",
+   "x": 1093,
+   "y": 26,
+   "w": 24,
+   "h": 24
+  },
+  {
+   "the": "div",
+   "vai_tro": "",
+   "ten": "SS",
+   "x": 1136,
+   "y": 21,
+   "w": 34,
+   "h": 34
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Sign out",
+   "x": 1180,
+   "y": 20,
+   "w": 36,
+   "h": 36,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(102, 115, 108)",
+    "chu": "rgb(102, 115, 108)",
+    "nen": "rgba(0, 0, 0, 0)"
+   }
+  },
+  {
+   "the": "strong",
+   "vai_tro": "",
+   "ten": "Loading your store…",
+   "x": 20,
+   "y": 131,
+   "w": 1240,
+   "h": 21
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "S sunny",
+   "x": 77,
+   "y": 770,
+   "w": 375,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "S",
+   "x": 77,
+   "y": 770,
+   "w": 35,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "sunny",
+   "x": 122,
+   "y": 772,
+   "w": 66,
+   "h": 30
+  },
+  {
+   "the": "p",
+   "vai_tro": "",
+   "ten": "Everyday goods for brighter routines.",
+   "x": 452,
+   "y": 779,
+   "w": 375,
+   "h": 16
+  },
+  {
+   "the": "small",
+   "vai_tro": "",
+   "ten": "Sunny Commerce training environment",
+   "x": 828,
+   "y": 779,
+   "w": 375,
+   "h": 17
+  }
+ ],
+ "bong_bong": [],
+ "yeu_cau_gui": [],
+ "phan_hoi": [
+  "GET /api/store/products 200"
+ ],
+ "cookie_dat": [],
+ "vung_che": [
+  "*:has-text(\"Customer training login\"):not(:has-text(\"Email address\"))"
+ ]
+}

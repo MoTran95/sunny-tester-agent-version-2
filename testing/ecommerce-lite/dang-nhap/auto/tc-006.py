@@ -15,4 +15,5 @@ def run(ctx):
     ctx.press("Login password", "Enter")                    # Bước 3 và 4: để trống mật khẩu, nhấn Enter
     ctx.check_field_error("Login password", "Enter your password.", "Bước 5")
     ctx.screenshot("bo-trong-mat-khau")
-    ctx.check_equal("Bước 5: Network không có yêu cầu POST /api/auth/login", ds.statuses, [])
+    ctx.check_manual("Bước 5: Network không có yêu cầu POST /api/auth/login", "xem tab Network trong video lúc nhấn gửi",
+                     seen_wrong=bool(ds.statuses), seen=f"trang đã gửi {len(ds.statuses)} yêu cầu POST /api/auth/login: {ds.statuses}")

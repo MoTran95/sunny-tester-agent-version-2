@@ -132,6 +132,22 @@ try:
     ok(f".claude/settings.json hợp lệ, {n} quyền cho phép sẵn")
 except (OSError, ValueError, KeyError) as e:
     miss(".claude/settings.json lỗi hoặc thiếu", f"git pull lại repo ({e})")
+# Hook kiểm của Claude Code chạy bằng sh (Windows: Git Bash). Chạy thử như Claude Code gọi: thao tác vô hại phải được cho qua (mã 0)
+sh = shutil.which("sh") or next((p for p in (r"C:\Program Files\Git\bin\sh.exe", r"C:\Program Files (x86)\Git\bin\sh.exe")
+                                 if os.path.exists(p)), None)
+if not sh:
+    miss("không thấy sh (Git Bash): Claude Code không chạy được hook kiểm, mọi thao tác sửa tệp sẽ bị chặn",
+         "cài Git (Windows: winget install --id Git.Git -e --source winget; Mac có sẵn sh)")
+else:
+    try:
+        r = subprocess.run([sh, os.path.join(ROOT, "scripts", "hook-kiem.sh")], input=json.dumps(
+            {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": "git status"}}),
+            capture_output=True, text=True, encoding="utf-8", timeout=120, env=dict(os.environ, CLAUDE_PROJECT_DIR=ROOT))
+        ok("hook kiểm chạy được (scripts/hook-kiem.sh)") if r.returncode == 0 else miss(
+            f"hook kiểm không chạy được (mã {r.returncode}): {(r.stderr.strip().splitlines() or [''])[-1][:200]}",
+            "cài Python 3.10+ rồi chạy scripts/cai-dat-may-moi.py")
+    except (OSError, subprocess.TimeoutExpired) as e:
+        miss(f"hook kiểm không chạy được ({e})", "cài Python 3.10+ rồi chạy scripts/cai-dat-may-moi.py")
 
 print("5b. Trang HTML luôn khớp file md (hook git, font)")
 code, out = run(["git", "config", "--get", "core.hooksPath"])

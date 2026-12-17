@@ -17,6 +17,7 @@ def run(ctx):
     for o in ("Login email", "Login password"):
         mau = vien_o(ctx, o)
         ctx.check_main(f"Bước 3: ô {o} viền đỏ", mau["red"], expected="viền ô màu đỏ",
-                       seen=f"màu viền {mau['color']}, lớp {mau['cls'] or '(không có)'}")
+                       seen=f"màu viền {mau['color']}")
     ctx.screenshot("bo-trong-hai-o")                        # Bước 4
-    ctx.check_equal("Bước 4: Network không có yêu cầu POST /api/auth/login", ds.statuses, [])
+    ctx.check_manual("Bước 4: Network không có yêu cầu POST /api/auth/login", "xem tab Network trong video lúc nhấn gửi",
+                     seen_wrong=bool(ds.statuses), seen=f"trang đã gửi {len(ds.statuses)} yêu cầu POST /api/auth/login: {ds.statuses}")

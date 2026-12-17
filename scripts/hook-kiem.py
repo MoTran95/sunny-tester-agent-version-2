@@ -10,9 +10,12 @@ Khai ở `.claude/settings.json` (Claude Code) và `.agents/hooks.json` (Antigra
   - Mỗi lần chạy ghi dấu vào .hook-da-chay.json (máy ghi, AI không sửa). Từ dấu này biết hook nào KHÔNG chạy trên máy
     (Antigravity trên Windows có báo lỗi Stop/PostToolUse không chạy): trang tổng quan và check-srs báo cho người dùng kèm
     cách khắc phục (trang_thai_hook). PostToolUse không chạy thì PreToolUse của thao tác kế tiếp kiểm tệp vừa sửa thay.
-Script luôn thoát mã 0; tự lỗi thì để AI làm tiếp (không chặn nhầm).
+CHẶN KHI CHÍNH HOOK LỖI (người dùng chốt 2026-12-17: quy tắc phải được thực thi, không "báo lỗi mà vẫn chạy"): đọc dữ liệu
+không được, bộ kiểm hỏng, thiếu thư viện… thì chặn thao tác (mã thoát 2 + lý do bằng lời thường), không để AI làm tiếp.
+Stop còn lỗi thì chặn mãi tới khi sửa hết (không cho qua lần hai).
 
 Chạy tay để xem kết quả kiểm như hook (kèm tình trạng hook): python -X utf8 scripts/hook-kiem.py --kiem-tat-ca
+Kiểm mọi tệp (trước khi push, GitHub): python -X utf8 scripts/hook-kiem.py --kiem-toan-bo
 """
 import hashlib
 import importlib.util
@@ -24,7 +27,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TEP_KHAI = [".claude/settings.json", ".agents/hooks.json", "scripts/hook-kiem.py"]
+TEP_KHAI = [".claude/settings.json", ".agents/hooks.json", "scripts/hook-kiem.py", "scripts/hook-kiem.sh"]
 
 
 def nap(ten, duong):
@@ -53,10 +56,14 @@ def tuong_doi(p):
 def kiem_srs(rel):
     cs = next(ROOT.glob(".*/skills/srs-from-website/scripts/check-srs.py"), None)
     if not cs:
-        return []
+        return [f"LỖI không thấy check-srs.py (skill srs-from-website) để kiểm {rel}"]
     r = subprocess.run([sys.executable, "-X", "utf8", str(cs), str(ROOT / rel)], capture_output=True, text=True,
                        encoding="utf-8", cwd=str(ROOT))
-    return [x.strip() for x in r.stdout.splitlines() if x.strip().startswith("LỖI")]
+    loi = [x.strip() for x in r.stdout.splitlines() if x.strip().startswith("LỖI")]
+    if r.returncode not in (0, 1) or (r.returncode == 1 and not loi):   # check-srs tự hỏng: không coi là "không lỗi"
+        cuoi = (r.stderr.strip().splitlines() or ["(không có thông báo)"])[-1]
+        loi.append(f"LỖI check-srs không chạy được cho {rel} (mã {r.returncode}): {cuoi}")
+    return loi
 
 
 def kiem_kham_pha(rel):
@@ -88,7 +95,16 @@ def kiem_khac(rel):
     return ["LỖI " + x for x in nap("kst", f).kiem_tep(ROOT, rel)]
 
 
+def kiem_script_test(rel):
+    """testing/<dự-án>/<tính-năng>/auto/tc-*.py và tệp dùng chung cùng thư mục: quy tắc viết script (doi-chieu-script.py)."""
+    dc = nap("doi_chieu", ROOT / "scripts" / "doi-chieu-script.py")
+    thu_muc = (ROOT / rel).parent
+    tep = [ROOT / rel] if Path(rel).name.startswith("tc-") else sorted(thu_muc.glob("tc-*.py"))
+    return ["LỖI " + f"{t.name}: {x}" for t in tep for x in dc.check_file(t)]
+
+
 BANG = [
+    (re.compile(r"^testing/[^/]+/[^/]+/auto/[^/]+\.py$"), kiem_script_test),
     (re.compile(r"^srs/[^/]+/[^/_][^/]*\.md$"), kiem_srs),
     (re.compile(r"^evidence/[^/]+/features/[^/]+/(bao-cao\.md|su-that\.json|_src/.+\.src\.html|_src/so-do/.+\.json)$"), kiem_kham_pha),
     (re.compile(r"^(testing|evidence)/.+\.(md|json)$"), kiem_khac),
@@ -111,17 +127,24 @@ def tep_da_doi():
     moc = time.time() - 12 * 3600
     gan = {p.relative_to(ROOT).as_posix() for g in ("srs", "evidence", "testing") if (ROOT / g).exists()
            for p in (ROOT / g).rglob("*") if p.is_file() and p.stat().st_mtime > moc}
-    r = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "-uall"], capture_output=True, text=True, encoding="utf-8")
-    if r.returncode == 0:
-        doi = {x[3:].strip().strip('"').split(" -> ")[-1] for x in r.stdout.splitlines() if len(x) > 3}
+    r = subprocess.run(["git", "-c", "core.quotePath=false", "-C", str(ROOT), "status", "--porcelain", "-uall", "-z"],
+                       capture_output=True, text=True, encoding="utf-8")
+    if r.returncode == 0:   # -z: tên tệp tiếng Việt/khoảng trắng không bị đóng ngoặc, không lọt khỏi bộ kiểm
+        doi = {x[3:] for x in r.stdout.split("\0") if len(x) > 3}
         gan &= doi
     return sorted(gan)
 
 
-def kiem_da_doi():
+def tat_ca_tep():
+    """Mọi tệp srs/, evidence/, testing/ (kiểm toàn bộ: trước khi push, trên GitHub)."""
+    return sorted(p.relative_to(ROOT).as_posix() for g in ("srs", "evidence", "testing") if (ROOT / g).exists()
+                  for p in (ROOT / g).rglob("*") if p.is_file())
+
+
+def kiem_da_doi(tep=None):
     loi = []
     da = set()
-    for rel in tep_da_doi():
+    for rel in (tep_da_doi() if tep is None else tep):
         for x in kiem_tep(rel):
             if x not in da:
                 da.add(x)
@@ -192,7 +215,7 @@ def phan_mem_khai():
         return "ag", ROOT / ".agents" / "hooks.json"
     f = ROOT / ".claude" / "settings.json"
     try:
-        if "hook-kiem.py" in f.read_text(encoding="utf-8"):
+        if "hook-kiem" in f.read_text(encoding="utf-8"):
             return "cc", f
     except Exception:
         pass
@@ -237,6 +260,11 @@ def trang_thai_hook():
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    if "--kiem-toan-bo" in sys.argv:   # mọi tệp, không theo git hay thời gian sửa (trước khi push, trên GitHub)
+        loi = kiem_da_doi(tat_ca_tep())
+        print("\n".join(loi))
+        print(f"Kết quả kiểm toàn bộ tệp: {len(loi)} lỗi")
+        sys.exit(1 if loi else 0)
     if "--kiem-tat-ca" in sys.argv:
         for x in trang_thai_hook():
             print("NHẮC " + x)
@@ -244,10 +272,7 @@ def main():
         print("\n".join(loi))
         print(f"Kết quả kiểm tất cả tệp đã đổi: {len(loi)} lỗi")
         sys.exit(1 if loi else 0)
-    try:
-        d = json.loads(sys.stdin.read() or "{}")
-    except Exception:
-        return
+    d = json.loads(sys.stdin.read() or "{}")   # đọc không được: lỗi, chặn (xem cuối tệp)
     pm, su_kien, cong_cu, tep, lenh, tiep = doc_vao(d)
     tat_ca_dau = doc_dau()
     dau = tat_ca_dau.setdefault(pm, {})
@@ -290,15 +315,27 @@ def main():
             return
         thong_bao = ("Chưa được báo xong: bộ kiểm còn lỗi ở các tệp đã đổi. Sửa theo từng dòng (không sửa bộ kiểm, không viết "
                      "lại chữ cho khớp mà lấy đúng điều máy ghi):\n" + "\n".join(loi[:40]))
-        if tiep:   # đã cho làm tiếp một lần mà còn lỗi: cho dừng, nhưng nói rõ cho người dùng
-            print(thong_bao, file=sys.stderr)
-            return
+        if tiep:   # đã chặn rồi mà vẫn còn lỗi: vẫn chặn (không cho qua lần hai), nhắc cách báo người dùng
+            thong_bao += ("\nNếu không tự sửa được (thiếu thư viện, bộ kiểm có vẻ sai): viết cho người dùng bằng lời thường lỗi gì, "
+                          "cần họ làm gì; KHÔNG sửa bộ kiểm, KHÔNG viết lại chữ cho qua.")
         print(json.dumps({"decision": "continue" if pm == "ag" else "block", "reason": thong_bao}, ensure_ascii=False))
+
+
+def chan_vi_hook_loi(e):
+    """Chính hook lỗi: CHẶN (mã 2), nói bằng lời thường cho AI chuyển lại người dùng."""
+    ly_do = (f"Bộ kiểm tự động không chạy được ({type(e).__name__}: {e}), nên thao tác bị chặn để không có gì sai lọt qua. "
+             "Báo người dùng: chạy `python -X utf8 scripts/kiem-tra-may-moi.py` (Mac: `python3`) để xem máy thiếu gì, cài xong mở lại "
+             "thư mục. Không sửa bộ kiểm để cho qua.")
+    print(ly_do, file=sys.stderr)
+    print(json.dumps({"decision": "deny", "reason": ly_do}, ensure_ascii=False))   # Antigravity đọc JSON; Claude Code đọc mã 2
+    sys.exit(2)
 
 
 if __name__ == "__main__":
     try:
         main()
-    except Exception as e:  # noqa: BLE001
-        print(f"hook-kiem: {type(e).__name__}: {e}", file=sys.stderr)
+    except SystemExit:
+        raise
+    except BaseException as e:  # noqa: BLE001
+        chan_vi_hook_loi(e)
     sys.exit(0)

@@ -1,0 +1,27 @@
+# Mỗi lần push hoặc mở pull request: GitHub chạy cùng bộ kiểm như máy (scripts/kiem-truoc-khi-push.py --khong-chay-that).
+# Còn lỗi thì dấu đỏ trên GitHub; bật "Require status checks" cho nhánh chính (Settings → Branches) để không gộp được khi đỏ.
+# Không chạy trên trang thật, không cần .env, không cần mật khẩu.
+name: Kiểm tra quy tắc
+on:
+  push:
+  pull_request:
+jobs:
+  kiem-tra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài thư viện
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scripts/requirements-tu-dong.txt
+          python -m playwright install --with-deps chromium
+      - name: Chạy bộ kiểm
+        run: |
+          git config core.hooksPath .githooks
+          python -X utf8 scripts/kiem-truoc-khi-push.py --khong-chay-that

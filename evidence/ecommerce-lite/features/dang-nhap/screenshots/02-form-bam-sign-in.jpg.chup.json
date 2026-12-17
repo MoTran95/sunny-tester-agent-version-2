@@ -1,0 +1,412 @@
+{
+ "cong_cu": "chup-thao-tac.py",
+ "anh": "02-form-bam-sign-in.jpg",
+ "sha256_anh": "d5f22f2a92f97aba4971a21cbad5b0353b2b32d7d381826d20a502de343c605c",
+ "thoi_gian": "2026-12-17T12:55:14+07:00",
+ "dia_chi_trang": "https://staging-ecommerce-lite.vercel.app/",
+ "tieu_de_trang": "Sunny Commerce",
+ "cac_buoc_truoc_do": [
+  "mở https://staging-ecommerce-lite.vercel.app/",
+  "bấm 'Sign in' ('Sign in →')"
+ ],
+ "buoc_goc": {
+  "dia_chi": "https://staging-ecommerce-lite.vercel.app/",
+  "ten": "form",
+  "rong": 1280,
+  "cao": 900,
+  "buoc": [
+   {
+    "lam": "mo",
+    "duong_dan": "/"
+   },
+   {
+    "lam": "chup",
+    "ten": "man-hinh-dang-nhap"
+   },
+   {
+    "lam": "bam",
+    "nut": "Sign in"
+   }
+  ]
+ },
+ "chu_moi": [
+  "Enter your email address.",
+  "Enter your password."
+ ],
+ "chu_mat": [],
+ "chu_hien": "S\nsunny\n\nAUTOMATION TRAINING PLAYGROUND\n\nRun the shop.\nTest every journey.\n\nA realistic, resettable commerce workspace designed for curious testers and reliable automation.\n\nMC\nAP\nNW\nSafe to explore\nEvery action uses training data\nSign in\nCreate account\n\nWELCOME BACK\n\nSign in to your workspace\n\nUse the training account or your own learner account.\n\nEmail address\n\nEnter your email address.\n\nPassword\nForgot password?\nShow\n\nEnter your password.\n\nRemember me on this device\nSign in\n→\n\nSunny Commerce · Training environment",
+ "chu_thoang_qua": [],
+ "vi_tri": [
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "Sunny Commerce home",
+   "x": 62,
+   "y": 40,
+   "w": 567,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "S",
+   "x": 62,
+   "y": 40,
+   "w": 35,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "sunny",
+   "x": 107,
+   "y": 43,
+   "w": 66,
+   "h": 30
+  },
+  {
+   "the": "p",
+   "vai_tro": "",
+   "ten": "AUTOMATION TRAINING PLAYGROUND",
+   "x": 62,
+   "y": 258,
+   "w": 567,
+   "h": 16
+  },
+  {
+   "the": "h1",
+   "vai_tro": "",
+   "ten": "Run the shop. Test every journey.",
+   "x": 62,
+   "y": 292,
+   "w": 567,
+   "h": 227
+  },
+  {
+   "the": "p",
+   "vai_tro": "",
+   "ten": "A realistic, resettable commerce workspace designed for curious testers and reli",
+   "x": 62,
+   "y": 543,
+   "w": 550,
+   "h": 61
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "MC",
+   "x": 54,
+   "y": 648,
+   "w": 39,
+   "h": 39
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "AP",
+   "x": 85,
+   "y": 648,
+   "w": 39,
+   "h": 39
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "NW",
+   "x": 116,
+   "y": 648,
+   "w": 39,
+   "h": 39
+  },
+  {
+   "the": "strong",
+   "vai_tro": "",
+   "ten": "Safe to explore",
+   "x": 169,
+   "y": 647,
+   "w": 190,
+   "h": 21
+  },
+  {
+   "the": "small",
+   "vai_tro": "",
+   "ten": "Every action uses training data",
+   "x": 169,
+   "y": 672,
+   "w": 190,
+   "h": 17
+  },
+  {
+   "the": "div",
+   "vai_tro": "tablist",
+   "ten": "Account access",
+   "x": 766,
+   "y": 142,
+   "w": 440,
+   "h": 46
+  },
+  {
+   "the": "button",
+   "vai_tro": "tab",
+   "ten": "Sign in",
+   "x": 770,
+   "y": 146,
+   "w": 216,
+   "h": 38,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(23, 34, 29)",
+    "chu": "rgb(23, 34, 29)",
+    "nen": "rgb(255, 255, 255)"
+   }
+  },
+  {
+   "the": "button",
+   "vai_tro": "tab",
+   "ten": "Create account",
+   "x": 986,
+   "y": 146,
+   "w": 216,
+   "h": 38,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(102, 115, 108)",
+    "chu": "rgb(102, 115, 108)",
+    "nen": "rgba(0, 0, 0, 0)"
+   }
+  },
+  {
+   "the": "section",
+   "vai_tro": "tabpanel",
+   "ten": "WELCOME BACK Sign in to your workspace Use the training account or your own lear",
+   "x": 766,
+   "y": 218,
+   "w": 440,
+   "h": 541
+  },
+  {
+   "the": "p",
+   "vai_tro": "",
+   "ten": "WELCOME BACK",
+   "x": 766,
+   "y": 218,
+   "w": 440,
+   "h": 16
+  },
+  {
+   "the": "h2",
+   "vai_tro": "",
+   "ten": "Sign in to your workspace",
+   "x": 766,
+   "y": 246,
+   "w": 440,
+   "h": 42
+  },
+  {
+   "the": "p",
+   "vai_tro": "",
+   "ten": "Use the training account or your own learner account.",
+   "x": 766,
+   "y": 304,
+   "w": 440,
+   "h": 21
+  },
+  {
+   "the": "label",
+   "vai_tro": "",
+   "ten": "Email address",
+   "x": 766,
+   "y": 446,
+   "w": 440,
+   "h": 17
+  },
+  {
+   "the": "input",
+   "vai_tro": "",
+   "ten": "Email address",
+   "x": 766,
+   "y": 471,
+   "w": 440,
+   "h": 49,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(200, 76, 76)",
+    "chu": "rgb(0, 0, 0)",
+    "nen": "rgb(255, 255, 255)",
+    "rong": true
+   }
+  },
+  {
+   "the": "p",
+   "vai_tro": "",
+   "ten": "Enter your email address.",
+   "x": 768,
+   "y": 526,
+   "w": 436,
+   "h": 16
+  },
+  {
+   "the": "label",
+   "vai_tro": "",
+   "ten": "Password",
+   "x": 766,
+   "y": 560,
+   "w": 61,
+   "h": 17
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Forgot password?",
+   "x": 1093,
+   "y": 560,
+   "w": 113,
+   "h": 25,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(244, 124, 72)",
+    "chu": "rgb(244, 124, 72)",
+    "nen": "rgba(0, 0, 0, 0)"
+   }
+  },
+  {
+   "the": "input",
+   "vai_tro": "",
+   "ten": "Password",
+   "x": 766,
+   "y": 585,
+   "w": 440,
+   "h": 49,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(200, 76, 76)",
+    "chu": "rgb(0, 0, 0)",
+    "nen": "rgb(255, 255, 255)",
+    "rong": true
+   }
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Show password",
+   "x": 1152,
+   "y": 600,
+   "w": 42,
+   "h": 18,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(102, 115, 108)",
+    "chu": "rgb(102, 115, 108)",
+    "nen": "rgba(0, 0, 0, 0)"
+   }
+  },
+  {
+   "the": "p",
+   "vai_tro": "",
+   "ten": "Enter your password.",
+   "x": 768,
+   "y": 640,
+   "w": 436,
+   "h": 16
+  },
+  {
+   "the": "label",
+   "vai_tro": "",
+   "ten": "Remember me on this device",
+   "x": 766,
+   "y": 674,
+   "w": 440,
+   "h": 19
+  },
+  {
+   "the": "input",
+   "vai_tro": "",
+   "ten": "Remember me on this device",
+   "x": 770,
+   "y": 677,
+   "w": 13,
+   "h": 13,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(0, 0, 0)",
+    "chu": "rgb(0, 0, 0)",
+    "nen": "rgba(0, 0, 0, 0)",
+    "danh_dau": false
+   }
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "Remember me on this device",
+   "x": 795,
+   "y": 675,
+   "w": 176,
+   "h": 17
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Sign in →",
+   "x": 766,
+   "y": 714,
+   "w": 440,
+   "h": 44,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": true,
+    "vien": "rgb(255, 255, 255)",
+    "chu": "rgb(255, 255, 255)",
+    "nen": "rgb(31, 90, 74)"
+   }
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "Sign in",
+   "x": 786,
+   "y": 725,
+   "w": 52,
+   "h": 21
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "→",
+   "x": 1170,
+   "y": 725,
+   "w": 16,
+   "h": 21
+  },
+  {
+   "the": "p",
+   "vai_tro": "",
+   "ten": "Sunny Commerce · Training environment",
+   "x": 873,
+   "y": 852,
+   "w": 224,
+   "h": 16
+  }
+ ],
+ "bong_bong": [],
+ "yeu_cau_gui": [],
+ "phan_hoi": [],
+ "cookie_dat": [],
+ "vung_che": [
+  "*:has-text(\"Customer training login\"):not(:has-text(\"Email address\"))"
+ ]
+}

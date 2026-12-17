@@ -202,6 +202,38 @@ def tim_nut(page, nut):
     return page.get_by_role("button", name=nut, exact=True).first
 
 
+def vung_che(du_an):
+    """Bộ chọn vùng phải che (mật khẩu mẫu trang tự hiện…): "screenshot_hide" trong testing/<dự-án>/auto-config.json."""
+    f = ROOT / "testing" / du_an / "auto-config.json"
+    try:
+        return list(json.loads(f.read_text(encoding="utf-8")).get("screenshot_hide", []))
+    except Exception:
+        return []
+
+
+def mat_khau_env():
+    """Mọi giá trị *_PASSWORD trong .env (để xoá khỏi chữ ghi kèm ảnh nếu trang tự hiện ra). Không in."""
+    env = ROOT / ".env"
+    if not env.exists():
+        return []
+    out = []
+    for dong in env.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_]*PASSWORD)\s*=\s*(.*)\s*$", dong)
+        if m and len(m.group(2).strip().strip('"').strip("'")) >= 4:
+            out.append(m.group(2).strip().strip('"').strip("'"))
+    return out
+
+
+def bo_chu_bi_che(chu, chu_che, bi_mat):
+    """Bỏ khỏi chữ ghi kèm ảnh: các dòng thuộc vùng che, mọi giá trị mật khẩu của .env."""
+    che = {" ".join(x.split()) for t in chu_che for x in t.splitlines() if x.strip()}
+    dong = [x for x in chu.splitlines() if " ".join(x.split()) not in che]
+    kq = "\n".join(dong)
+    for v in bi_mat:
+        kq = kq.replace(v, "•••")
+    return kq
+
+
 def so_tiep(thu_muc):
     so = [int(m.group(1)) for p in thu_muc.iterdir() if (m := re.match(r"(\d+)-", p.name))]
     return max(so, default=0) + 1
@@ -240,6 +272,8 @@ def main():
     goc = kb["dia_chi"].rstrip("/")
     ten_lan = slug(kb.get("ten", "thao-tac"))
     da_chup = []
+    hide = vung_che(du_an)      # che trong ảnh VÀ bỏ khỏi chữ ghi kèm (mật khẩu mẫu trang tự hiện)
+    bi_mat = mat_khau_env()
 
     with sync_playwright() as p:
         try:
@@ -284,10 +318,16 @@ def main():
                 page.wait_for_timeout(400)
             nn = so_tiep(thu_muc)
             anh = thu_muc / f"{nn:02d}-{ten_lan}-{slug(ten)}.jpg"
-            page.screenshot(path=str(anh), type="jpeg", quality=80, full_page=True)
-            chu = page.evaluate(JS_CHU_HIEN, JS_LA_AN)
-            vi_tri = page.evaluate(JS_VI_TRI, JS_LA_AN)
-            thoang_qua = page.evaluate("() => { const t = window.__chupThoangQua || []; window.__chupThoangQua = []; return t; }")
+            che = [page.locator(x) for x in hide]
+            page.screenshot(path=str(anh), type="jpeg", quality=80, full_page=True, mask=che, mask_color="#3a3a3a")
+            chu_che = [t for loc in che for t in loc.all_inner_texts()]
+            chu = bo_chu_bi_che(page.evaluate(JS_CHU_HIEN, JS_LA_AN), chu_che, bi_mat)
+            che_dong = {" ".join(x.split()) for t in chu_che for x in t.splitlines() if x.strip()}
+            vi_tri = [v for v in page.evaluate(JS_VI_TRI, JS_LA_AN)
+                      if " ".join(str(v.get("ten", "")).split()) not in che_dong and not any(m in str(v.get("ten", "")) for m in bi_mat)]
+            thoang_qua = [bo_chu_bi_che(t, chu_che, bi_mat) for t in
+                          page.evaluate("() => { const t = window.__chupThoangQua || []; window.__chupThoangQua = []; return t; }")]
+            thoang_qua = [t for t in thoang_qua if t.strip() and not any(c in " ".join(t.split()) for c in che_dong)]
             du_lieu = {
                 "cong_cu": "chup-thao-tac.py",
                 "anh": anh.name,
@@ -307,6 +347,7 @@ def main():
                 "yeu_cau_gui": list(gui),
                 "phan_hoi": list(phan_hoi),
                 "cookie_dat": list(cookie_dat),
+                "vung_che": hide,   # vùng đã che trong ảnh và bỏ khỏi chữ (screenshot_hide của dự án)
             }
             Path(str(anh) + ".chup.json").write_text(json.dumps(du_lieu, ensure_ascii=False, indent=1), encoding="utf-8")
             da_chup.append(anh.name)
@@ -324,7 +365,8 @@ def main():
                 page.goto(goc + "/" + b.get("duong_dan", "/").lstrip("/"), wait_until="networkidle")
                 nhat_ky.append(f"mở {page.url}")
                 page.wait_for_timeout(400)
-                moc_chu[0] = page.evaluate(JS_CHU_HIEN, JS_LA_AN)
+                moc_chu[0] = bo_chu_bi_che(page.evaluate(JS_CHU_HIEN, JS_LA_AN),
+                                            [t for x in hide for t in page.locator(x).all_inner_texts()], bi_mat)
             elif lam in ("dien", "go"):
                 gt = gia_tri_o(b, du_an)
                 o = tim_o(page, b["o"])

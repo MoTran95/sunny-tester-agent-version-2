@@ -41,3 +41,23 @@ def ensure_playwright():
             sys.exit(subprocess.call([str(python), "-X", "utf8", *sys.argv], env=env))
     print("Chưa cài Playwright. Chạy một lần: python scripts/cai-dat-may-moi.py (Mac: python3; xem docs/cai-dat-may-moi.md).", file=sys.stderr)
     sys.exit(2)
+
+
+def ensure_module(name, what):
+    """Như ensure_playwright cho thư viện khác (ví dụ PIL để dựng báo cáo ảnh): thiếu thì chạy lại bằng venv của repo,
+    venv cũng thiếu thì báo cách cài và thoát mã 2 (không chạy tiếp với kết quả thiếu)."""
+    try:
+        __import__(name)
+        return
+    except ImportError:
+        pass
+    if not os.environ.get(_FLAG):
+        current = Path(sys.executable).resolve()
+        for python in venv_pythons():
+            if python.resolve() == current:
+                continue
+            env = dict(os.environ, **{_FLAG: "1"})
+            sys.exit(subprocess.call([str(python), "-X", "utf8", *sys.argv], env=env))
+    print(f"Chưa cài {what}. Chạy một lần: python scripts/cai-dat-may-moi.py (Mac: python3; xem docs/cai-dat-may-moi.md).",
+          file=sys.stderr)
+    sys.exit(2)

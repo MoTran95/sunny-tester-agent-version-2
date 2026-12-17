@@ -3,7 +3,7 @@
 Ngày viết: 2026-11-20; viết lại 2026-12-17 chỉ bằng hàm của thư viện (đợi trang như người thật, không chờ theo số giây,
 mỗi ý ghi mong đợi và điều thấy). Nguồn: testing/ecommerce-lite/dang-nhap/test-case.md. Không chứa mật khẩu.
 """
-from login_common import CUA_HANG, mo_form
+from login_common import TIEU_DE_FORM, mo_form
 
 CASE_INFO = {
     "code": "TC-001",
@@ -18,7 +18,7 @@ def run(ctx):
     ctx.check_visible("field", "Login email", "Bước 2: có ô email")
     ctx.check_visible("field", "Login password", "Bước 2: có ô mật khẩu")
     ctx.check_visible("button", "Sign in", "Bước 2: có nút Sign in")
-    ctx.check_text(CUA_HANG, "Bước 2", absent=True, title="Bước 2: không vào thẳng cửa hàng")
+    ctx.check_text(TIEU_DE_FORM, "Bước 2", title="Bước 2: vẫn ở form đăng nhập (không vào thẳng cửa hàng)")
     for kind, name in (("button", "Create account"), ("button", "Remember me on this device"), ("button", "Show password"),
                        ("button", "Forgot password?")):
-        ctx.check_visible(kind, name, f"Bước 2: có {name}", main=False)
+        ctx.check_visible(kind, name, f"Bước 2: có {name}")

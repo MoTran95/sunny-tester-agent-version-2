@@ -11,6 +11,7 @@ import re
 import sys
 import time
 import traceback
+from pathlib import Path
 
 from . import config, diagnose, failure_counter, results, session
 from .results import CaseResult
@@ -75,6 +76,18 @@ def load_script(path):
     return mod
 
 
+def script_rule_errors(path):
+    """Lỗi quy tắc viết của một script (scripts/doi-chieu-script.py): kiểm KHÔNG hiện, chờ theo số giây, dùng thẳng Playwright,
+    giá trị cố định; có test-case.md cạnh auto/ thì soát cả bước mong đợi chưa kiểm. Danh sách rỗng = đạt quy tắc."""
+    f = Path(__file__).resolve().parents[1] / "doi-chieu-script.py"   # cùng bộ công cụ với runner, không theo thư mục dự án
+    spec = importlib.util.spec_from_file_location("doi_chieu_script", f)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    if (path.parent.parent / "test-case.md").exists():   # có test case: soát đủ (cả bước mong đợi chưa kiểm)
+        return mod.check_file(path)
+    return mod.rule_errors(path)
+
+
 def run_single_case(browser, cfg, number, feature, case_code, record_video=True):
     label = f"{feature}/{case_code}"
     result = CaseResult(case_id=label, smoke_number=number or "")
@@ -86,6 +99,12 @@ def run_single_case(browser, cfg, number, feature, case_code, record_video=True)
     ctx = None
     mod = None
     try:
+        rule_errors = script_rule_errors(path)
+        if rule_errors:   # script viết sai quy tắc: không chạy, không kết luận (quy tắc được ép bằng code, không chỉ là lời dặn)
+            result.verdict = results.NO_VERDICT
+            result.reason = ("Script vi phạm quy tắc viết nên không chạy (sửa rồi chạy lại; xem bằng "
+                             "python -X utf8 scripts/doi-chieu-script.py): " + "; ".join(rule_errors[:5]))
+            return result
         mod = load_script(path)
         result.code, result.title = mod.CASE_INFO.get("code", case_code.upper()), mod.CASE_INFO.get("title", "")
         info = dict(mod.CASE_INFO)
@@ -128,7 +147,7 @@ def run_single_case(browser, cfg, number, feature, case_code, record_video=True)
                 print(f"  (không đọc được danh sách API của ca: {type(error).__name__}: {error})")
             ctx.line()
             try:
-                ctx.finalize_videos(keep=result.verdict in (results.FAIL, results.PASS_MINOR_FAIL))
+                ctx.finalize_videos(keep=result.verdict in (results.FAIL, results.PASS_MINOR_FAIL) or bool(result.manual))
             except Exception as error:  # noqa: BLE001
                 print(f"  (không xử lý được video: {type(error).__name__}: {error})")
         if mod is not None:

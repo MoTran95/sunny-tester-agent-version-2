@@ -1,0 +1,326 @@
+{
+ "cong_cu": "chup-thao-tac.py",
+ "anh": "24-enter-ba-lan-sau-ba-lan-enter.jpg",
+ "sha256_anh": "8da197c98d789ecfefed2101b4e39e3977df624fb3b1deb74ac177c6ae6a8358",
+ "thoi_gian": "2026-12-17T13:03:29+07:00",
+ "dia_chi_trang": "https://staging-ecommerce-lite.vercel.app/",
+ "tieu_de_trang": "Sunny Commerce",
+ "cac_buoc_truoc_do": [
+  "mở https://staging-ecommerce-lite.vercel.app/",
+  "điền ô 'Login email' ('Email address'): <tài khoản SHOPPER, tên đăng nhập từ .env>",
+  "điền ô 'Login password' ('Password'): <tài khoản SHOPPER, mật khẩu từ .env>",
+  "nhấn phím Enter",
+  "nhấn phím Enter",
+  "nhấn phím Enter"
+ ],
+ "buoc_goc": {
+  "dia_chi": "https://staging-ecommerce-lite.vercel.app/",
+  "ten": "enter-ba-lan",
+  "rong": 1280,
+  "cao": 900,
+  "buoc": [
+   {
+    "lam": "mo",
+    "duong_dan": "/"
+   },
+   {
+    "lam": "dien",
+    "o": "Login email",
+    "tai_khoan": "SHOPPER",
+    "phan": "ten"
+   },
+   {
+    "lam": "dien",
+    "o": "Login password",
+    "tai_khoan": "SHOPPER",
+    "phan": "mat_khau"
+   },
+   {
+    "lam": "phim",
+    "phim": "Enter"
+   },
+   {
+    "lam": "phim",
+    "phim": "Enter"
+   },
+   {
+    "lam": "phim",
+    "phim": "Enter"
+   },
+   {
+    "lam": "cho_chu",
+    "chu": "My orders",
+    "giay": 60
+   },
+   {
+    "lam": "chup",
+    "ten": "sau-ba-lan-enter"
+   }
+  ]
+ },
+ "chu_moi": [
+  "Welcome back, Sunny!",
+  "Shop",
+  "My orders",
+  "Profile",
+  "Bag",
+  "0",
+  "SS",
+  "↪",
+  "Loading your store…",
+  "Everyday goods for brighter routines.",
+  "Sunny Commerce training environment"
+ ],
+ "chu_mat": [
+  "AUTOMATION TRAINING PLAYGROUND",
+  "Run the shop.",
+  "Test every journey.",
+  "A realistic, resettable commerce workspace designed for curious testers and reliable automation.",
+  "MC",
+  "AP",
+  "NW",
+  "Safe to explore",
+  "Every action uses training data",
+  "Sign in",
+  "Create account",
+  "WELCOME BACK",
+  "Sign in to your workspace",
+  "Use the training account or your own learner account.",
+  "Email address",
+  "Password",
+  "Forgot password?",
+  "Show",
+  "Remember me on this device",
+  "Sign in",
+  "→",
+  "Sunny Commerce · Training environment"
+ ],
+ "chu_hien": "Welcome back, Sunny!\nS\nsunny\nShop\nMy orders\nProfile\nBag\n0\nSS\n↪\nLoading your store…\nS\nsunny\n\nEveryday goods for brighter routines.\n\nSunny Commerce training environment",
+ "chu_thoang_qua": [
+  "S sunny Automation training playground Run the shop. Test every journey. A realistic, resettable commerce workspace designed for curious testers and reliable automation. MC AP NW Safe to explore Every action uses training data",
+  "Automation training playground Run the shop. Test every journey. A realistic, resettable commerce workspace designed for curious testers and reliable automation. MC AP NW Safe to explore Every action uses training data",
+  "Automation training playground",
+  "Run the shop. Test every journey.",
+  "A realistic, resettable commerce workspace designed for curious testers and reliable automation.",
+  "MC AP NW Safe to explore Every action uses training data",
+  "MC AP NW",
+  "MC",
+  "AP",
+  "NW",
+  "Safe to explore Every action uses training data",
+  "Safe to explore",
+  "Every action uses training data",
+  "Sign in Create account",
+  "Sign in",
+  "Create account",
+  "Sign in to your workspace",
+  "Use the training account or your own learner account.",
+  "shopper@sunny.test",
+  "•••",
+  "Email address Password Forgot password? Show Remember me on this device Sign in →",
+  "Email address",
+  "Password Forgot password? Show",
+  "Password Forgot password?",
+  "Password",
+  "Forgot password?",
+  "Show",
+  "Remember me on this device",
+  "Sign in →",
+  "→",
+  "Sunny Commerce · Training environment",
+  "Signing in…"
+ ],
+ "vi_tri": [
+  {
+   "the": "div",
+   "vai_tro": "status",
+   "ten": "Welcome back, Sunny!",
+   "x": 968,
+   "y": 835,
+   "w": 290,
+   "h": 43
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "Sunny Store home",
+   "x": 64,
+   "y": 20,
+   "w": 474,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "S",
+   "x": 64,
+   "y": 20,
+   "w": 35,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "sunny",
+   "x": 109,
+   "y": 23,
+   "w": 66,
+   "h": 30
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "Shop",
+   "x": 538,
+   "y": 2,
+   "w": 32,
+   "h": 71
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "My orders",
+   "x": 604,
+   "y": 2,
+   "w": 64,
+   "h": 71
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "Profile",
+   "x": 702,
+   "y": 2,
+   "w": 40,
+   "h": 71
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Open shopping cart",
+   "x": 1046,
+   "y": 18,
+   "w": 80,
+   "h": 39,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(231, 232, 226)",
+    "chu": "rgb(0, 0, 0)",
+    "nen": "rgb(255, 255, 255)"
+   }
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "Bag",
+   "x": 1062,
+   "y": 30,
+   "w": 22,
+   "h": 16
+  },
+  {
+   "the": "b",
+   "vai_tro": "",
+   "ten": "0",
+   "x": 1093,
+   "y": 26,
+   "w": 24,
+   "h": 24
+  },
+  {
+   "the": "div",
+   "vai_tro": "",
+   "ten": "SS",
+   "x": 1136,
+   "y": 21,
+   "w": 34,
+   "h": 34
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Sign out",
+   "x": 1180,
+   "y": 20,
+   "w": 36,
+   "h": 36,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(102, 115, 108)",
+    "chu": "rgb(102, 115, 108)",
+    "nen": "rgba(0, 0, 0, 0)"
+   }
+  },
+  {
+   "the": "strong",
+   "vai_tro": "",
+   "ten": "Loading your store…",
+   "x": 20,
+   "y": 131,
+   "w": 1240,
+   "h": 21
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "S sunny",
+   "x": 77,
+   "y": 770,
+   "w": 375,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "S",
+   "x": 77,
+   "y": 770,
+   "w": 35,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "sunny",
+   "x": 122,
+   "y": 772,
+   "w": 66,
+   "h": 30
+  },
+  {
+   "the": "p",
+   "vai_tro": "",
+   "ten": "Everyday goods for brighter routines.",
+   "x": 452,
+   "y": 779,
+   "w": 375,
+   "h": 16
+  },
+  {
+   "the": "small",
+   "vai_tro": "",
+   "ten": "Sunny Commerce training environment",
+   "x": 828,
+   "y": 779,
+   "w": 375,
+   "h": 17
+  }
+ ],
+ "bong_bong": [],
+ "yeu_cau_gui": [
+  "POST https://staging-ecommerce-lite.vercel.app/api/auth/login"
+ ],
+ "phan_hoi": [
+  "GET / 200",
+  "GET /api/me 401",
+  "POST /api/auth/login 200"
+ ],
+ "cookie_dat": [],
+ "vung_che": [
+  "*:has-text(\"Customer training login\"):not(:has-text(\"Email address\"))"
+ ]
+}

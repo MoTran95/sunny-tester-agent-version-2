@@ -9,3 +9,6 @@ command -v python >/dev/null 2>&1 || PY=python3
 # Chặn code gọi lại tên hàm/hằng tiếng Việt cũ (đã đổi sang tiếng Anh 12/2026; tra: scripts/tra-ten-cu.py <tên>)
 PYS=$(git diff --cached --name-only --diff-filter=ACM -- '*.py')
 [ -z "$PYS" ] || "$PY" -X utf8 scripts/tra-ten-cu.py --kiem $PYS || { echo "pre-commit: còn tên cũ, commit bị hủy"; exit 1; }
+# Bộ kiểm quy tắc (script test, SRS, sơ đồ, bằng chứng) cho mọi tệp đã đổi: còn lỗi thì không cho commit.
+# Cùng bộ kiểm với hook của AI và kiểm trên GitHub, nên máy nào, ai commit cũng bị giữ cùng quy tắc.
+"$PY" -X utf8 scripts/hook-kiem.py --kiem-tat-ca || { echo "pre-commit: bộ kiểm còn lỗi (xem các dòng LỖI ở trên), commit bị hủy"; exit 1; }

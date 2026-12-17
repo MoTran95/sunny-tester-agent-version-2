@@ -495,7 +495,35 @@ def draw(path, mid=None):
     if kind not in DRAWERS:
         raise ValueError('%s: "loai" phải là một trong %s' % (path, ', '.join(DRAWERS)))
     mid = mid or 'm' + re.sub(r'\W', '', os.path.splitext(os.path.basename(path))[0])
-    return DRAWERS[kind](d, mid)
+    return DRAWERS[kind](d, mid) + evidence_list(d)
+
+
+EVIDENCE_PARTS = {'tong-quan': (('vai-tro', 'Vai trò'), ('buoc', 'Bước')), 'tuan-tu': (('buoc', 'Bước'),),
+                  'trang-thai': (('trang-thai', 'Trạng thái'), ('chuyen', 'Mũi tên'))}
+
+
+def evidence_list(d):
+    """Dòng "bằng chứng" dưới sơ đồ: mỗi ý ứng với ảnh chụp nào (hoặc ❓ chưa thử), để người đọc tự đối chiếu."""
+    items = []
+    for key, label in EVIDENCE_PARTS.get(d.get('loai'), ()):
+        for i, x in enumerate(d.get(key) or [], 1):
+            if not isinstance(x, dict):
+                continue
+            name = x.get('ten') or x.get('nhan') or x.get('vai') or x.get('id') or ''
+            name = re.sub(r'\s+', ' ', str(name)).strip()
+            so = x.get('so', i)
+            if x.get('chua-thu'):
+                where = '❓ chưa thử thật'
+            elif x.get('anh'):
+                where = 'ảnh ' + ', '.join(str(a) for a in x['anh'])
+            else:
+                where = '<b>chưa có ảnh</b>'
+            head = label + (' ' + esc(str(so)) if key in ('buoc', 'chuyen') else '')
+            items.append('<li>%s “%s”: %s</li>' % (head, esc(name), where))
+    if not items:
+        return ''
+    return ('<details class="bang-chung-so-do"><summary>Bằng chứng từng ý của sơ đồ (%d ý)</summary><ul>%s</ul></details>'
+            % (len(items), ''.join(items)))
 
 
 def preview_page(svgs):

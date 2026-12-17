@@ -1,0 +1,155 @@
+{
+  "project": "ecommerce-lite",
+  "timestamp": "2026-12-16 15:26:52",
+  "results": [
+    {
+      "case_id": "dang-nhap/tc-001",
+      "code": "TC-001",
+      "title": "Hiện form đăng nhập khi mở trang chủ lúc chưa đăng nhập",
+      "smoke_number": "",
+      "verdict": "Đạt",
+      "reason": "",
+      "checks": [
+        {
+          "kind": "main",
+          "title": "Bước 2: hiện form đăng nhập có ô email, ô mật khẩu, nút Sign in",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Email address",
+            "Password",
+            "Sign in"
+          ],
+          "account": "",
+          "error_note": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 2: không vào thẳng cửa hàng",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "WELCOME, SUNNY"
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 2: vẫn hiện “WELCOME, SUNNY”, đáng ra không có."
+        },
+        {
+          "kind": "minor",
+          "title": "Bước 2: có hai tab Sign in và Create account, ô Remember me, nút Show, liên kết Forgot password?",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Create account",
+            "Remember me on this device",
+            "Show",
+            "Forgot password?"
+          ],
+          "account": "",
+          "error_note": ""
+        }
+      ],
+      "images": [
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-001-form-dang-nhap-20261216-152638.png",
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-001-kiem-20261216-152638.png"
+      ],
+      "error_images": [],
+      "error_image_captions": {},
+      "videos": [],
+      "seconds": 4.2
+    },
+    {
+      "case_id": "dang-nhap/tc-005",
+      "code": "TC-005",
+      "title": "Báo lỗi ở cả hai ô và không gửi yêu cầu khi bỏ trống email và mật khẩu",
+      "smoke_number": "",
+      "verdict": "Đạt",
+      "reason": "",
+      "checks": [
+        {
+          "kind": "main",
+          "title": "Bước 3: dưới ô email hiện Enter your email address.",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Enter your email address."
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 3 (bấm Sign in): dưới ô email không thấy Enter your email address."
+        },
+        {
+          "kind": "main",
+          "title": "Bước 3: dưới ô mật khẩu hiện Enter your password.",
+          "passed": true,
+          "note": "",
+          "mark_text": [
+            "Enter your password."
+          ],
+          "account": "",
+          "error_note": "Lỗi ở bước 3 (bấm Sign in): dưới ô mật khẩu không thấy Enter your password."
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: Network không có yêu cầu POST /api/auth/login",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": ""
+        }
+      ],
+      "images": [
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-005-bo-trong-hai-o-20261216-152642.png",
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-005-kiem-20261216-152642.png"
+      ],
+      "error_images": [],
+      "error_image_captions": {},
+      "videos": [],
+      "seconds": 3.8
+    },
+    {
+      "case_id": "dang-nhap/tc-016",
+      "code": "TC-016",
+      "title": "Hệ thống trả đúng thông tin người đang đăng nhập khi xem /api/me sau đăng nhập",
+      "smoke_number": "",
+      "verdict": "Đạt",
+      "reason": "",
+      "checks": [
+        {
+          "kind": "main",
+          "title": "Bước 4: mã trạng thái 200",
+          "passed": true,
+          "note": "GET /api/me → 200 (802 ms)",
+          "mark_text": [],
+          "account": "",
+          "error_note": ""
+        },
+        {
+          "kind": "main",
+          "title": "Bước 4: user có email shopper@sunny.test, name Sunny Shopper, role Customer",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": ""
+        },
+        {
+          "kind": "minor",
+          "title": "Bước 4: user có id và workspaceId",
+          "passed": true,
+          "note": "",
+          "mark_text": [],
+          "account": "",
+          "error_note": ""
+        }
+      ],
+      "images": [
+        "evidence\\ecommerce-lite\\chay-test\\dang-nhap-tc-016-cua-hang-truoc-khi-goi-api-20261216-152652.png"
+      ],
+      "error_images": [],
+      "error_image_captions": {},
+      "videos": [],
+      "seconds": 9.7
+    }
+  ]
+}

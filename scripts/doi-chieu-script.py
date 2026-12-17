@@ -9,11 +9,16 @@ Chỉ ĐỌC file (test-case.md và auto/tc-*.py), không mở trang, không ch�
 Cách đối chiếu:
 - Cột "Kết quả mong đợi" chia theo "Bước N: …" (cách nhau bằng <br>); mỗi bước tách ý theo dấu ";".
 - Script: mọi lời gọi `check_*` (check_text, check_main, check_status…); bước của ý kiểm đọc từ chữ "Bước N" trong tên ý.
-- THIẾU (lỗi, thoát mã 1): bước có mong đợi mà script không có ý kiểm nào ghi bước đó.
-- CẦN XEM (không đổi mã thoát): số ý kiểm của bước ít hơn số ý mong đợi; ý kiểm không ghi "Bước N"; ý tự viết
-  (check_main/check_minor) không ghi `expected=`/`seen=`; script chờ theo số giây (wait_for_timeout, networkidle, sleep);
-  ý "KHÔNG hiện" (check_text absent=True) đứng sau một thao tác mà chưa có dấu hiệu dương nào (ý CÓ hiện, wait_text,
-  has_text, wait_url…) xác nhận trang đã phản hồi thao tác đó: kiểm "không hiện" khi trang chưa phản hồi có thể Đạt quá sớm.
+Mọi điều dưới đây là LỖI (thoát mã 1; hook, commit, GitHub và run_tests đều chặn), không còn mục "chỉ nhắc":
+- bước có mong đợi mà script không có ý kiểm nào ghi bước đó; số ý kiểm của bước ít hơn số ý mong đợi;
+- ý kiểm không ghi "Bước N"; ý tự viết (check_main/check_minor) không ghi `expected=`/`seen=`;
+- ý kiểm dùng giá trị cố định (`check_main("…", True)`): không phải điều thấy trên trang;
+- kiểm "KHÔNG hiện" (`check_text(absent=True)`, `not ctx.has_text(…)`, so với danh sách rỗng `[]`): người dùng chốt
+  2026-12-17 chỉ kiểm điều CÓ hiện; đổi sang điều có hiện thay thế, không có thì `ctx.manual_check(...)` (Kiểm tay);
+- chờ theo số giây (wait_for_timeout, networkidle, sleep);
+- dùng thẳng Playwright (`ctx.page`, `import playwright`, gọi `.click/.fill/.locator/.evaluate/.inner_text…` trên Locator):
+  bỏ qua bước đợi trang của thư viện, không ghi mong đợi/thấy gì. Dùng hàm `ctx.*` (danh mục: scripts/danh-muc-ham.md).
+Hàm dùng chung nhập từ tệp cùng thư mục (`from login_common import …`) cũng được soát.
 Lệnh không biết ý kiểm có ĐÚNG nội dung mong đợi không (việc đó người duyệt xem, hoặc đọc "mong đợi / thấy gì"
 trong kết quả chạy). Nó chỉ chặn chỗ hổng thấy được: bước bị bỏ quên, ý thiếu.
 """
@@ -28,6 +33,14 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 STEP_RE = re.compile(r"Bước\s+(\d+(?:\s*(?:,|và|-|–|đến)\s*\d+)*)", re.I)
 TIME_WAITS = ("wait_for_timeout", "networkidle", "time.sleep")
+# Hàm của Playwright thô: gọi trên thứ không phải `ctx` (Locator, Page) là bỏ qua thư viện
+RAW_METHODS = {"click", "dblclick", "fill", "type", "press", "press_sequentially", "check", "uncheck", "hover", "tap", "focus",
+               "select_option", "set_input_files", "dispatch_event", "locator", "evaluate", "evaluate_all", "inner_text",
+               "inner_html", "text_content", "input_value", "get_attribute", "is_visible", "is_hidden", "is_enabled",
+               "is_disabled", "is_checked", "bring_to_front", "goto", "reload", "go_back", "go_forward", "wait_for",
+               "wait_for_selector", "wait_for_load_state", "wait_for_url", "wait_for_function", "wait_for_timeout",
+               "query_selector", "query_selector_all", "all_inner_texts", "all_text_contents", "nth",
+               "get_by_role", "get_by_text", "get_by_label", "get_by_placeholder", "get_by_test_id", "screenshot"}
 # Thao tác làm trang đổi (sau đó cần dấu hiệu dương trước khi kiểm "không hiện")
 ACTIONS = {"click", "hover", "fill", "type_text", "press", "fill_date", "select", "choose_suggestion", "open_menu", "set_checked",
            "upload", "fill_form", "search", "sort_by", "next_page", "close_dialog", "goto", "open_route", "submit_login", "sign_in",
@@ -133,12 +146,23 @@ def _events(nodes, helpers, extra="", depth=0):
         if not isinstance(node.func, ast.Attribute):
             continue
         name = node.func.attr
+        recv = node.func.value
+        if (name in RAW_METHODS or (name == "count" and not node.args)) and not (isinstance(recv, ast.Name) and recv.id == "ctx"):
+            out.append(("bad", f"gọi thẳng `.{name}(…)` của Playwright: bỏ qua bước đợi trang của thư viện; dùng hàm `ctx.*` "
+                               "(tra scripts/danh-muc-ham.md)", line))
+        if name in ("check_main", "check_minor") and node.args[1:2] and isinstance(node.args[1], ast.Constant):
+            out.append(("bad", f"`{name}` với giá trị cố định `{node.args[1].value!r}`: ý kiểm phải là điều đọc từ trang", line))
+        if name == "check_equal" and node.args[2:3] and isinstance(node.args[2], (ast.List, ast.Tuple)) and not node.args[2].elts:
+            out.append(("bad", "so với danh sách rỗng `[]` là kiểm “KHÔNG có”: đổi sang điều CÓ hiện, không có thì ctx.check_manual", line))
         absent = name == "check_text" and any(k.arg == "absent" and isinstance(k.value, ast.Constant) and k.value.value
                                               for k in node.keywords)
         kind = ("absent" if absent else "positive" if name in POSITIVE or name == "check_text"
                 else "action" if name in ACTIONS else None)
         if kind:
             out.append(("kind", kind, name, line))
+        if absent:
+            out.append(("bad", "`check_text(absent=True)` kiểm “KHÔNG hiện”: chỉ kiểm điều CÓ hiện (đổi sang điều có hiện thay thế, "
+                               "không có thì ctx.check_manual)", line))
         if name.startswith("check_"):
             texts = [t for a in node.args for t in _strings(a)] + [t for k in node.keywords for t in _strings(k.value)]
             joined = (extra + " " + " ".join(texts)).strip()
@@ -165,6 +189,27 @@ def read_script(py_file):
         for i, line in enumerate(lines, fn.lineno):
             if any(w in line for w in TIME_WAITS) and not line.strip().startswith("#"):
                 waits.append((f"{mod.name} dòng {i}", line.strip()[:80]))
+    bad = [(line, text) for kind, text, line in (e for e in events if e[0] == "bad")]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and node.attr == "page" and isinstance(node.value, ast.Name) and node.value.id == "ctx":
+            bad.append((node.lineno, "dùng thẳng `ctx.page` (trang Playwright thô): bỏ qua bước đợi trang; dùng hàm `ctx.*`"))
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            names = [node.module or ""] if isinstance(node, ast.ImportFrom) else [a.name for a in node.names]
+            if any(n.startswith("playwright") for n in names):
+                bad.append((node.lineno, "nhập thẳng thư viện playwright: script chỉ dùng `ctx`"))
+        if (isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not) and isinstance(node.operand, ast.Call)
+                and isinstance(node.operand.func, ast.Attribute) and node.operand.func.attr in ("has_text", "wait_text", "has_button")):
+            bad.append((node.lineno, f"`not ctx.{node.operand.func.attr}(…)` là kiểm “KHÔNG hiện”: đổi sang điều CÓ hiện, "
+                                     "không có thì ctx.check_manual"))
+    for fn, mod, _ in helpers.values():   # hàm dùng chung: soát cả tệp chung
+        mt = ast.parse(mod.read_text(encoding="utf-8"))
+        for node in ast.walk(mt):
+            if isinstance(node, ast.Attribute) and node.attr == "page" and isinstance(node.value, ast.Name) and node.value.id == "ctx":
+                bad.append((f"{mod.name} dòng {node.lineno}", "dùng thẳng `ctx.page`: dùng hàm `ctx.*`"))
+        for ev in _events([mt], {}):
+            if ev[0] == "bad":
+                bad.append((f"{mod.name} dòng {ev[2]}", ev[1]))
+    bad = list(dict.fromkeys(bad))
     unconfirmed, confirmed = [], True
     for ev in events:
         if ev[0] != "kind":
@@ -176,35 +221,60 @@ def read_script(py_file):
             confirmed = True
         elif kind == "absent" and not confirmed:
             unconfirmed.append(line)
-    return checks, waits, unconfirmed
+    return checks, waits, unconfirmed, bad
 
 
 def compare(code, expected_text, py_file):
-    """Trả (thiếu, cần xem): hai danh sách câu."""
-    gaps, review = [], []
+    """Trả danh sách lỗi (câu). Rỗng = script đạt quy tắc."""
+    errors = []
     expected = expected_by_step(expected_text)
-    checks, waits, unconfirmed = read_script(py_file)
+    checks, waits, unconfirmed, bad = read_script(py_file)
     per_step = {}
     for name, steps, text, has_evidence, line in checks:
-        for s in steps:
+        for s in steps or ({0} if 0 in expected else set()):   # test case không ghi bước: ý kiểm không cần ghi bước
             per_step[s] = per_step.get(s, 0) + 1
-        if not steps:
-            review.append(f"dòng {line}: ý kiểm `{name}` không ghi “Bước N” trong tên ý, không gắn được với mong đợi nào")
+        if not steps and 0 not in expected:
+            errors.append(f"dòng {line}: ý kiểm `{name}` không ghi “Bước N” trong tên ý, không gắn được với mong đợi nào")
         if name in ("check_main", "check_minor") and not has_evidence:
-            review.append(f"dòng {line}: `{name}` tự viết không ghi expected=/seen= (kết quả sẽ không nói mong đợi gì, thấy gì)")
+            errors.append(f"dòng {line}: `{name}` tự viết không ghi expected=/seen= (kết quả sẽ không nói mong đợi gì, thấy gì)")
     for step, items in sorted(expected.items()):
         label = f"Bước {step}" if step else "Mong đợi không ghi bước"
         n = per_step.get(step, 0)
         if n == 0:
-            gaps.append(f"{label}: test case mong đợi “{'; '.join(items)}” nhưng script không có ý kiểm nào ghi {label}")
+            errors.append(f"{label}: test case mong đợi “{'; '.join(items)}” nhưng script không có ý kiểm nào ghi {label}")
         elif n < len(items):
-            review.append(f"{label}: test case có {len(items)} ý mong đợi ({'; '.join(items)}), script có {n} ý kiểm: xem có ý nào chưa kiểm")
+            errors.append(f"{label}: test case có {len(items)} ý mong đợi ({'; '.join(items)}), script có {n} ý kiểm: "
+                          "mỗi ý mong đợi cần một ý kiểm riêng")
     for line in unconfirmed:
-        review.append(f"dòng {line}: kiểm “KHÔNG hiện” ngay sau thao tác mà chưa có dấu hiệu nào (ý CÓ hiện, wait_text, wait_url…) "
-                      "xác nhận trang đã phản hồi: thêm một ý kiểm CÓ hiện trước, kẻo Đạt quá sớm")
+        errors.append(f"dòng {line}: kiểm “KHÔNG hiện” ngay sau thao tác")
     for line, text in waits:
-        review.append(f"{line}: chờ theo số giây (`{text}`); thư viện đã tự đợi trang xử lý xong, nên bỏ")
-    return gaps, review
+        errors.append(f"{line}: chờ theo số giây (`{text}`); thư viện đã tự đợi trang xử lý xong, nên bỏ")
+    for line, text in bad:
+        errors.append(f"{line if isinstance(line, str) else f'dòng {line}'}: {text}")
+    return list(dict.fromkeys(errors))
+
+
+def rule_errors(py_file):
+    """Chỉ lỗi quy tắc viết (không cần test case): kiểm KHÔNG hiện, chờ theo số giây, dùng thẳng Playwright, giá trị cố định."""
+    _, waits, _, bad = read_script(Path(py_file))
+    out = [f"{line}: chờ theo số giây (`{text}`); thư viện đã tự đợi trang xử lý xong, nên bỏ" for line, text in waits]
+    out += [f"{line if isinstance(line, str) else f'dòng {line}'}: {text}" for line, text in bad]
+    return list(dict.fromkeys(out))
+
+
+def check_file(py_file):
+    """Dùng cho run_tests và hook: soát một script tc-*.py theo test-case.md cùng tính năng → danh sách lỗi."""
+    py_file = Path(py_file)
+    md = py_file.parent.parent / "test-case.md"
+    code = py_file.stem.upper()
+    if not md.exists():
+        return [f"không có {md.name} cạnh thư mục auto/ để đối chiếu"]
+    cases = read_cases(md)
+    if code not in cases:
+        return [f"{code} không có trong {md.name}"]
+    if not cases[code].strip():   # test case chưa ghi mong đợi (bộ kiểm test case báo việc đó): chỉ soát quy tắc viết
+        return rule_errors(py_file)
+    return compare(code, cases[code], py_file)
 
 
 def main(argv=None):
@@ -219,7 +289,7 @@ def main(argv=None):
     project = args.project or config.current_project()
     base = config.ROOT / "testing" / project
     features = [base / args.feature] if args.feature else sorted(p for p in base.iterdir() if (p / "test-case.md").exists())
-    total_gaps = total_review = checked = 0
+    total_gaps = checked = 0
     for feature in features:
         md = feature / "test-case.md"
         if not md.exists():
@@ -233,21 +303,17 @@ def main(argv=None):
             if not py.exists():
                 continue
             checked += 1
-            gaps, review = compare(code, expected_text, py)
-            if not gaps and not review:
+            errors = compare(code, expected_text, py)
+            if not errors:
                 continue
             print(f"\n{feature.name}/{code} ({py.relative_to(config.ROOT).as_posix()})")
-            for g in gaps:
-                print(f"  THIẾU: {g}")
-            for r in review:
-                print(f"  CẦN XEM: {r}")
-            total_gaps += len(gaps)
-            total_review += len(review)
-    print(f"\nĐã đối chiếu {checked} script. THIẾU: {total_gaps}. CẦN XEM: {total_review}.")
+            for e in errors:
+                print(f"  LỖI: {e}")
+            total_gaps += len(errors)
+    print(f"\nĐã đối chiếu {checked} script. LỖI: {total_gaps}.")
     if total_gaps:
-        print("Có bước mong đợi chưa được kiểm: script có thể ra Đạt dù trang sai ở bước đó. Thêm ý kiểm rồi chạy lại lệnh này.")
+        print("Script vi phạm quy tắc thì run_tests ra Không kết luận, hook và commit bị chặn. Sửa theo từng dòng rồi chạy lại lệnh này.")
     return 1 if total_gaps else 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -1,0 +1,90 @@
+{
+  "loai": "tuan-tu",
+  "mo-ta": "Luồng mua hàng thành công",
+  "lan": [
+    {
+      "id": "SHOPPER",
+      "mau": "p1",
+      "ten": "SHOPPER",
+      "phu": "Customer"
+    },
+    {
+      "id": "WEB",
+      "mau": "sys",
+      "ten": "Trang web",
+      "phu": "cửa hàng"
+    },
+    {
+      "id": "API",
+      "mau": "ext",
+      "ten": "API hệ thống",
+      "phu": "/api/store"
+    }
+  ],
+  "buoc": [
+    {
+      "tu": "SHOPPER",
+      "den": "WEB",
+      "nhan": "Bấm + ở sản phẩm"
+    },
+    {
+      "tu": "WEB",
+      "den": "API",
+      "nhan": "POST /cart/items"
+    },
+    {
+      "tu": "API",
+      "den": "WEB",
+      "nhan": "201: đã thêm",
+      "tra-ve": true
+    },
+    {
+      "tu": "SHOPPER",
+      "den": "WEB",
+      "nhan": "Bấm Bag rồi Checkout"
+    },
+    {
+      "tu": "WEB",
+      "den": "API",
+      "nhan": "GET /cart"
+    },
+    {
+      "tu": "SHOPPER",
+      "den": "WEB",
+      "nhan": "Nhập tên, địa chỉ,\nbấm Place order"
+    },
+    {
+      "tu": "WEB",
+      "den": "API",
+      "nhan": "POST /checkout"
+    },
+    {
+      "tu": "API",
+      "den": "WEB",
+      "nhan": "201: đơn SUN-1049",
+      "tra-ve": true
+    },
+    {
+      "tu": "WEB",
+      "den": "SHOPPER",
+      "nhan": "Order confirmed",
+      "tra-ve": true
+    },
+    {
+      "tu": "SHOPPER",
+      "den": "WEB",
+      "nhan": "Bấm View my order"
+    },
+    {
+      "tu": "WEB",
+      "den": "API",
+      "nhan": "GET /orders"
+    },
+    {
+      "tu": "WEB",
+      "den": "SHOPPER",
+      "nhan": "Đơn ở trạng thái Processing",
+      "tra-ve": true
+    }
+  ]
+}

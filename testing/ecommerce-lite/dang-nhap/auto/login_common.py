@@ -28,26 +28,19 @@ def vao_cua_hang(ctx):
 
 
 def kiem_o_form(ctx, buoc, account=None):
-    """Đang ở form đăng nhập: CÓ hiện tiêu đề form (dấu hiệu trang đã phản hồi), rồi KHÔNG hiện lời chào của cửa hàng."""
+    """Đang ở form đăng nhập (chỉ kiểm điều CÓ hiện): tiêu đề form và nút Sign in."""
     ctx.check_text(TIEU_DE_FORM, buoc, title=f"{buoc}: hiện form đăng nhập", seconds=10, account=account)
-    ctx.check_text(CUA_HANG, buoc, absent=True, title=f"{buoc}: không hiện cửa hàng", account=account)
+    ctx.check_visible("button", "Sign in", f"{buoc}: có nút Sign in (đang ở form, chưa vào cửa hàng)", account=account)
 
 
 def kiem_vao_cua_hang(ctx, buoc, account=None):
-    """Đã vào cửa hàng: CÓ hiện lời chào (dấu hiệu trang đã phản hồi), rồi KHÔNG còn form đăng nhập."""
+    """Đã vào cửa hàng (chỉ kiểm điều CÓ hiện): lời chào của cửa hàng và nút Sign out."""
     ctx.check_text(CUA_HANG, buoc, match="loose", seconds=15, title=f"{buoc}: vào cửa hàng, hiện {CUA_HANG}", account=account)
-    ctx.check_text(TIEU_DE_FORM, buoc, absent=True, title=f"{buoc}: không còn form đăng nhập", account=account)
+    ctx.check_visible("button", "Sign out", f"{buoc}: có nút Sign out (đã đăng nhập, rời form)", account=account)
 
 
 def vien_o(ctx, nhan):
-    """Màu viền và lớp CSS của ô `nhan` lúc này (đọc sau khi trang xử lý xong). `red`: viền có sắc đỏ rõ (đỏ hơn hẳn xanh lá, xanh dương)."""
-    ctx.wait_settled()
-    color, cls = ctx.field(nhan).evaluate("e => [getComputedStyle(e).borderTopColor, e.className]")
+    """Màu viền của ô `nhan` lúc này (đọc sau khi trang xử lý xong). `red`: viền có sắc đỏ rõ (đỏ hơn hẳn xanh lá, xanh dương)."""
+    color = ctx.field_style(nhan, "border-top-color")
     so = [int(x) for x in color[color.find("(") + 1:color.find(")")].split(",")[:3]]
-    return {"color": color, "cls": cls, "red": so[0] >= 150 and so[0] - max(so[1], so[2]) >= 80}
-
-
-def chu_nut_mat_khau(ctx):
-    """Chữ đang hiện trên nút Show/Hide của ô mật khẩu (đọc sau khi trang xử lý xong)."""
-    ctx.wait_settled()
-    return ctx.page.locator("#toggle-password").inner_text().strip()
+    return {"color": color, "red": so[0] >= 150 and so[0] - max(so[1], so[2]) >= 80}

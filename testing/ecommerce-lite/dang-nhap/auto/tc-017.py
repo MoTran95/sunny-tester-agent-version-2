@@ -18,7 +18,7 @@ def run(ctx):
         ctx.precondition("tab 2 đã về form đăng nhập", ctx.has_text(TIEU_DE_FORM, account=tab2))
     finally:
         tab2.close()
-    ctx.page.bring_to_front()                               # Bước 4: về tab 1, sửa địa chỉ thành #my-orders
+    ctx.bring_to_front()                                    # Bước 4: về tab 1, sửa địa chỉ thành #my-orders
     ctx.open_route("#my-orders")
     kiem_o_form(ctx, "Bước 5")                              # Bước 5: nhìn màn hình tab 1
     ctx.screenshot("tab-1-sau-khi-chuyen-trang")

@@ -25,7 +25,7 @@ Sinh tự động bởi `python -X utf8 scripts/danh-muc-ham.py` từ docstring 
 ## Quy tắc đúng-sai (kiểm thử phải đúng tuyệt đối: đúng ra Đạt, sai ra Không đạt, không chắc ra Không kết luận)
 - **Thao tác** không làm được (không thấy phần tử, mô tả khớp NHIỀU phần tử) → Không kết luận. Khớp nhiều: ghi `exact=True` hoặc tìm trong vùng (`account=ctx.row(...)`, `ctx.card(...)`, `ctx.region(...)`, `ctx.dialog()`).
 - **Quan sát** là sự thật: kiểm sai → Không đạt. Không chắc điều mình thấy (lỗi không gắn được với ô, danh sách rỗng, chưa đọc hết trang) → hàm tự ra Không kết luận.
-- Kiểm chữ CÓ hiện phân biệt hoa thường; kiểm chữ KHÔNG hiện thì không phân biệt. `check_equal`/`check_json` so đúng cả kiểu ('5' khác 5); trường JSON không có là sai.
+- Chỉ kiểm điều CÓ hiện (phân biệt hoa thường). Không kiểm "KHÔNG hiện" (`absent=True`, `not ctx.has_text`, so với `[]`): lệnh đối chiếu chặn, run_tests không chạy. Đổi sang điều có hiện thay thế (ví dụ "không vào cửa hàng" → vẫn hiện form và nút Sign in); không có thì `ctx.check_manual(...)` (Kiểm tay: ca ra Không kết luận, không bao giờ Đạt; điều sai máy đã thấy được thì ghi `seen_wrong=` để ra Không đạt). Không dùng `ctx.page`, không gọi `.click/.fill/.evaluate…` trên Locator: dùng hàm `ctx.*`. `check_equal`/`check_json` so đúng cả kiểu ('5' khác 5); trường JSON không có là sai.
 - Kiểm phần tử có mặt (ô, nút) bằng `check_visible`, không bằng chữ rời rạc trên trang (chữ "Password" có thể khớp nhầm "Forgot password?").
 - Không chờ số giây cố định: `has_text`, `wait_text_gone`, `wait_url`, `wait_settled`. Chưa biết tên ô/nút: `print(ctx.page_outline())` một lần khi viết script.
 - Hàm API trả `ApiResult`: `.status`, `.ok`, `.json`, `.get("a.b")`, `.text`, `.headers`, `.ms`; `None` khi trang không gửi yêu cầu.
