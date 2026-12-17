@@ -26,12 +26,21 @@ def check(name, ok, detail=""):
         FAILS.append(name)
 
 
-def make_repo(tmp, project=None, tester=None, url=None, settings=GOOD_HOOK):
+AG_HOOKS = {"kiem-su-that": {"PreToolUse": [{"matcher": "write_file|edit_file|run_command", "hooks": [
+    {"type": "command", "command": "python -X utf8 scripts/hook-kiem.py", "timeout": 120}]}]}}
+
+
+def make_repo(tmp, project=None, tester=None, url=None, settings=GOOD_HOOK, antigravity=False):
     repo = Path(tempfile.mkdtemp(dir=tmp))
     (repo / "scripts").mkdir()
     for f in ("check-ready.py", "_venv.py", "hook-kiem.py", "hook-kiem.sh"):
         shutil.copy(ROOT / "scripts" / f, repo / "scripts" / f)
-    (repo / ".claude").mkdir()
+    if antigravity:   # Antigravity build: hooks in .agents/hooks.json, no .claude/
+        (repo / ".agents").mkdir()
+        (repo / ".agents" / "hooks.json").write_text(json.dumps(AG_HOOKS), encoding="utf-8")
+        settings = None
+    else:
+        (repo / ".claude").mkdir()
     if settings is not None:
         (repo / ".claude" / "settings.json").write_text(json.dumps(settings), encoding="utf-8")
     if project:
@@ -111,6 +120,17 @@ def main():
         code, out = run(make_repo(tmp, "shop", "Tester A", "https://staging.example.test/"), "tao-bug-report")
         check("never reports ready (exit 2 or 1)", code in (1, 2), f"exit {code}")
         check("says the list is not declared yet", "chưa có danh sách yêu cầu riêng" in out, out)
+
+        print("9. Antigravity build (.agents/hooks.json, no .claude/)")
+        code, out = run(make_repo(tmp, "shop", "Tester A", "https://staging.example.test/", antigravity=True))
+        hook_line = next((l for l in out.splitlines() if "Bộ kiểm tự động" in l), "")
+        check("hook item is checked as Antigravity, not Claude Code", "Antigravity" in hook_line, hook_line or out[-400:])
+        python_ok = subprocess.run(["python", "-c", "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)"],
+                                   capture_output=True).returncode == 0 if shutil.which("python") else False
+        no_python = "không có Python 3.10+ tên `python`" in hook_line
+        check("Python check of the Antigravity hook matches this machine (`python` is a real Python 3.10+ or not)",
+              no_python != python_ok, f"python ok={python_ok}: {hook_line}")
+        check("a fresh folder whose hook never ran is not reported as ready", not hook_line.strip().startswith("ĐỦ"), hook_line)
 
         print("8. A check that crashes must count as missing")
         repo = make_repo(tmp, "shop", "Tester A", "https://staging.example.test/")
