@@ -865,6 +865,10 @@ def main():
               no_cap.max_consecutive_failures is None and failure_counter.refusal_reason(no_cap) == failure_counter.NO_CAP)
         check("unknown lockout: the refusal tells the AI exactly what to ask the tester",
               "Nhập sai mật khẩu nhiều lần có bị khóa không" in failure_counter.NO_CAP and "lockout: false" in failure_counter.NO_CAP)
+        content, integrity = docs_pages.split_srs_errors(["bằng chứng: BỘ KIỂM ĐÃ BỊ SỬA RỒI COMMIT trên máy này (x): khác bản gốc trên GitHub",
+                                                   "bằng chứng: dòng 9 X-R01: \"Please fill out this field.\" KHÔNG có trên màn hình"])
+        check("overview red box: checker-differs-from-GitHub is reported apart from SRS text errors",
+              len(integrity) == 1 and len(content) == 1 and "Please fill" in content[0])
         no_lock = config.Config("demo", {"env_prefix": "X", "default_url": "http://x", "login": {
             "id_labels": ["a"], "button_labels": ["b"], "login_api": "/a", "session_check_api": "/b", "session_minutes": 1,
             "lockout": False}}, {})
