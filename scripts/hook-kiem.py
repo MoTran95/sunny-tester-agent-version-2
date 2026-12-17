@@ -153,6 +153,20 @@ def kiem_da_doi(tep=None):
 
 
 # ---- đọc dữ liệu hook của từng phần mềm ----
+# Mỗi lần hook chặn, AI đọc lời chặn đúng lúc có lỗi: dặn luôn cách báo người dùng trong khung chat (Sunny chốt 2026-12-17:
+# khách phải hiểu lỗi ngay trong chat và có câu để dán nhờ AI sửa, không cần trang hướng dẫn riêng). Bài tự kiểm:
+# scripts/selftest/test_hook_user_message.py.
+BAO_NGUOI_DUNG = ("\n\nKhi trả lời người dùng về lỗi này: viết bằng lời thường, không chép nguyên các dòng trên: (1) lỗi là gì, "
+                  "(2) vì sao xảy ra, (3) bạn đã sửa thế nào hoặc đang sửa tới đâu, kết quả kiểm lại đúng hay sai. Việc người dùng "
+                  "phải tự làm (cho phép, đưa tài khoản, cài thêm, cập nhật bộ kit, chạy lệnh ở terminal) thì kèm đúng một câu để dán: "
+                  "Bạn dán câu này cho mình: \"<câu nhờ AI làm việc đó>\". Việc bạn tự làm được thì làm luôn, không đẩy cho người dùng.")
+
+
+def cho_nguoi_dung(ly_do):
+    """Lời chặn gửi AI + phần dặn cách báo người dùng trong chat."""
+    return ly_do + BAO_NGUOI_DUNG
+
+
 def doc_vao(d):
     """→ (phần mềm, sự kiện, tên công cụ, đường dẫn tệp, dòng lệnh, đang tiếp tục sau Stop?)"""
     if "toolCall" in d or "hookEventName" in d:   # Antigravity
@@ -186,7 +200,10 @@ def chan_sua(tep, lenh):
     if lenh:
         chuan = lenh.replace("\\", "/")
         dinh = [x for x in bk if x in chuan or Path(x).name in chuan]
-        if dinh and GHI.search(chuan):
+        # chỉ gộp hay bỏ đầu ra (2>&1, 2>/dev/null, 2>$null, >nul) không ghi vào tệp nào: không tính là sửa (2026-12-17:
+        # "python scripts/su-that-srs.py --help 2>&1 | head" từng bị chặn nhầm; bài tự kiểm test_hook_read_checker.py)
+        bo_chuyen = re.sub(r"\d?>&\d|\d?>\s*(?:/dev/null|\$null|nul)\b", " ", chuan, flags=re.I)
+        if dinh and GHI.search(bo_chuyen):
             return f"Lệnh này có thể sửa bộ kiểm ({', '.join(dinh)}). Không được sửa bộ kiểm; bộ kiểm sai thì báo người dùng."
     return ""
 
@@ -296,6 +313,7 @@ def main():
         ghi_dau(tat_ca_dau)
         ly_do = chan_sua(tep, lenh) or ly_do
         if ly_do:
+            ly_do = cho_nguoi_dung(ly_do)
             print(json.dumps({"decision": "deny", "reason": ly_do} if pm == "ag" else
                              {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                                      "permissionDecisionReason": ly_do}}, ensure_ascii=False))
@@ -306,8 +324,8 @@ def main():
     if su_kien == "PostToolUse" and tep:
         loi = kiem_tep(tuong_doi(tep))
         if loi and pm == "cc":
-            print(json.dumps({"decision": "block", "reason": "Bộ kiểm báo lỗi ở tệp vừa sửa, sửa hết rồi mới báo xong:\n"
-                              + "\n".join(loi[:40])}, ensure_ascii=False))
+            print(json.dumps({"decision": "block", "reason": cho_nguoi_dung("Bộ kiểm báo lỗi ở tệp vừa sửa, sửa hết rồi mới báo xong:\n"
+                              + "\n".join(loi[:40]))}, ensure_ascii=False))
         return
     if su_kien == "Stop":
         loi = kiem_da_doi()
@@ -318,14 +336,15 @@ def main():
         if tiep:   # đã chặn rồi mà vẫn còn lỗi: vẫn chặn (không cho qua lần hai), nhắc cách báo người dùng
             thong_bao += ("\nNếu không tự sửa được (thiếu thư viện, bộ kiểm có vẻ sai): viết cho người dùng bằng lời thường lỗi gì, "
                           "cần họ làm gì; KHÔNG sửa bộ kiểm, KHÔNG viết lại chữ cho qua.")
-        print(json.dumps({"decision": "continue" if pm == "ag" else "block", "reason": thong_bao}, ensure_ascii=False))
+        print(json.dumps({"decision": "continue" if pm == "ag" else "block", "reason": cho_nguoi_dung(thong_bao)}, ensure_ascii=False))
 
 
 def chan_vi_hook_loi(e):
     """Chính hook lỗi: CHẶN (mã 2), nói bằng lời thường cho AI chuyển lại người dùng."""
     ly_do = (f"Bộ kiểm tự động không chạy được ({type(e).__name__}: {e}), nên thao tác bị chặn để không có gì sai lọt qua. "
-             "Báo người dùng: chạy `python -X utf8 scripts/kiem-tra-may-moi.py` (Mac: `python3`) để xem máy thiếu gì, cài xong mở lại "
-             "thư mục. Không sửa bộ kiểm để cho qua.")
+             "Báo người dùng bằng lời thường: máy đang thiếu thứ bộ kiểm cần nên mọi thao tác bị dừng, và kèm câu để dán: "
+             "Bạn dán câu này cho mình: \"Chạy python -X utf8 scripts/kiem-tra-may-moi.py (Mac: python3), cài giúp mình những gì máy "
+             "còn thiếu, rồi báo mình kết quả từng mục\". Không sửa bộ kiểm để cho qua.")
     print(ly_do, file=sys.stderr)
     print(json.dumps({"decision": "deny", "reason": ly_do}, ensure_ascii=False))   # Antigravity đọc JSON; Claude Code đọc mã 2
     sys.exit(2)
