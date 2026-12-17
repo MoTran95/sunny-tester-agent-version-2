@@ -111,9 +111,11 @@ def main():
               f"mã {r.returncode}, có trang: {out.exists()}\n{r.stdout[-400:]}{r.stderr[-400:]}")
 
         print("5. Kiểm trước khi dựng không đòi trang đã dựng (trước đây: sửa nguồn xong không bao giờ dựng lại được)")
-        that = ROOT / "evidence" / "ecommerce-lite" / "features" / "dang-nhap"
-        if (that / "screenshots").is_dir() and any((that / "screenshots").glob("*.chup.json")):
-            ban = tmp / "evidence" / "ecommerce-lite" / "features" / "dang-nhap"
+        # any real feature folder with machine-taken screenshots (no project name written here: this file ships to testers)
+        that = next((f for f in sorted(ROOT.glob("evidence/*/features/*"))
+                     if (f / "screenshots").is_dir() and any((f / "screenshots").glob("*.chup.json"))), None)
+        if that is not None:
+            ban = tmp / that.relative_to(ROOT)
             shutil.copytree(that, ban)
             (ban / "bao-cao-kham-pha.html").unlink(missing_ok=True)   # trang chưa dựng / cũ
             cu = [x for x in kbc.kiem_ngoai_srs(ban) if "chưa dựng ra" in x or "không dựng từ đúng nguồn" in x]
@@ -121,7 +123,7 @@ def main():
             check("kiểm thường (hook, check-srs) vẫn báo trang chưa dựng", bool(cu), "(không báo)")
             check("kiểm trước khi dựng (build-embed) không báo trang chưa dựng", not moi, "\n".join(moi))
         else:
-            print("  (bỏ qua: không có ảnh máy chụp của dang-nhap trong repo)")
+            print("  (bỏ qua: repo chưa có tính năng nào có ảnh máy chụp)")
 
         print("6. Bước đầu máy ghi viết hoa \"Điền …\" vẫn được đọc")
         lam = "Điền `Email address`: `SHOPPER@SUNNY.TEST`, nhấn phím `Enter`"
