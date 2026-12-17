@@ -10,12 +10,12 @@
 
 <header class="hero"><div class="wrapper">
   <h1>Báo cáo khám phá — Đăng nhập (Ecommerce Lite)</h1>
-  <p>Chức năng đăng nhập của Sunny Commerce, hệ thống bán hàng dùng để luyện kiểm thử. Báo cáo ghi lại điều máy đã chụp: màn hình, câu thông báo, lệnh gửi lên máy chủ và mã máy chủ trả về, cùng những chỗ còn chưa chụp lại.</p>
+  <p>Chức năng đăng nhập của Sunny Commerce, cửa hàng trực tuyến mẫu để luyện kiểm thử. Báo cáo cho biết: màn hình có gì, bấm vào thì chuyện gì xảy ra, trang báo câu gì. Mọi ảnh do máy tự chụp khi thao tác trên trang thật.</p>
   <div class="chips">
     <span class="chip">Chụp lại 2026-12-17</span>
     <span class="chip">staging-ecommerce-lite.vercel.app · chưa thấy số phiên bản</span>
     <span class="chip">1 tài khoản: SHOPPER</span>
-    <span class="chip">21 ảnh máy chụp (05–25)</span>
+    <span class="chip">Ảnh chụp tự động, hiện đủ thông tin</span>
   </div>
 </div></header>
 
@@ -35,11 +35,11 @@
   <h2>Cách đọc báo cáo này</h2>
   <div class="grid2">
     <div class="card"><h4>Nguyên tắc</h4>
-      <p style="margin:0">Mọi ảnh chụp bằng <code>scripts/chup-thao-tac.py</code>; mỗi ảnh có tệp <code>.chup.json</code> ghi chữ đang hiện, chữ hiện rồi tắt, lệnh gửi lên máy chủ và mã máy chủ trả. Câu trong ngoặc kép là chữ máy ghi được trên màn hình. Điều chưa chụp lại bằng máy đánh dấu <span class="t unk">❓ chưa chụp lại</span>.</p>
-      <p class="small" style="margin:8px 0 0">Khung "Ví dụ so sánh" chỉ để minh họa cho người mới. Khung tài khoản mẫu trên trang đăng nhập bị che (ô xám) trong mọi ảnh.</p></div>
+      <p style="margin:0">Mọi ảnh do máy tự chụp khi thao tác trên trang thật, chụp lúc trang đã tải xong. Chữ trong ngoặc kép “…” là chữ đúng y như trên màn hình. Số <b>200</b> nghĩa là máy chủ đồng ý, <b>401</b> nghĩa là máy chủ từ chối. Điều chưa kiểm được đánh dấu <span class="t unk">❓ chưa chụp lại</span>.</p>
+      <p class="small" style="margin:8px 0 0">Khung "Ví dụ so sánh" chỉ để minh họa cho người mới.</p></div>
     <div class="card"><h4>Ý nghĩa ký hiệu trên ảnh</h4>
       <ol class="lg" style="margin-top:0">
-        <li data-n="1">Khung đỏ + số: nút/vùng được nói tới (số = thứ tự đọc). Toạ độ lấy từ máy ghi, không đo tay.</li>
+        <li data-n="1">Khung đỏ + số: nút hoặc vùng được nói tới, số là thứ tự đọc.</li>
       </ol>
       <p class="small" style="margin:0">Bấm vào ảnh để phóng to.</p></div>
   </div>
@@ -62,12 +62,12 @@
         <li data-n="4">Ô đánh dấu <b>Remember me on this device</b>.</li>
         <li data-n="5">Nút <b>Sign in</b>.</li>
       </ol>
-      <div class="res"><b>Máy ghi:</b> khi mở trang, trình duyệt gửi <code>GET /api/me</code> và máy chủ trả 401, rồi trang hiện “Sign in to your workspace”.</div>
-      <p class="src">Ảnh 05</p>
+      <div class="res"><b>Kết quả:</b> mở trang khi chưa đăng nhập thì trang hỏi máy chủ xem đã đăng nhập chưa (<code>GET /api/me</code>), máy chủ trả 401 (chưa đăng nhập), nên trang hiện form “Sign in to your workspace”. Khung “Customer training login” cho sẵn email và mật khẩu mẫu, bấm “Use customer” để điền tự động.</div>
+      <p class="src">Ảnh 34</p>
     </div>
     <div class="figs">
       <figure class="shot" style="--W:1280;--H:900"><div class="wrap">
-        <img src="screenshots/05-form-man-hinh-dang-nhap.jpg" alt="Màn hình đăng nhập">
+        <img src="screenshots/34-form-man-hinh-dang-nhap.jpg" alt="Màn hình đăng nhập">
         <i class="mk" data-n="1" style="--x:770;--y:147;--w:216;--h:38"></i>
         <i class="mk" data-n="1" style="--x:986;--y:147;--w:216;--h:38"></i>
         <i class="mk" data-n="2" style="--x:766;--y:472;--w:440;--h:49"></i>
@@ -75,18 +75,19 @@
         <i class="mk" data-n="3" style="--x:1093;--y:560;--w:113;--h:25"></i>
         <i class="mk" data-n="4" style="--x:766;--y:673;--w:440;--h:19"></i>
         <i class="mk" data-n="5" style="--x:766;--y:714;--w:440;--h:44"></i>
-      </div><figcaption>Ảnh 05 · Màn hình đăng nhập</figcaption></figure>
+      </div><figcaption>Ảnh 34 · Màn hình đăng nhập</figcaption></figure>
     </div>
   </div>
 
   <h3>Bảng thuật ngữ — chữ xuất hiện trên màn hình</h3>
   <div class="tblwrap"><table>
     <tr><th>Chữ trên màn hình</th><th>Nghĩa là</th><th>Ảnh</th></tr>
-    <tr><td><b>Sign in</b></td><td>Tab và nút gửi email, mật khẩu để vào hệ thống.</td><td>05</td></tr>
-    <tr><td><b>Signing in…</b></td><td>Chữ trên nút trong lúc chờ máy chủ trả lời.</td><td>14</td></tr>
-    <tr><td><b>Remember me on this device</b></td><td>Ô đánh dấu ghi nhớ thiết bị ❓ chưa thấy tác dụng.</td><td>05</td></tr>
-    <tr><td><b>Bag</b></td><td>Giỏ hàng trên thanh của trang cửa hàng.</td><td>15</td></tr>
-    <tr><td><b>Sunny Commerce · Training environment</b></td><td>Dòng chân trang: môi trường luyện tập.</td><td>05</td></tr>
+    <tr><td><b>Sign in</b></td><td>Tab và nút gửi email, mật khẩu để vào hệ thống.</td><td>34</td></tr>
+    <tr><td><b>Signing in…</b></td><td>Chữ trên nút trong lúc chờ máy chủ trả lời.</td><td>45</td></tr>
+    <tr><td><b>Use customer</b></td><td>Nút điền sẵn email và mật khẩu mẫu của tài khoản khách.</td><td>34</td></tr>
+    <tr><td><b>Remember me on this device</b></td><td>Ô đánh dấu ghi nhớ thiết bị ❓ chưa thấy tác dụng.</td><td>34</td></tr>
+    <tr><td><b>Bag</b></td><td>Giỏ hàng trên thanh của trang cửa hàng.</td><td>32</td></tr>
+    <tr><td><b>Sunny Commerce · Training environment</b></td><td>Dòng chân trang: môi trường luyện tập.</td><td>34</td></tr>
   </table></div>
 
   <h3>Màn hình sau khi đăng nhập</h3>
@@ -97,36 +98,36 @@
       <ol class="lg">
         <li data-n="1">Thanh trên: <b>Shop</b>, <b>My orders</b>, <b>Profile</b>.</li>
         <li data-n="2">Nút giỏ hàng (<b>Bag</b>) và nút <b>Sign out</b> (ký hiệu ↪).</li>
-        <li data-n="3">Thông báo “Welcome back, Sunny!”.</li>
+        <li data-n="3">Lời chào có tên người đăng nhập: “WELCOME, SUNNY”.</li>
       </ol>
-      <div class="res"><b>Máy ghi:</b> sau khi bấm Sign in, nút hiện “Signing in…” (ảnh 14); máy chủ trả <code>POST /api/auth/login</code> 200 và trang hiện “Welcome back, Sunny!” (ảnh 15).</div>
-      <p class="src">Ảnh 14, 15</p>
+      <div class="res"><b>Kết quả:</b> bấm Sign in thì nút đổi thành “Signing in…” (ảnh 45). Máy chủ đồng ý (200), trang tải danh sách sản phẩm rồi hiện cửa hàng với lời chào “WELCOME, SUNNY” (ảnh 32). Góc dưới có thông báo nhỏ “Welcome back, Sunny!” hiện vài giây rồi tự tắt.</div>
+      <p class="src">Ảnh 45, 32</p>
     </div>
     <div class="figs">
-      <figure class="shot" style="--W:1280;--H:900"><div class="wrap">
-        <img src="screenshots/15-phien-vao-cua-hang.jpg" alt="Trang cửa hàng sau đăng nhập">
-        <i class="mk" data-n="1" style="--x:538;--y:2;--w:32;--h:71"></i>
-        <i class="mk" data-n="1" style="--x:604;--y:2;--w:64;--h:71"></i>
-        <i class="mk" data-n="1" style="--x:702;--y:2;--w:40;--h:71"></i>
-        <i class="mk" data-n="2" style="--x:1046;--y:18;--w:80;--h:39"></i>
-        <i class="mk" data-n="2" style="--x:1180;--y:20;--w:36;--h:36"></i>
-        <i class="mk" data-n="3" style="--x:968;--y:835;--w:290;--h:43"></i>
-      </div><figcaption>Ảnh 15 · Trang cửa hàng sau đăng nhập</figcaption></figure>
+      <figure class="shot" style="--W:1280;--H:1511"><div class="wrap">
+        <img src="screenshots/32-phien-cua-hang-da-tai-xong.jpg" alt="Trang cửa hàng sau đăng nhập">
+        <i class="mk" data-n="1" style="--x:538;--y:78;--w:32;--h:71"></i>
+        <i class="mk" data-n="1" style="--x:604;--y:78;--w:64;--h:71"></i>
+        <i class="mk" data-n="1" style="--x:702;--y:78;--w:40;--h:71"></i>
+        <i class="mk" data-n="2" style="--x:1062;--y:106;--w:22;--h:16"></i>
+        <i class="mk" data-n="2" style="--x:1180;--y:96;--w:36;--h:36"></i>
+        <i class="mk" data-n="3" style="--x:102;--y:158;--w:531;--h:16"></i>
+      </div><figcaption>Ảnh 32 · Trang cửa hàng sau đăng nhập</figcaption></figure>
     </div>
   </div>
 </div></section>
 
 <section id="ban-do"><div class="wrapper">
   <h2><span class="num">2</span> Sơ đồ tổng quan và kết nối hệ thống</h2>
-  <p class="lead">Một tài khoản (SHOPPER) và hệ thống; máy không ghi được lệnh gửi tới hệ thống bên thứ ba trong chức năng đăng nhập.</p>
+  <p class="lead">Ai làm gì với hệ thống khi đăng nhập. Đăng nhập chỉ làm việc với máy chủ của Sunny Commerce.</p>
   <div class="diag" data-so-do="so-do/tong-quan.json"></div>
   <h3>Giải thích từng số</h3>
   <ol class="steplist">
-    <li data-n="1" style="--c:var(--p1)"><span class="tag p1">SHOPPER</span> Điền Email address, Password rồi bấm <b>Sign in</b>; nút hiện “Signing in…”. <span class="small">Ảnh 14</span></li>
-    <li data-n="2" style="--c:#334"><span class="tag sys">Hệ thống</span> Máy chủ trả 200: trang hiện “Welcome back, Sunny!”. <span class="small">Ảnh 15</span></li>
-    <li data-n="3" style="--c:#334"><span class="tag sys">Hệ thống</span> Máy chủ trả 401: trang hiện “Email or password is incorrect.”. <span class="small">Ảnh 25</span></li>
-    <li data-n="4" style="--c:var(--p1)"><span class="tag p1">SHOPPER</span> Bấm <b>Sign out</b>. <span class="small">Ảnh 19</span></li>
-    <li data-n="5" style="--c:#334"><span class="tag sys">Hệ thống</span> Trang hiện “You have been signed out.” và lại hiện “Sign in to your workspace”. <span class="small">Ảnh 19</span></li>
+    <li data-n="1" style="--c:var(--p1)"><span class="tag p1">SHOPPER</span> Mở trang, nhập email và mật khẩu, bấm <b>Sign in</b>. <span class="small">Ảnh 45</span></li>
+    <li data-n="2" style="--c:#334"><span class="tag sys">Hệ thống</span> Đúng email và mật khẩu: máy chủ trả 200, vào cửa hàng, đầu trang có “WELCOME, SUNNY”. <span class="small">Ảnh 32</span></li>
+    <li data-n="3" style="--c:#334"><span class="tag sys">Hệ thống</span> Sai mật khẩu: máy chủ trả 401, trang báo “Email or password is incorrect.” và ở lại form. <span class="small">Ảnh 48</span></li>
+    <li data-n="4" style="--c:var(--p1)"><span class="tag p1">SHOPPER</span> Bấm <b>Sign out</b> (nút ↪ góc trên phải). <span class="small">Ảnh 41</span></li>
+    <li data-n="5" style="--c:#334"><span class="tag sys">Hệ thống</span> Về form đăng nhập, báo “You have been signed out.”. <span class="small">Ảnh 41</span></li>
   </ol>
 </div></section>
 
@@ -135,23 +136,24 @@
   <p class="lead">Chỉ có một tài khoản (SHOPPER). Vai quản trị chưa có tài khoản nên chưa khám phá.</p>
   <div class="tblwrap"><table>
     <tr><th>Việc</th><th class="c"><span class="tag p1">SHOPPER</span></th><th>Ảnh</th></tr>
-    <tr><td>Đăng nhập, trang hiện “Welcome back, Sunny!”</td><td class="c">✅</td><td>15</td></tr>
-    <tr><td>Mở <code>#dashboard</code> khi đã đăng nhập</td><td class="c">Trang vẫn hiện trang cửa hàng ❓ API quản trị chưa chụp lại</td><td>17</td></tr>
+    <tr><td>Đăng nhập, vào cửa hàng có “WELCOME, SUNNY”</td><td class="c">✅</td><td>32</td></tr>
+    <tr><td>Mở trang quản trị <code>#dashboard</code> khi đã đăng nhập</td><td class="c">Vẫn hiện trang cửa hàng ❓ chưa biết có cần báo “không đủ quyền”</td><td>33</td></tr>
   </table></div>
 
   <article class="role p1" style="--c:var(--p1)">
-    <header><h3>SHOPPER</h3><div class="one">Tài khoản test do người dùng đưa, mật khẩu lưu trong <code>.env</code>.</div></header>
+    <header><h3>SHOPPER</h3><div class="one">Tài khoản khách dùng để test. Email và mật khẩu mẫu hiện sẵn trên trang đăng nhập (ảnh 34).</div></header>
     <div class="body">
       <div class="analogy"><b>Ví dụ so sánh</b> <span class="small">(minh họa, không phải mô tả chính thức)</span>: khách có thẻ thành viên, vào được quầy hàng.</div>
       <div class="can">
         <div class="yes"><h4>Đã làm được (máy chụp)</h4><ul>
-          <li>Đăng nhập bằng email và mật khẩu (ảnh 15); email viết hoa cũng vào được (ảnh 23).</li>
+          <li>Đăng nhập bằng email và mật khẩu (ảnh 32); email viết hoa cũng vào được (ảnh 29).</li>
           <li>Tải lại trang vẫn còn phiên (ảnh 16).</li>
-          <li>Đăng xuất bằng nút Sign out (ảnh 19).</li>
-          <li>Bấm Show password thì nút đổi thành Hide (ảnh 09, 10).</li>
-          <li>Nhấn Enter 3 lần liên tiếp: máy ghi đúng 1 lệnh <code>POST /api/auth/login</code> (ảnh 24).</li></ul></div>
-        <div class="no"><h4>Chưa chụp lại bằng máy</h4><ul>
-          <li>Gọi API quản trị bằng tài khoản này (lời từ chối nằm trong nội dung máy chủ trả, không hiện trên màn hình).</li></ul></div>
+          <li>Đăng xuất bằng nút Sign out (ảnh 41).</li>
+          <li>Bấm Show password thì nút đổi thành Hide (ảnh 38, 39).</li>
+          <li>Nhấn Enter 3 lần liên tiếp: trang chỉ gửi 1 lần đăng nhập (ảnh 30).</li>
+          <li>Bị từ chối 3 lần liên tiếp rồi đăng nhập đúng: vẫn vào được, tài khoản không bị khóa (ảnh 51).</li></ul></div>
+        <div class="no"><h4>Chưa kiểm bằng ảnh</h4><ul>
+          <li>Gọi thẳng chức năng quản trị bằng tài khoản này: câu từ chối chỉ nằm trong dữ liệu máy chủ trả, màn hình không hiện nên ảnh không chụp được.</li></ul></div>
       </div>
       <h3 style="margin-top:20px">Các thao tác theo từng bước</h3>
 
@@ -163,15 +165,15 @@
             <li data-n="1">Câu dưới ô <b>Email address</b>.</li>
             <li data-n="2">Câu dưới ô <b>Password</b>.</li>
           </ol>
-          <div class="res"><b>Máy ghi:</b> “Enter your email address.” và “Enter your password.”; máy ghi 0 lệnh gửi lên máy chủ.</div>
-          <p class="src">Ảnh 06</p>
+          <div class="res"><b>Kết quả:</b> trang báo ngay dưới hai ô “Enter your email address.” và “Enter your password.”; trang báo lỗi tại chỗ, không gửi gì lên máy chủ.</div>
+          <p class="src">Ảnh 35</p>
         </div>
         <div class="figs">
           <figure class="shot" style="--W:1280;--H:900"><div class="wrap">
-            <img src="screenshots/06-form-bo-trong-hai-o.jpg" alt="Để trống hai ô">
+            <img src="screenshots/35-form-bo-trong-hai-o.jpg" alt="Để trống hai ô">
             <i class="mk" data-n="1" style="--x:768;--y:526;--w:436;--h:16"></i>
             <i class="mk" data-n="2" style="--x:768;--y:640;--w:436;--h:16"></i>
-          </div><figcaption>Ảnh 06 · Câu báo dưới hai ô</figcaption></figure>
+          </div><figcaption>Ảnh 35 · Câu báo dưới hai ô</figcaption></figure>
         </div>
       </div>
 
@@ -183,15 +185,15 @@
             <li data-n="1">Ô <b>Email address</b> đang chứa abc.</li>
             <li data-n="2">Câu dưới ô <b>Password</b>.</li>
           </ol>
-          <div class="res"><b>Máy ghi:</b> chữ mới hiện là “Enter your password.”; máy ghi 0 lệnh gửi lên máy chủ.</div>
-          <p class="src">Ảnh 07</p>
+          <div class="res"><b>Kết quả:</b> trang chỉ báo dưới ô mật khẩu “Enter your password.”; email “abc” sai dạng nhưng trang chưa báo gì (xem M-01).</div>
+          <p class="src">Ảnh 36</p>
         </div>
         <div class="figs">
           <figure class="shot" style="--W:1280;--H:900"><div class="wrap">
-            <img src="screenshots/07-form-email-abc-enter.jpg" alt="Email abc, mật khẩu trống">
+            <img src="screenshots/36-form-email-abc-enter.jpg" alt="Email abc, mật khẩu trống">
             <i class="mk" data-n="1" style="--x:766;--y:471;--w:440;--h:49"></i>
             <i class="mk" data-n="2" style="--x:768;--y:639;--w:436;--h:16"></i>
-          </div><figcaption>Ảnh 07 · Câu báo dưới ô mật khẩu</figcaption></figure>
+          </div><figcaption>Ảnh 36 · Câu báo dưới ô mật khẩu</figcaption></figure>
         </div>
       </div>
 
@@ -203,35 +205,35 @@
             <li data-n="1">Nút <b>Forgot password?</b>.</li>
             <li data-n="2">Thông báo hiện rồi tự tắt.</li>
           </ol>
-          <div class="res"><b>Máy ghi:</b> “Password recovery is disabled in the training environment.”; địa chỉ trang giữ nguyên.</div>
-          <p class="src">Ảnh 08</p>
+          <div class="res"><b>Kết quả:</b> hiện thông báo “Password recovery is disabled in the training environment.” (môi trường luyện tập tắt chức năng lấy lại mật khẩu), trang giữ nguyên.</div>
+          <p class="src">Ảnh 37</p>
         </div>
         <div class="figs">
           <figure class="shot" style="--W:1280;--H:900"><div class="wrap">
-            <img src="screenshots/08-form-forgot-password.jpg" alt="Quên mật khẩu">
+            <img src="screenshots/37-form-forgot-password.jpg" alt="Quên mật khẩu">
             <i class="mk" data-n="1" style="--x:1093;--y:560;--w:113;--h:25"></i>
             <i class="mk" data-n="2" style="--x:884;--y:835;--w:380;--h:43"></i>
-          </div><figcaption>Ảnh 08 · Thông báo quên mật khẩu</figcaption></figure>
+          </div><figcaption>Ảnh 37 · Thông báo quên mật khẩu</figcaption></figure>
         </div>
       </div>
 
       <div class="step wide" style="--c:var(--p1)">
         <div>
           <h4><span class="sn">B4</span>Email đúng, mật khẩu sai, nhấn Enter</h4>
-          <p class="goal">Xem câu báo khi mật khẩu sai. Đây là lần nhập sai duy nhất của lượt chụp này (bộ đếm của dự án 6 → 7, trần 10).</p>
+          <p class="goal">Xem câu báo khi mật khẩu sai: gõ tay mật khẩu sai <code>SaiMatKhau-Thu-01</code>.</p>
           <ol class="lg">
             <li data-n="1">Ô <b>Password</b> vẫn còn chữ đã gõ.</li>
             <li data-n="2">Câu báo dưới nút <b>Sign in</b>.</li>
           </ol>
-          <div class="res"><b>Máy ghi:</b> <code>POST /api/auth/login</code> 401; “Signing in…” hiện rồi tắt; trang hiện “Email or password is incorrect.”.</div>
-          <p class="src">Ảnh 25</p>
+          <div class="res"><b>Kết quả:</b> nút hiện “Signing in…” một lúc, máy chủ từ chối (401), trang báo “Email or password is incorrect.” và ở lại form. Câu báo giống nhau cho email không tồn tại (ảnh 49) và mật khẩu thừa dấu cách (ảnh 50): trang không nói ô nào sai.</div>
+          <p class="src">Ảnh 48</p>
         </div>
         <div class="figs">
           <figure class="shot" style="--W:1280;--H:900"><div class="wrap">
-            <img src="screenshots/25-sai-mat-khau-mat-khau-sai-enter.jpg" alt="Sai mật khẩu">
+            <img src="screenshots/48-sai-mat-khau-go-tay-mat-khau-sai-go-tay-enter.jpg" alt="Sai mật khẩu">
             <i class="mk" data-n="1" style="--x:766;--y:550;--w:440;--h:49"></i>
             <i class="mk" data-n="2" style="--x:766;--y:736;--w:440;--h:43"></i>
-          </div><figcaption>Ảnh 25 · Câu báo khi sai mật khẩu</figcaption></figure>
+          </div><figcaption>Ảnh 48 · Câu báo khi sai mật khẩu (gõ tay mật khẩu sai)</figcaption></figure>
         </div>
       </div>
 
@@ -242,14 +244,14 @@
           <ol class="lg">
             <li data-n="1">Nút đổi chữ thành <b>Hide</b>.</li>
           </ol>
-          <div class="res"><b>Máy ghi:</b> sau khi bấm, chữ mới hiện là “Hide”; bấm Hide password thì chữ mới hiện là “Show” (ảnh 10).</div>
-          <p class="src">Ảnh 09, 10</p>
+          <div class="res"><b>Kết quả:</b> bấm thì nút đổi thành “Hide”; bấm tiếp thì đổi lại “Show” (ảnh 39).</div>
+          <p class="src">Ảnh 38, 39</p>
         </div>
         <div class="figs">
           <figure class="shot" style="--W:1280;--H:900"><div class="wrap">
-            <img src="screenshots/09-form-bam-show.jpg" alt="Bấm Show password">
+            <img src="screenshots/38-form-bam-show.jpg" alt="Bấm Show password">
             <i class="mk" data-n="1" style="--x:1156;--y:600;--w:37;--h:18"></i>
-          </div><figcaption>Ảnh 09 · Nút đổi thành Hide</figcaption></figure>
+          </div><figcaption>Ảnh 38 · Nút đổi thành Hide</figcaption></figure>
         </div>
       </div>
     </div>
@@ -258,63 +260,71 @@
 
 <section id="e2e"><div class="wrapper">
   <h2><span class="num">4</span> Các luồng end-to-end (E2E)</h2>
-  <p class="lead">Chỉ ghi luồng máy đã chạy và chụp. Màu: <span class="tag p1">SHOPPER</span> <span class="tag sys">trang web</span> <span class="tag ext">máy chủ</span>.</p>
+  <p class="lead">Các luồng đã chạy thật trên trang và có ảnh. Màu: <span class="tag p1">SHOPPER</span> <span class="tag sys">trang web</span> <span class="tag ext">máy chủ</span>.</p>
   <h3>4.1 Sơ đồ tuần tự luồng chính</h3>
   <p class="small">Đọc từ trên xuống; số trong vòng tròn là thứ tự. Nét liền = yêu cầu, nét đứt = kết quả trả về.</p>
   <div class="diag" data-so-do="so-do/tuan-tu.json"></div>
   <h3>4.2 Vòng đời trạng thái</h3>
   <div class="diag" data-so-do="so-do/trang-thai.json"></div>
   <ol class="steplist">
-    <li data-n="1" style="--c:#334"><span class="tag p1">SHOPPER</span> Bấm Sign in khi hai ô đã có chữ; nút hiện “Signing in…”. <span class="small">Ảnh 14</span></li>
-    <li data-n="2" style="--c:#334"><span class="tag ext">máy chủ</span> Trả 200: trang hiện “Welcome back, Sunny!”. <span class="small">Ảnh 15</span></li>
-    <li data-n="3" style="--c:#334"><span class="tag ext">máy chủ</span> Trả 401: trang hiện “Email or password is incorrect.”. <span class="small">Ảnh 25</span></li>
-    <li data-n="4" style="--c:#334"><span class="tag p1">SHOPPER</span> Bấm Sign in khi hai ô để trống: “Enter your email address.”. <span class="small">Ảnh 06</span></li>
-    <li data-n="5" style="--c:#334"><span class="tag p1">SHOPPER</span> Bấm Sign out: “You have been signed out.”. <span class="small">Ảnh 19</span></li>
+    <li data-n="1" style="--c:#334"><span class="tag p1">SHOPPER</span> Điền đủ hai ô rồi bấm Sign in: chuyển sang <b>Đang gửi</b>, nút đổi thành “Signing in…”. <span class="small">Ảnh 45</span></li>
+    <li data-n="2" style="--c:#334"><span class="tag ext">máy chủ</span> Trả 200: <b>Đã đăng nhập</b>, vào cửa hàng có “WELCOME, SUNNY”. <span class="small">Ảnh 32</span></li>
+    <li data-n="3" style="--c:#334"><span class="tag ext">máy chủ</span> Trả 401: <b>Báo lỗi</b> “Email or password is incorrect.”, ở lại form. <span class="small">Ảnh 48</span></li>
+    <li data-n="4" style="--c:#334"><span class="tag p1">SHOPPER</span> Để trống ô rồi bấm Sign in: <b>Báo thiếu ô</b> ngay trên trang, “Enter your email address.”. <span class="small">Ảnh 35</span></li>
+    <li data-n="5" style="--c:#334"><span class="tag p1">SHOPPER</span> Bấm Sign out: về <b>Chưa đăng nhập</b>, báo “You have been signed out.”. <span class="small">Ảnh 41</span></li>
   </ol>
   <h3>4.3 Các luồng cụ thể</h3>
   <div class="path">
     <h4>Luồng A · Đăng nhập, tải lại trang, đăng xuất (luồng chính)</h4>
     <ol class="flow">
-      <li style="--c:var(--p1)"><span class="n">1</span><span class="w"><span class="tag p1">SHOPPER</span></span><span class="tx">Điền email, mật khẩu từ <code>.env</code>, bấm <b>Sign in</b> → “Signing in…”, rồi <code>POST /api/auth/login</code> 200 và “Welcome back, Sunny!”. <a class="ev" data-img="14">ảnh 14</a> <a class="ev" data-img="15">ảnh 15</a></span></li>
-      <li style="--c:var(--p1)"><span class="n">2</span><span class="w"><span class="tag p1">SHOPPER</span></span><span class="tx">Tải lại trang → <code>GET /api/me</code> 200, trang hiện “WELCOME, SUNNY”. Máy ghi được “Sign in to your workspace” và “Loading your store…” hiện ra rồi tắt trước đó (cả lần chụp và lần chạy lại đối chứng). <a class="ev" data-img="16">ảnh 16</a></span></li>
-      <li style="--c:var(--p1)"><span class="n">3</span><span class="w"><span class="tag p1">SHOPPER</span></span><span class="tx">Bấm <b>Sign out</b> → <code>POST /api/auth/logout</code> 200, “You have been signed out.”. <a class="ev" data-img="19">ảnh 19</a></span></li>
-      <li style="--c:var(--p1)"><span class="n">4</span><span class="w"><span class="tag p1">SHOPPER</span></span><span class="tx">Sau đó mở <code>#profile</code>, <code>#my-orders</code>, <code>#dashboard</code> → trang hiện “Sign in to your workspace”. <a class="ev" data-img="20">ảnh 20</a> <a class="ev" data-img="21">ảnh 21</a> <a class="ev" data-img="22">ảnh 22</a></span></li>
+      <li style="--c:var(--p1)"><span class="n">1</span><span class="w"><span class="tag p1">SHOPPER</span></span><span class="tx">Điền email, mật khẩu của tài khoản SHOPPER, bấm <b>Sign in</b> → nút hiện “Signing in…”, máy chủ đồng ý (200), vào cửa hàng có “WELCOME, SUNNY”. <a class="ev" data-img="45">ảnh 45</a> <a class="ev" data-img="32">ảnh 32</a></span></li>
+      <li style="--c:var(--p1)"><span class="n">2</span><span class="w"><span class="tag p1">SHOPPER</span></span><span class="tx">Tải lại trang → vẫn đăng nhập, hiện “WELCOME, SUNNY”. Trong lúc tải, form “Sign in to your workspace” chớp lên khoảng nửa giây rồi mới tới “Loading your store…” và cửa hàng (xem M-06). <a class="ev" data-img="16">ảnh 16</a></span></li>
+      <li style="--c:var(--p1)"><span class="n">3</span><span class="w"><span class="tag p1">SHOPPER</span></span><span class="tx">Bấm <b>Sign out</b> (nút ↪) → máy chủ đồng ý (200), về form đăng nhập với câu “You have been signed out.”. <a class="ev" data-img="41">ảnh 41</a></span></li>
+      <li style="--c:var(--p1)"><span class="n">4</span><span class="w"><span class="tag p1">SHOPPER</span></span><span class="tx">Sau khi đăng xuất, mở thẳng trang hồ sơ <code>#profile</code>, đơn hàng <code>#my-orders</code>, quản trị <code>#dashboard</code> → đều quay về form “Sign in to your workspace”. <a class="ev" data-img="42">ảnh 42</a> <a class="ev" data-img="43">ảnh 43</a> <a class="ev" data-img="44">ảnh 44</a></span></li>
     </ol>
   </div>
   <div class="path">
     <h4>Luồng B · Email viết hoa</h4>
     <ol class="flow">
-      <li style="--c:var(--p1)"><span class="n">1</span><span class="w"><span class="tag p1">SHOPPER</span></span><span class="tx">Điền email <code>SHOPPER@SUNNY.TEST</code> và mật khẩu từ <code>.env</code>, nhấn Enter → <code>POST /api/auth/login</code> 200, “Welcome back, Sunny!”. <a class="ev" data-img="23">ảnh 23</a></span></li>
+      <li style="--c:var(--p1)"><span class="n">1</span><span class="w"><span class="tag p1">SHOPPER</span></span><span class="tx">Điền email viết hoa <code>SHOPPER@SUNNY.TEST</code> và đúng mật khẩu, nhấn Enter → máy chủ đồng ý (200), vào cửa hàng có “WELCOME, SUNNY”: email không phân biệt chữ hoa, chữ thường. <a class="ev" data-img="29">ảnh 29</a></span></li>
     </ol>
   </div>
   <div class="path">
     <h4>Luồng C · Nhấn Enter nhiều lần liên tiếp</h4>
     <ol class="flow">
-      <li style="--c:var(--p1)"><span class="n">1</span><span class="w"><span class="tag p1">SHOPPER</span></span><span class="tx">Điền đúng, nhấn Enter 3 lần liên tiếp → máy ghi đúng 1 lệnh <code>POST /api/auth/login</code>, máy chủ trả 200. <a class="ev" data-img="24">ảnh 24</a></span></li>
+      <li style="--c:var(--p1)"><span class="n">1</span><span class="w"><span class="tag p1">SHOPPER</span></span><span class="tx">Điền đúng, nhấn Enter 3 lần liên tiếp → trang chỉ gửi 1 lần đăng nhập, máy chủ đồng ý (200). <a class="ev" data-img="30">ảnh 30</a></span></li>
     </ol>
   </div>
   <div class="path">
-    <h4>Luồng D · Bảng các câu báo</h4>
+    <h4>Luồng D · Bị từ chối 3 lần rồi đăng nhập đúng</h4>
+    <ol class="flow">
+      <li style="--c:var(--p1)"><span class="n">1</span><span class="w"><span class="tag p1">SHOPPER</span></span><span class="tx">Lần lượt: email không tồn tại, mật khẩu sai, mật khẩu thừa dấu cách → máy chủ từ chối cả 3 lần (401). Lần thứ 4 điền đúng → máy chủ đồng ý (200), vào cửa hàng có “WELCOME, SUNNY”: tài khoản không bị khóa. <a class="ev" data-img="51">ảnh 51</a></span></li>
+    </ol>
+  </div>
+  <div class="path">
+    <h4>Luồng E · Bảng các câu báo</h4>
     <div class="tblwrap"><table>
-      <tr><th>Tình huống</th><th>Máy ghi</th><th>Ảnh</th></tr>
-      <tr><td>Để trống hai ô, bấm Sign in</td><td>“Enter your email address.”, “Enter your password.”; 0 lệnh gửi</td><td><a class="ev" data-img="06">06</a></td></tr>
-      <tr><td>Email “abc”, để trống mật khẩu, Enter</td><td>“Enter your password.”; 0 lệnh gửi</td><td><a class="ev" data-img="07">07</a></td></tr>
-      <tr><td>Email đúng, mật khẩu sai</td><td>“Email or password is incorrect.” (401)</td><td><a class="ev" data-img="25">25</a></td></tr>
-      <tr><td>Bấm Forgot password?</td><td>“Password recovery is disabled in the training environment.”</td><td><a class="ev" data-img="08">08</a></td></tr>
-      <tr><td>Bấm Sign out</td><td>“You have been signed out.”</td><td><a class="ev" data-img="19">19</a></td></tr>
+      <tr><th>Tình huống</th><th>Trang báo</th><th>Ảnh</th></tr>
+      <tr><td>Để trống hai ô, bấm Sign in</td><td>“Enter your email address.”, “Enter your password.” (báo tại chỗ)</td><td><a class="ev" data-img="35">35</a></td></tr>
+      <tr><td>Email “abc”, để trống mật khẩu, Enter</td><td>“Enter your password.” (báo tại chỗ)</td><td><a class="ev" data-img="36">36</a></td></tr>
+      <tr><td>Email đúng, mật khẩu sai</td><td>“Email or password is incorrect.” (401)</td><td><a class="ev" data-img="48">48</a></td></tr>
+      <tr><td>Email không tồn tại</td><td>“Email or password is incorrect.” (401)</td><td><a class="ev" data-img="49">49</a></td></tr>
+      <tr><td>Mật khẩu thừa một dấu cách ở cuối</td><td>“Email or password is incorrect.” (401)</td><td><a class="ev" data-img="50">50</a></td></tr>
+      <tr><td>Bấm Forgot password?</td><td>“Password recovery is disabled in the training environment.”</td><td><a class="ev" data-img="37">37</a></td></tr>
+      <tr><td>Bấm Sign out</td><td>“You have been signed out.”</td><td><a class="ev" data-img="41">41</a></td></tr>
     </table></div>
   </div>
 </div></section>
 
 <section id="mo-ho"><div class="wrapper">
   <h2><span class="num">5</span> Điểm mơ hồ</h2>
-  <p class="lead">Mỗi mục: <b>máy đã ghi gì</b>, <b>vì sao chưa kết luận được</b>, <b>cần làm rõ điều gì</b>. Không kết luận “lỗi” hay “đúng thiết kế” khi chưa có tài liệu.</p>
+  <p class="lead">Mỗi mục: <b>đã thấy gì</b>, <b>vì sao chưa kết luận được</b>, <b>cần làm rõ điều gì</b>. Không kết luận “lỗi” hay “đúng thiết kế” khi chưa có tài liệu.</p>
   <div class="amb noimg">
     <div>
       <h4><span class="id">M-06</span>Tải lại trang khi đã đăng nhập: màn hình đăng nhập hiện ra rồi tắt <span class="t unk">Cần bạn quyết định</span></h4>
       <dl>
-        <dt>Máy ghi</dt><dd>Ảnh 16: trước khi hiện “WELCOME, SUNNY”, các chữ “Sign in to your workspace”, “Email address” và “Loading your store…” hiện ra rồi tắt. Lần chạy lại đối chứng cũng ghi được như vậy. Lượt chạy script ngày 17/12 cũng ra TC-007 Không đạt vì điều này.</dd>
-        <dt>Vì sao chưa rõ</dt><dd>Test case TC-007 ghi kỳ vọng là màn hình đăng nhập không hiện; quy tắc mới chỉ cho script kiểm điều CÓ hiện.</dd>
+        <dt>Đã thấy</dt><dd>Ảnh 16: tải lại trang khi đã đăng nhập, form “Sign in to your workspace” chớp lên khoảng nửa giây, rồi “Loading your store…”, rồi mới tới cửa hàng “WELCOME, SUNNY”. Chạy lại lần hai vẫn vậy. Script ngày 17/12 cũng ra TC-007 Không đạt vì chỗ này.</dd>
+        <dt>Vì sao chưa rõ</dt><dd>TC-007 mong đợi form đăng nhập không hiện ra. Script tự động chỉ được kiểm điều đang hiện trên màn hình, nên ý “không hiện” cần người xem hoặc đổi cách kiểm.</dd>
         <dt>Cần làm rõ</dt><dd>Giữ ý kiểm này ở TC-007, hay đổi sang Kiểm tay? (Câu hỏi đang chờ bạn.)</dd>
       </dl>
     </div>
@@ -323,21 +333,21 @@
     <div>
       <h4><span class="id">M-01</span>Email “abc”: chỉ hiện câu báo của ô mật khẩu <span class="t unk">Dự án chưa làm</span></h4>
       <dl>
-        <dt>Máy ghi</dt><dd>Nhập “abc” vào email, để trống mật khẩu, nhấn Enter: chữ mới hiện chỉ có “Enter your password.” (ảnh 07).</dd>
+        <dt>Đã thấy</dt><dd>Nhập “abc” vào email, để trống mật khẩu, nhấn Enter: trang chỉ báo “Enter your password.” (ảnh 36).</dd>
         <dt>Vì sao chưa rõ</dt><dd>Chưa có tài liệu về định dạng email.</dd>
         <dt>Quyết định của dự án</dt><dd><b>2026-11-20: dự án chưa làm phần này</b>. Không viết test case kỳ vọng và không báo bug; xem lại khi dự án làm.</dd>
       </dl>
     </div>
     <div class="figs"><figure class="shot" style="--W:1280;--H:900"><div class="wrap">
-      <img src="screenshots/07-form-email-abc-enter.jpg" alt="Email abc">
+      <img src="screenshots/36-form-email-abc-enter.jpg" alt="Email abc">
       <i class="mk" data-n="1" style="--x:766;--y:471;--w:440;--h:49"></i>
-    </div><figcaption>Ảnh 07 · ① ô email chứa abc</figcaption></figure></div>
+    </div><figcaption>Ảnh 36 · ① ô email chứa abc</figcaption></figure></div>
   </div>
   <div class="amb noimg">
     <div>
       <h4><span class="id">M-02</span>Ô “Remember me on this device” chưa thấy tác dụng <span class="t unk">Dự án chưa làm</span></h4>
       <dl>
-        <dt>Máy ghi</dt><dd>Các lượt chụp không đánh dấu ô này; máy không ghi được cookie nào máy chủ đặt.</dd>
+        <dt>Đã thấy</dt><dd>Chưa có lượt nào đánh dấu ô này, nên chưa biết đánh dấu thì khác gì.</dd>
         <dt>Quyết định của dự án</dt><dd><b>2026-11-20: dự án chưa làm phần này</b>. Không viết test case kỳ vọng và không báo bug.</dd>
       </dl>
     </div>
@@ -346,7 +356,7 @@
     <div>
       <h4><span class="id">M-04</span>Mở <code>#dashboard</code> khi đã đăng nhập bằng SHOPPER <span class="t unk">Dự án chưa làm</span></h4>
       <dl>
-        <dt>Máy ghi</dt><dd>Trang vẫn hiện trang cửa hàng (ảnh 17); máy ghi <code>GET /api/store/products</code> 200.</dd>
+        <dt>Đã thấy</dt><dd>Mở trang quản trị bằng tài khoản khách thì vẫn hiện trang cửa hàng (ảnh 33).</dd>
         <dt>Quyết định của dự án</dt><dd><b>2026-11-20: dự án chưa làm phần này</b> (thông báo khi thiếu quyền). Không viết test case kỳ vọng và không báo bug.</dd>
       </dl>
     </div>
@@ -356,10 +366,9 @@
 <section id="chua-thu"><div class="wrapper">
   <h2><span class="num">6</span> Những gì chưa thử / chưa chụp lại bằng máy</h2>
   <div class="grid2">
-    <div class="amb noimg" style="margin:0"><div><h4><span class="id">C-1</span>Email không tồn tại; mật khẩu thêm dấu cách cuối; đăng nhập đúng sau 3 lần sai</h4><p style="margin:4px 0">Mỗi lần thử là một lần nhập sai. Bộ đếm của dự án đang 7/10, nên lượt này không thử. Kết quả lần khám phá 20/11 (không có ảnh máy chụp) vẫn ghi trong nhật ký.</p></div></div>
-    <div class="amb noimg" style="margin:0"><div><h4><span class="id">C-2</span>Đăng xuất ở tab khác</h4><p style="margin:4px 0">Công cụ chụp chỉ điều khiển một tab, nên chưa chụp lại bằng máy.</p></div></div>
-    <div class="amb noimg" style="margin:0"><div><h4><span class="id">C-3</span>API quản trị</h4><p style="margin:4px 0">Lời từ chối nằm trong nội dung máy chủ trả, không hiện trên màn hình; công cụ chụp chỉ ghi chữ trên màn hình và mã trả về.</p></div></div>
-    <div class="amb noimg" style="margin:0"><div><h4><span class="id">C-4</span>Hết hạn phiên, giới hạn lần sai</h4><p style="margin:4px 0">Dự án chưa làm (bạn chốt 2026-11-20).</p></div></div>
+        <div class="amb noimg" style="margin:0"><div><h4><span class="id">C-2</span>Đăng xuất ở tab khác</h4><p style="margin:4px 0">Máy chụp ảnh mới làm việc trên một tab, nên ca hai tab chưa có ảnh.</p></div></div>
+    <div class="amb noimg" style="margin:0"><div><h4><span class="id">C-3</span>Gọi thẳng chức năng quản trị</h4><p style="margin:4px 0">Câu từ chối chỉ nằm trong dữ liệu máy chủ trả, màn hình không hiện nên ảnh không chụp được.</p></div></div>
+    <div class="amb noimg" style="margin:0"><div><h4><span class="id">C-4</span>Hết hạn phiên</h4><p style="margin:4px 0">Dự án chưa làm (bạn chốt 2026-11-20). Hệ thống không khóa tài khoản khi nhập sai (bạn xác nhận 17/12; ảnh 51).</p></div></div>
     <div class="amb noimg" style="margin:0"><div><h4><span class="id">C-5</span>Vai quản trị, tab Create account</h4><p style="margin:4px 0">Chưa có tài khoản quản trị; Create account tạo dữ liệu thật, cần hỏi bạn trước.</p></div></div>
   </div>
 </div></section>
@@ -367,14 +376,13 @@
 <section id="cau-hoi"><div class="wrapper">
   <h2><span class="num">7</span> Việc cần bạn quyết định / trả lời</h2>
   <ul class="ask">
-    <li><b>Cho chụp thêm các ca nhập sai không?</b> (C-1) Cần 1 lần cho email không tồn tại, 1 lần cho mật khẩu thừa dấu cách. Bộ đếm sẽ lên 9/10.</li>
-    <li><b>TC-007:</b> giữ ý kiểm "màn hình đăng nhập không hiện khi tải lại", hay đổi sang Kiểm tay? (M-06)</li>
+        <li><b>TC-007:</b> giữ ý kiểm "màn hình đăng nhập không hiện khi tải lại", hay đổi sang Kiểm tay? (M-06)</li>
     <li><b>Có tài khoản quản trị để khám phá cổng quản trị không?</b> (C-5)</li>
   </ul>
 </div></section>
 </main>
 
-<footer><div class="wrapper">Nguồn: thư mục <code>screenshots/</code> (ảnh 05–25 chụp bằng <code>scripts/chup-thao-tac.py</code>) và nhật ký <code>bao-cao.md</code>. File HTML đã nhúng sẵn ảnh nên mở độc lập được.</div></footer>
+<footer><div class="wrapper">Ảnh do máy tự chụp trên trang thật ngày 17/12, lưu ở thư mục <code>screenshots/</code>; nhật ký khám phá ở <code>bao-cao.md</code>. Trang đã nhúng sẵn ảnh nên mở riêng được.</div></footer>
 <script>/* build-embed.py sẽ thay khối này */</script>
 </body>
 </html>

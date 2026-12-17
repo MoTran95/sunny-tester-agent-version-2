@@ -1,107 +1,118 @@
 {
-  "loai": "trang-thai",
-  "mo-ta": "Sơ đồ trạng thái",
-  "trang-thai": [
-    {
-      "id": "form",
-      "ten": "Sign in to your workspace",
-      "kieu": "xam",
-      "cot": 0,
-      "hang": 1,
-      "anh": [
-        "05",
-        "19"
-      ]
-    },
-    {
-      "id": "trong",
-      "ten": "Enter your email address.",
-      "kieu": "loi",
-      "cot": 1,
-      "hang": 2.4,
-      "anh": [
-        "06"
-      ]
-    },
-    {
-      "id": "dang",
-      "ten": "Signing in…",
-      "kieu": "xanh",
-      "cot": 1,
-      "hang": 1,
-      "anh": [
-        "14"
-      ]
-    },
-    {
-      "id": "vao",
-      "ten": "Welcome back, Sunny!",
-      "kieu": "ok",
-      "cot": 2,
-      "hang": 0,
-      "anh": [
-        "15"
-      ]
-    },
-    {
-      "id": "loi",
-      "ten": "Email or password is incorrect.",
-      "kieu": "loi",
-      "cot": 2,
-      "hang": 2,
-      "anh": [
-        "25"
-      ]
-    }
-  ],
-  "chuyen": [
-    {
-      "so": 1,
-      "tu": "form",
-      "den": "dang",
-      "nhan": "Sign in",
-      "anh": [
-        "14"
-      ]
-    },
-    {
-      "so": 2,
-      "tu": "dang",
-      "den": "vao",
-      "nhan": "200",
-      "anh": [
-        "15"
-      ]
-    },
-    {
-      "so": 3,
-      "tu": "dang",
-      "den": "loi",
-      "nhan": "401",
-      "anh": [
-        "25"
-      ]
-    },
-    {
-      "so": 4,
-      "tu": "form",
-      "den": "trong",
-      "nhan": "Sign in",
-      "anh": [
-        "06"
-      ]
-    },
-    {
-      "so": 5,
-      "tu": "vao",
-      "den": "form",
-      "nhan": "Sign out",
-      "anh": [
-        "19"
-      ]
-    }
-  ],
-  "chu-thich": [
-    "Tải lại trang khi đã vào: “Sign in to your workspace” hiện ra rồi tắt, rồi “WELCOME, SUNNY”"
-  ]
+ "loai": "trang-thai",
+ "mo-ta": "Trạng thái phiên đăng nhập",
+ "trang-thai": [
+  {
+   "id": "chua",
+   "ten": "Chưa đăng nhập",
+   "kieu": "xam",
+   "cot": 0,
+   "hang": 0,
+   "dong": [
+    "form “Sign in to your workspace”"
+   ],
+   "anh": [
+    "34",
+    "41"
+   ]
+  },
+  {
+   "id": "trong",
+   "ten": "Báo thiếu ô",
+   "kieu": "loi",
+   "cot": 1,
+   "hang": 1.7,
+   "dong": [
+    "“Enter your email address.”"
+   ],
+   "anh": [
+    "35"
+   ]
+  },
+  {
+   "id": "dang",
+   "ten": "Đang gửi",
+   "kieu": "xanh",
+   "cot": 1,
+   "hang": 0,
+   "dong": [
+    "nút “Signing in…”"
+   ],
+   "anh": [
+    "45"
+   ]
+  },
+  {
+   "id": "vao",
+   "ten": "Đã đăng nhập",
+   "kieu": "ok",
+   "cot": 2,
+   "hang": 0,
+   "ghi-chu": "vào cửa hàng, “WELCOME, SUNNY”",
+   "anh": [
+    "32"
+   ]
+  },
+  {
+   "id": "loi",
+   "ten": "Báo lỗi",
+   "kieu": "loi",
+   "cot": 2,
+   "hang": 1.7,
+   "ghi-chu": "“Email or password is incorrect.”, ở lại form",
+   "anh": [
+    "48"
+   ]
+  }
+ ],
+ "chuyen": [
+  {
+   "so": 1,
+   "tu": "chua",
+   "den": "dang",
+   "nhan": "Bấm Sign in",
+   "anh": [
+    "45"
+   ]
+  },
+  {
+   "so": 2,
+   "tu": "dang",
+   "den": "vao",
+   "nhan": "200",
+   "anh": [
+    "32"
+   ]
+  },
+  {
+   "so": 3,
+   "tu": "dang",
+   "den": "loi",
+   "nhan": "401",
+   "anh": [
+    "48"
+   ]
+  },
+  {
+   "so": 4,
+   "tu": "chua",
+   "den": "trong",
+   "nhan": "Bấm Sign in khi ô trống",
+   "anh": [
+    "35"
+   ]
+  },
+  {
+   "so": 5,
+   "tu": "vao",
+   "den": "chua",
+   "nhan": "Sign out",
+   "anh": [
+    "41"
+   ]
+  }
+ ],
+ "chu-thich": [
+  "Tải lại trang khi đã đăng nhập: form “Sign in to your workspace” chớp lên khoảng nửa giây rồi mới vào cửa hàng (ảnh 16, xem TC-007)."
+ ]
 }

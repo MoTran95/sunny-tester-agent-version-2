@@ -1,84 +1,24 @@
 {
   "loai": "tong-quan",
-  "mo-ta": "Sơ đồ tổng quan",
+  "mo-ta": "Sơ đồ tổng quan đăng nhập",
   "he-thong": {
-    "ten": "Sunny Commerce · Training environment",
-    "phu": "Sign in to your workspace",
-    "tieu-de-muc": "Màn hình:",
-    "muc": [
-      "Sign in to your workspace",
-      "Welcome back, Sunny!"
-    ],
-    "tieu-de-trang-thai": "GET /api/me",
-    "trang-thai": [
-      "401",
-      "200"
-    ]
+    "ten": "Sunny Commerce", "phu": "Đăng nhập",
+    "tieu-de-muc": "Màn hình và trạng thái:",
+    "muc": ["Form đăng nhập", "Cửa hàng (Sunny Store)", "Đăng xuất"],
+    "tieu-de-trang-thai": "Kiểm phiên",
+    "trang-thai": ["Mở trang → hỏi GET /api/me", "401: hiện form · 200: vào cửa hàng"]
   },
   "vai-tro": [
-    {
-      "id": "SHOPPER",
-      "mau": "p1",
-      "ten": "khách",
-      "vai": "tài khoản",
-      "mo-ta": [
-        "Email address",
-        "Password"
-      ],
-      "anh": [
-        "14"
-      ]
-    }
+    {"id": "SHOPPER", "mau": "p1", "ten": "SHOPPER", "vai": "Customer (khách mua hàng)",
+     "mo-ta": ["Đăng nhập vào cửa hàng", "Xem cửa hàng, đơn, hồ sơ: “Shop”, “My orders”, “Profile”"], "anh": ["32"]}
   ],
   "ben-ngoai": [],
   "buoc": [
-    {
-      "so": 1,
-      "tu": "SHOPPER",
-      "nhan": "điền Email address, Password rồi bấm Sign in",
-      "anh": [
-        "14"
-      ]
-    },
-    {
-      "so": 2,
-      "chieu": "ve",
-      "tu": "SHOPPER",
-      "nhan": "Welcome back, Sunny!",
-      "anh": [
-        "15"
-      ]
-    },
-    {
-      "so": 3,
-      "chieu": "ve",
-      "tu": "SHOPPER",
-      "nhan": "Email or password is incorrect.",
-      "anh": [
-        "25"
-      ]
-    },
-    {
-      "so": 4,
-      "tu": "SHOPPER",
-      "nhan": "bấm Sign out",
-      "anh": [
-        "19"
-      ]
-    },
-    {
-      "so": 5,
-      "chieu": "ve",
-      "tu": "SHOPPER",
-      "nhan": "You have been signed out.",
-      "anh": [
-        "19"
-      ]
-    }
+    {"so": 1, "tu": "SHOPPER", "nhan": "Mở trang, nhập email và mật khẩu, bấm “Sign in”", "anh": ["45"]},
+    {"so": 2, "chieu": "ve", "tu": "SHOPPER", "nhan": "Vào cửa hàng, thấy “WELCOME, SUNNY”", "anh": ["32"]},
+    {"so": 3, "chieu": "ve", "tu": "SHOPPER", "nhan": "Sai mật khẩu: báo “Email or password is incorrect.”", "anh": ["48"]},
+    {"so": 4, "tu": "SHOPPER", "nhan": "Bấm Sign out", "anh": ["41"]},
+    {"so": 5, "chieu": "ve", "tu": "SHOPPER", "nhan": "Về form đăng nhập, báo “You have been signed out.”", "anh": ["41"]}
   ],
-  "ghi-chu": {
-    "dong": [
-      "Ô để trống rồi bấm Sign in: “Enter your email address.”, “Enter your password.”"
-    ]
-  }
+  "ghi-chu": {"dong": ["Để trống ô rồi bấm Sign in: trang báo ngay “Enter your email address.”, “Enter your password.” (quay lại bước 1)."]}
 }

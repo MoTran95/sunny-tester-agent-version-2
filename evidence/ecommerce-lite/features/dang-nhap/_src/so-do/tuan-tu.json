@@ -1,126 +1,23 @@
 {
   "loai": "tuan-tu",
-  "mo-ta": "Sơ đồ tuần tự",
+  "mo-ta": "Luồng đăng nhập thành công rồi đăng xuất",
   "lan": [
-    {
-      "id": "SHOPPER",
-      "mau": "p1",
-      "ten": "khách",
-      "phu": "tài khoản"
-    },
-    {
-      "id": "WEB",
-      "mau": "sys",
-      "ten": "trang web"
-    },
-    {
-      "id": "API",
-      "mau": "ext",
-      "ten": "máy chủ"
-    }
+    {"id": "SHOPPER", "mau": "p1", "ten": "SHOPPER", "phu": "Customer"},
+    {"id": "WEB", "mau": "sys", "ten": "Trang web", "phu": "form đăng nhập"},
+    {"id": "API", "mau": "ext", "ten": "API hệ thống", "phu": "/api"}
   ],
   "buoc": [
-    {
-      "tu": "SHOPPER",
-      "den": "WEB",
-      "nhan": "mở trang chủ",
-      "anh": [
-        "05"
-      ]
-    },
-    {
-      "tu": "WEB",
-      "den": "API",
-      "nhan": "GET /api/me",
-      "anh": [
-        "05"
-      ]
-    },
-    {
-      "tu": "API",
-      "den": "WEB",
-      "nhan": "401",
-      "tra-ve": true,
-      "anh": [
-        "05"
-      ]
-    },
-    {
-      "tu": "WEB",
-      "den": "SHOPPER",
-      "nhan": "Sign in to your workspace",
-      "tra-ve": true,
-      "anh": [
-        "05"
-      ]
-    },
-    {
-      "tu": "SHOPPER",
-      "den": "WEB",
-      "nhan": "điền Email address, Password\nbấm Sign in",
-      "anh": [
-        "14"
-      ]
-    },
-    {
-      "tu": "WEB",
-      "den": "API",
-      "nhan": "POST /api/auth/login",
-      "anh": [
-        "14"
-      ]
-    },
-    {
-      "tu": "API",
-      "den": "WEB",
-      "nhan": "200",
-      "tra-ve": true,
-      "anh": [
-        "15"
-      ]
-    },
-    {
-      "tu": "WEB",
-      "den": "SHOPPER",
-      "nhan": "Welcome back, Sunny!",
-      "tra-ve": true,
-      "anh": [
-        "15"
-      ]
-    },
-    {
-      "tu": "SHOPPER",
-      "den": "WEB",
-      "nhan": "bấm Sign out",
-      "anh": [
-        "19"
-      ]
-    },
-    {
-      "tu": "WEB",
-      "den": "API",
-      "nhan": "POST /api/auth/logout",
-      "anh": [
-        "19"
-      ]
-    },
-    {
-      "tu": "API",
-      "den": "WEB",
-      "nhan": "200",
-      "tra-ve": true,
-      "anh": [
-        "19"
-      ]
-    },
-    {
-      "tu": "WEB",
-      "den": "SHOPPER",
-      "nhan": "You have been signed out.",
-      "tra-ve": true,
-      "anh": [
-        "19"
-      ]
-    }
+    {"tu": "SHOPPER", "den": "WEB", "nhan": "Mở trang chủ", "anh": ["34"]},
+    {"tu": "WEB", "den": "API", "nhan": "GET /api/me", "anh": ["34"]},
+    {"tu": "API", "den": "WEB", "nhan": "401: cần đăng nhập", "tra-ve": true, "anh": ["34"]},
+    {"tu": "WEB", "den": "SHOPPER", "nhan": "Hiện form “Sign in to your workspace”", "tra-ve": true, "anh": ["34"]},
+    {"tu": "SHOPPER", "den": "WEB", "nhan": "Bấm Sign in\n(email + mật khẩu)", "anh": ["45"]},
+    {"tu": "WEB", "den": "API", "nhan": "POST /api/auth/login", "anh": ["45"]},
+    {"tu": "API", "den": "WEB", "nhan": "200: thông tin người dùng", "tra-ve": true, "anh": ["32"]},
+    {"tu": "WEB", "den": "SHOPPER", "nhan": "Vào cửa hàng: “WELCOME, SUNNY”", "tra-ve": true, "anh": ["32"]},
+    {"tu": "SHOPPER", "den": "WEB", "nhan": "Bấm Sign out", "anh": ["41"]},
+    {"tu": "WEB", "den": "API", "nhan": "POST /api/auth/logout", "anh": ["41"]},
+    {"tu": "API", "den": "WEB", "nhan": "200: đã đăng xuất", "tra-ve": true, "anh": ["41"]},
+    {"tu": "WEB", "den": "SHOPPER", "nhan": "Về form đăng nhập: “You have been signed out.”", "tra-ve": true, "anh": ["41"]}
   ]
 }

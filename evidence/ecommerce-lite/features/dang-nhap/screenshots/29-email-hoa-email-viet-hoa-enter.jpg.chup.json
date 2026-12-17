@@ -1,0 +1,769 @@
+{
+ "cong_cu": "chup-thao-tac.py",
+ "anh": "29-email-hoa-email-viet-hoa-enter.jpg",
+ "sha256_anh": "a7e50a5dec1f2e34335219023cebd18dc9424225e936e8affd50f796fd03ea96",
+ "thoi_gian": "2026-12-17T15:13:37+07:00",
+ "dia_chi_trang": "https://staging-ecommerce-lite.vercel.app/",
+ "tieu_de_trang": "Sunny Commerce",
+ "cac_buoc_truoc_do": [
+  "mở https://staging-ecommerce-lite.vercel.app/",
+  "điền ô 'Login email' ('Email address'): 'SHOPPER@SUNNY.TEST'",
+  "điền ô 'Login password' ('Password'): <tài khoản SHOPPER, mật khẩu từ .env>",
+  "nhấn phím Enter"
+ ],
+ "buoc_goc": {
+  "dia_chi": "https://staging-ecommerce-lite.vercel.app/",
+  "ten": "email-hoa",
+  "rong": 1280,
+  "cao": 900,
+  "buoc": [
+   {
+    "lam": "mo",
+    "duong_dan": "/"
+   },
+   {
+    "lam": "dien",
+    "o": "Login email",
+    "gia_tri": "SHOPPER@SUNNY.TEST"
+   },
+   {
+    "lam": "dien",
+    "o": "Login password",
+    "tai_khoan": "SHOPPER",
+    "phan": "mat_khau"
+   },
+   {
+    "lam": "phim",
+    "phim": "Enter"
+   },
+   {
+    "lam": "cho_chu",
+    "chu": "Small things.",
+    "giay": 60
+   },
+   {
+    "lam": "chup",
+    "ten": "email-viet-hoa-enter"
+   }
+  ]
+ },
+ "chu_moi": [
+  "Welcome back, Sunny!",
+  "Shop",
+  "My orders",
+  "Profile",
+  "Bag",
+  "0",
+  "SS",
+  "↪",
+  "WELCOME, SUNNY",
+  "Small things.",
+  "Brighter days.",
+  "Thoughtful essentials for movement, focus, and the rituals that make every day feel good.",
+  "Explore the collection →",
+  "Shop the collection",
+  "5 products",
+  "⌕",
+  "All categories",
+  "Fitness",
+  "Accessories",
+  "Bags",
+  "Home",
+  "Office",
+  "Fitness",
+  "SYM-001 · 23 AVAILABLE",
+  "Sunrise Yoga Mat",
+  "$39.99",
+  "+",
+  "Accessories",
+  "C",
+  "CWB-002 · 8 AVAILABLE",
+  "Citrus Water Bottle",
+  "$18.50",
+  "+",
+  "Home",
+  "C",
+  "CTS-004 · 15 AVAILABLE",
+  "Cloudsoft Towel Set",
+  "$31.25",
+  "+",
+  "Office",
+  "F",
+  "FDT-005 · 4 AVAILABLE",
+  "Focus Desk Timer",
+  "$22.00",
+  "+",
+  "Home",
+  "G",
+  "GHC-006 · 32 AVAILABLE",
+  "Golden Hour Candle",
+  "$16.75",
+  "+",
+  "Everyday goods for brighter routines.",
+  "Sunny Commerce training environment"
+ ],
+ "chu_mat": [
+  "AUTOMATION TRAINING PLAYGROUND",
+  "Run the shop.",
+  "Test every journey.",
+  "A realistic, resettable commerce workspace designed for curious testers and reliable automation.",
+  "MC",
+  "AP",
+  "NW",
+  "Safe to explore",
+  "Every action uses training data",
+  "Sign in",
+  "Create account",
+  "WELCOME BACK",
+  "Sign in to your workspace",
+  "Use the training account or your own learner account.",
+  "Email address",
+  "Password",
+  "Forgot password?",
+  "Show",
+  "Remember me on this device",
+  "Sign in",
+  "→",
+  "Sunny Commerce · Training environment"
+ ],
+ "chu_hien": "Welcome back, Sunny!\nS\nsunny\nShop\nMy orders\nProfile\nBag\n0\nSS\n↪\n\nWELCOME, SUNNY\n\nSmall things.\nBrighter days.\n\nThoughtful essentials for movement, focus, and the rituals that make every day feel good.\n\nExplore the collection →\nShop the collection\n\n5 products\n\n⌕\nAll categories\nFitness\nAccessories\nBags\nHome\nOffice\nFitness\nS\nSYM-001 · 23 AVAILABLE\nSunrise Yoga Mat\n$39.99\n+\nAccessories\nC\nCWB-002 · 8 AVAILABLE\nCitrus Water Bottle\n$18.50\n+\nHome\nC\nCTS-004 · 15 AVAILABLE\nCloudsoft Towel Set\n$31.25\n+\nOffice\nF\nFDT-005 · 4 AVAILABLE\nFocus Desk Timer\n$22.00\n+\nHome\nG\nGHC-006 · 32 AVAILABLE\nGolden Hour Candle\n$16.75\n+\nS\nsunny\n\nEveryday goods for brighter routines.\n\nSunny Commerce training environment",
+ "chu_thoang_qua": [
+  "S sunny Automation training playground Run the shop. Test every journey. A realistic, resettable commerce workspace designed for curious testers and reliable automation. MC AP NW Safe to explore Every action uses training data",
+  "Automation training playground Run the shop. Test every journey. A realistic, resettable commerce workspace designed for curious testers and reliable automation. MC AP NW Safe to explore Every action uses training data",
+  "Automation training playground",
+  "Run the shop. Test every journey.",
+  "A realistic, resettable commerce workspace designed for curious testers and reliable automation.",
+  "MC AP NW Safe to explore Every action uses training data",
+  "MC AP NW",
+  "MC",
+  "AP",
+  "NW",
+  "Safe to explore Every action uses training data",
+  "Safe to explore",
+  "Every action uses training data",
+  "Sign in Create account",
+  "Sign in",
+  "Create account",
+  "Sign in to your workspace",
+  "Use the training account or your own learner account.",
+  "shopper@sunny.test",
+  "•••",
+  "Email address Password Forgot password? Show Remember me on this device Sign in →",
+  "Email address",
+  "Password Forgot password? Show",
+  "Password Forgot password?",
+  "Password",
+  "Forgot password?",
+  "Show",
+  "Remember me on this device",
+  "Sign in →",
+  "Sunny Commerce · Training environment",
+  "Signing in…",
+  "Loading your store…",
+  "Welcome, Sunny Small things. Brighter days. Thoughtful essentials for movement, focus, and the rituals that make every day feel good. Explore the collection →"
+ ],
+ "vi_tri": [
+  {
+   "the": "div",
+   "vai_tro": "status",
+   "ten": "Welcome back, Sunny!",
+   "x": 968,
+   "y": 911,
+   "w": 290,
+   "h": 43
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "Sunny Store home",
+   "x": 64,
+   "y": 96,
+   "w": 474,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "S",
+   "x": 64,
+   "y": 96,
+   "w": 35,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "sunny",
+   "x": 109,
+   "y": 99,
+   "w": 66,
+   "h": 30
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "Shop",
+   "x": 538,
+   "y": 78,
+   "w": 32,
+   "h": 71
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "My orders",
+   "x": 604,
+   "y": 78,
+   "w": 64,
+   "h": 71
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "Profile",
+   "x": 702,
+   "y": 78,
+   "w": 40,
+   "h": 71
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Open shopping cart",
+   "x": 1046,
+   "y": 94,
+   "w": 80,
+   "h": 39,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(231, 232, 226)",
+    "chu": "rgb(0, 0, 0)",
+    "nen": "rgb(255, 255, 255)"
+   }
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "Bag",
+   "x": 1062,
+   "y": 106,
+   "w": 22,
+   "h": 16
+  },
+  {
+   "the": "b",
+   "vai_tro": "",
+   "ten": "0",
+   "x": 1093,
+   "y": 102,
+   "w": 24,
+   "h": 24
+  },
+  {
+   "the": "div",
+   "vai_tro": "",
+   "ten": "SS",
+   "x": 1136,
+   "y": 97,
+   "w": 34,
+   "h": 34
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Sign out",
+   "x": 1180,
+   "y": 96,
+   "w": 36,
+   "h": 36,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(102, 115, 108)",
+    "chu": "rgb(102, 115, 108)",
+    "nen": "rgba(0, 0, 0, 0)"
+   }
+  },
+  {
+   "the": "p",
+   "vai_tro": "",
+   "ten": "WELCOME, SUNNY",
+   "x": 102,
+   "y": 158,
+   "w": 531,
+   "h": 16
+  },
+  {
+   "the": "h1",
+   "vai_tro": "",
+   "ten": "Small things. Brighter days.",
+   "x": 102,
+   "y": 188,
+   "w": 531,
+   "h": 131
+  },
+  {
+   "the": "p",
+   "vai_tro": "",
+   "ten": "Thoughtful essentials for movement, focus, and the rituals that make every day f",
+   "x": 102,
+   "y": 341,
+   "w": 531,
+   "h": 58
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "Explore the collection →",
+   "x": 102,
+   "y": 415,
+   "w": 225,
+   "h": 44
+  },
+  {
+   "the": "h2",
+   "vai_tro": "",
+   "ten": "Shop the collection",
+   "x": 77,
+   "y": 584,
+   "w": 279,
+   "h": 40
+  },
+  {
+   "the": "p",
+   "vai_tro": "",
+   "ten": "5 products",
+   "x": 77,
+   "y": 630,
+   "w": 279,
+   "h": 17
+  },
+  {
+   "the": "label",
+   "vai_tro": "",
+   "ten": "⌕",
+   "x": 811,
+   "y": 607,
+   "w": 260,
+   "h": 40
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "⌕",
+   "x": 824,
+   "y": 616,
+   "w": 9,
+   "h": 22
+  },
+  {
+   "the": "input",
+   "vai_tro": "",
+   "ten": "⌕",
+   "x": 841,
+   "y": 618,
+   "w": 217,
+   "h": 19,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(0, 0, 0)",
+    "chu": "rgb(0, 0, 0)",
+    "nen": "rgb(255, 255, 255)",
+    "rong": true
+   }
+  },
+  {
+   "the": "select",
+   "vai_tro": "",
+   "ten": "Shop by category",
+   "x": 1081,
+   "y": 607,
+   "w": 122,
+   "h": 40,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(118, 118, 118)",
+    "chu": "rgb(0, 0, 0)",
+    "nen": "rgb(255, 255, 255)",
+    "rong": true
+   }
+  },
+  {
+   "the": "div",
+   "vai_tro": "",
+   "ten": "Fitness S",
+   "x": 78,
+   "y": 672,
+   "w": 360,
+   "h": 190
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "Fitness",
+   "x": 91,
+   "y": 685,
+   "w": 50,
+   "h": 22
+  },
+  {
+   "the": "small",
+   "vai_tro": "",
+   "ten": "SYM-001 · 23 AVAILABLE",
+   "x": 95,
+   "y": 885,
+   "w": 130,
+   "h": 13
+  },
+  {
+   "the": "h3",
+   "vai_tro": "",
+   "ten": "Sunrise Yoga Mat",
+   "x": 95,
+   "y": 907,
+   "w": 326,
+   "h": 21
+  },
+  {
+   "the": "strong",
+   "vai_tro": "",
+   "ten": "$39.99",
+   "x": 95,
+   "y": 947,
+   "w": 58,
+   "h": 23
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Add Sunrise Yoga Mat to cart",
+   "x": 387,
+   "y": 941,
+   "w": 34,
+   "h": 34,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(255, 255, 255)",
+    "chu": "rgb(255, 255, 255)",
+    "nen": "rgb(21, 63, 53)"
+   }
+  },
+  {
+   "the": "div",
+   "vai_tro": "",
+   "ten": "Accessories C",
+   "x": 460,
+   "y": 672,
+   "w": 360,
+   "h": 190
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "Accessories",
+   "x": 473,
+   "y": 685,
+   "w": 72,
+   "h": 22
+  },
+  {
+   "the": "small",
+   "vai_tro": "",
+   "ten": "CWB-002 · 8 AVAILABLE",
+   "x": 477,
+   "y": 885,
+   "w": 130,
+   "h": 13
+  },
+  {
+   "the": "h3",
+   "vai_tro": "",
+   "ten": "Citrus Water Bottle",
+   "x": 477,
+   "y": 907,
+   "w": 326,
+   "h": 21
+  },
+  {
+   "the": "strong",
+   "vai_tro": "",
+   "ten": "$18.50",
+   "x": 477,
+   "y": 947,
+   "w": 56,
+   "h": 23
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Add Citrus Water Bottle to cart",
+   "x": 769,
+   "y": 941,
+   "w": 34,
+   "h": 34,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(255, 255, 255)",
+    "chu": "rgb(255, 255, 255)",
+    "nen": "rgb(21, 63, 53)"
+   }
+  },
+  {
+   "the": "div",
+   "vai_tro": "",
+   "ten": "Home C",
+   "x": 842,
+   "y": 672,
+   "w": 360,
+   "h": 190
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "Home",
+   "x": 855,
+   "y": 685,
+   "w": 44,
+   "h": 22
+  },
+  {
+   "the": "small",
+   "vai_tro": "",
+   "ten": "CTS-004 · 15 AVAILABLE",
+   "x": 859,
+   "y": 885,
+   "w": 129,
+   "h": 13
+  },
+  {
+   "the": "h3",
+   "vai_tro": "",
+   "ten": "Cloudsoft Towel Set",
+   "x": 859,
+   "y": 907,
+   "w": 326,
+   "h": 21
+  },
+  {
+   "the": "strong",
+   "vai_tro": "",
+   "ten": "$31.25",
+   "x": 859,
+   "y": 947,
+   "w": 54,
+   "h": 23
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Add Cloudsoft Towel Set to cart",
+   "x": 1151,
+   "y": 941,
+   "w": 34,
+   "h": 34,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(255, 255, 255)",
+    "chu": "rgb(255, 255, 255)",
+    "nen": "rgb(21, 63, 53)"
+   }
+  },
+  {
+   "the": "div",
+   "vai_tro": "",
+   "ten": "Office F",
+   "x": 78,
+   "y": 1014,
+   "w": 360,
+   "h": 190
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "Office",
+   "x": 91,
+   "y": 1027,
+   "w": 45,
+   "h": 22
+  },
+  {
+   "the": "small",
+   "vai_tro": "",
+   "ten": "FDT-005 · 4 AVAILABLE",
+   "x": 95,
+   "y": 1227,
+   "w": 124,
+   "h": 13
+  },
+  {
+   "the": "h3",
+   "vai_tro": "",
+   "ten": "Focus Desk Timer",
+   "x": 95,
+   "y": 1249,
+   "w": 326,
+   "h": 21
+  },
+  {
+   "the": "strong",
+   "vai_tro": "",
+   "ten": "$22.00",
+   "x": 95,
+   "y": 1289,
+   "w": 60,
+   "h": 23
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Add Focus Desk Timer to cart",
+   "x": 387,
+   "y": 1283,
+   "w": 34,
+   "h": 34,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(255, 255, 255)",
+    "chu": "rgb(255, 255, 255)",
+    "nen": "rgb(21, 63, 53)"
+   }
+  },
+  {
+   "the": "div",
+   "vai_tro": "",
+   "ten": "Home G",
+   "x": 460,
+   "y": 1014,
+   "w": 360,
+   "h": 190
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "Home",
+   "x": 473,
+   "y": 1027,
+   "w": 44,
+   "h": 22
+  },
+  {
+   "the": "small",
+   "vai_tro": "",
+   "ten": "GHC-006 · 32 AVAILABLE",
+   "x": 477,
+   "y": 1227,
+   "w": 135,
+   "h": 13
+  },
+  {
+   "the": "h3",
+   "vai_tro": "",
+   "ten": "Golden Hour Candle",
+   "x": 477,
+   "y": 1249,
+   "w": 326,
+   "h": 21
+  },
+  {
+   "the": "strong",
+   "vai_tro": "",
+   "ten": "$16.75",
+   "x": 477,
+   "y": 1289,
+   "w": 54,
+   "h": 23
+  },
+  {
+   "the": "button",
+   "vai_tro": "",
+   "ten": "Add Golden Hour Candle to cart",
+   "x": 769,
+   "y": 1283,
+   "w": 34,
+   "h": 34,
+   "trang_thai": {
+    "vo_hieu": false,
+    "bao_loi": false,
+    "dang_chon": false,
+    "vien": "rgb(255, 255, 255)",
+    "chu": "rgb(255, 255, 255)",
+    "nen": "rgb(21, 63, 53)"
+   }
+  },
+  {
+   "the": "a",
+   "vai_tro": "",
+   "ten": "S sunny",
+   "x": 77,
+   "y": 1434,
+   "w": 375,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "S",
+   "x": 77,
+   "y": 1434,
+   "w": 35,
+   "h": 35
+  },
+  {
+   "the": "span",
+   "vai_tro": "",
+   "ten": "sunny",
+   "x": 122,
+   "y": 1436,
+   "w": 66,
+   "h": 30
+  },
+  {
+   "the": "p",
+   "vai_tro": "",
+   "ten": "Everyday goods for brighter routines.",
+   "x": 452,
+   "y": 1443,
+   "w": 375,
+   "h": 16
+  },
+  {
+   "the": "small",
+   "vai_tro": "",
+   "ten": "Sunny Commerce training environment",
+   "x": 828,
+   "y": 1443,
+   "w": 375,
+   "h": 17
+  }
+ ],
+ "bong_bong": [],
+ "yeu_cau_gui": [
+  "POST https://staging-ecommerce-lite.vercel.app/api/auth/login"
+ ],
+ "phan_hoi": [
+  "GET / 200",
+  "GET /api/me 401",
+  "POST /api/auth/login 200",
+  "GET /api/store/cart 200",
+  "GET /api/store/products 200"
+ ],
+ "cookie_dat": [],
+ "vung_che": [
+  "*:has-text(\"Customer training login\"):not(:has-text(\"Email address\"))"
+ ]
+}

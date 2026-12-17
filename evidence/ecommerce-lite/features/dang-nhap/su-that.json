@@ -1,78 +1,247 @@
 {
  "LOGIN-S01-AC01": {
-  "anh": "05-form-man-hinh-dang-nhap.jpg",
-  "hien": ["Sign in to your workspace", "Email address", "Password", "Forgot password?", "Remember me on this device", "Create account"],
-  "thoang_qua": [], "bong_bong": false, "dia_chi": true, "yeu_cau": false
+  "anh": "34-form-man-hinh-dang-nhap.jpg",
+  "hien": [
+   "Sign in to your workspace",
+   "Email address",
+   "Password",
+   "Forgot password?",
+   "Remember me on this device",
+   "Create account"
+  ],
+  "thoang_qua": [],
+  "bong_bong": false,
+  "dia_chi": true,
+  "yeu_cau": false
  },
  "LOGIN-S01-AC02": {
-  "anh": "06-form-bo-trong-hai-o.jpg",
-  "hien": ["Enter your email address.", "Enter your password."],
-  "thoang_qua": [], "bong_bong": true, "dia_chi": false, "yeu_cau": true,
-  "trang_thai": [{"o": "Email address", "xem": ["vien", "bao_loi"]}, {"o": "Password", "xem": ["vien", "bao_loi"]}]
+  "anh": "35-form-bo-trong-hai-o.jpg",
+  "hien": [
+   "Enter your email address.",
+   "Enter your password."
+  ],
+  "thoang_qua": [],
+  "bong_bong": true,
+  "dia_chi": false,
+  "yeu_cau": true,
+  "trang_thai": [
+   {
+    "o": "Email address",
+    "xem": [
+     "vien",
+     "bao_loi"
+    ]
+   },
+   {
+    "o": "Password",
+    "xem": [
+     "vien",
+     "bao_loi"
+    ]
+   }
+  ]
  },
  "LOGIN-S01-AC03": {
-  "anh": "07-form-email-abc-enter.jpg",
-  "hien": ["Enter your password."],
-  "thoang_qua": [], "bong_bong": true, "dia_chi": false, "yeu_cau": true,
-  "trang_thai": [{"o": "Password", "xem": ["vien", "bao_loi"]}]
+  "anh": "36-form-email-abc-enter.jpg",
+  "hien": [
+   "Enter your password."
+  ],
+  "thoang_qua": [],
+  "bong_bong": true,
+  "dia_chi": false,
+  "yeu_cau": true,
+  "trang_thai": [
+   {
+    "o": "Password",
+    "xem": [
+     "vien",
+     "bao_loi"
+    ]
+   }
+  ]
  },
  "LOGIN-S01-AC04": {
-  "anh": "15-phien-vao-cua-hang.jpg",
-  "hien": ["Welcome back, Sunny!", "Shop", "My orders", "Profile", "Bag", "Loading your store…", "Everyday goods for brighter routines."],
-  "thoang_qua": [], "bong_bong": false, "dia_chi": false, "yeu_cau": false,
-  "mat": ["Run the shop."],
-  "bo_qua": {"con_lai": "ký hiệu, số trên giỏ, chữ viết tắt tên và dòng chân trang, không phải phản hồi của việc đăng nhập"}
+  "anh": "32-phien-cua-hang-da-tai-xong.jpg",
+  "hien": [
+   "Shop",
+   "My orders",
+   "Profile",
+   "Bag",
+   "WELCOME, SUNNY",
+   "Shop the collection",
+   "5 products"
+  ],
+  "thoang_qua": [],
+  "bong_bong": false,
+  "dia_chi": false,
+  "yeu_cau": false,
+  "mat": [
+   "Run the shop."
+  ],
+  "bo_qua": {
+   "con_lai": "ký hiệu, số trên giỏ, chữ viết tắt tên, lời quảng cáo, tên và giá từng sản phẩm, dòng chân trang: nội dung của cửa hàng, không phải phản hồi của việc đăng nhập",
+   "Welcome back, Sunny!": "thông báo nhỏ tự tắt sau vài giây: lúc chụp có khi còn có khi đã tắt, nên dùng dòng cố định WELCOME, SUNNY làm bằng chứng"
+  }
  },
  "LOGIN-S01-AC06": {
-  "anh": "25-sai-mat-khau-mat-khau-sai-enter.jpg",
-  "hien": ["Email or password is incorrect."],
-  "thoang_qua": ["Signing in…"], "bong_bong": false, "dia_chi": false, "yeu_cau": true,
+  "anh": "48-sai-mat-khau-go-tay-mat-khau-sai-go-tay-enter.jpg",
+  "hien": [
+   "Email or password is incorrect."
+  ],
+  "thoang_qua": [
+   "Signing in…"
+  ],
+  "bong_bong": false,
+  "dia_chi": false,
+  "yeu_cau": true,
   "khong_chay_lai": "ca gõ mật khẩu sai: chạy lại sẽ cộng thêm một lần nhập sai vào bộ đếm của dự án"
  },
  "LOGIN-S01-AC08": {
-  "anh": "23-email-hoa-email-viet-hoa-enter.jpg",
-  "hien": ["Welcome back, Sunny!", "My orders"],
-  "thoang_qua": [], "bong_bong": false, "dia_chi": false, "yeu_cau": true,
-  "bo_qua": {"con_lai": "các chữ khác của trang cửa hàng giống hệt ca đăng nhập đúng LOGIN-S01-AC04"}
+  "anh": "29-email-hoa-email-viet-hoa-enter.jpg",
+  "hien": [
+   "WELCOME, SUNNY",
+   "My orders"
+  ],
+  "thoang_qua": [],
+  "bong_bong": false,
+  "dia_chi": false,
+  "yeu_cau": true,
+  "bo_qua": {
+   "con_lai": "các chữ khác của trang cửa hàng giống hệt ca đăng nhập đúng LOGIN-S01-AC04",
+   "Welcome back, Sunny!": "thông báo nhỏ tự tắt sau vài giây: lúc chụp có khi còn có khi đã tắt, nên dùng dòng cố định WELCOME, SUNNY làm bằng chứng"
+  }
  },
  "LOGIN-S01-AC09": {
-  "anh": "24-enter-ba-lan-sau-ba-lan-enter.jpg",
-  "hien": ["Welcome back, Sunny!", "My orders"],
-  "thoang_qua": [], "bong_bong": false, "dia_chi": false, "yeu_cau": true,
-  "bo_qua": {"con_lai": "các chữ khác của trang cửa hàng giống hệt ca đăng nhập đúng LOGIN-S01-AC04"}
+  "anh": "30-enter-ba-lan-sau-ba-lan-enter.jpg",
+  "hien": [
+   "WELCOME, SUNNY",
+   "My orders"
+  ],
+  "thoang_qua": [],
+  "bong_bong": false,
+  "dia_chi": false,
+  "yeu_cau": true,
+  "bo_qua": {
+   "con_lai": "các chữ khác của trang cửa hàng giống hệt ca đăng nhập đúng LOGIN-S01-AC04",
+   "Welcome back, Sunny!": "thông báo nhỏ tự tắt sau vài giây: lúc chụp có khi còn có khi đã tắt, nên dùng dòng cố định WELCOME, SUNNY làm bằng chứng"
+  }
  },
  "LOGIN-S01-AC11": {
-  "anh": "15-phien-vao-cua-hang.jpg",
-  "hien": ["Welcome back, Sunny!"],
-  "thoang_qua": [], "bong_bong": false, "dia_chi": false, "yeu_cau": false,
-  "bo_qua": {"con_lai": "các chữ khác của trang cửa hàng đã ghi ở LOGIN-S01-AC04"}
+  "anh": "32-phien-cua-hang-da-tai-xong.jpg",
+  "hien": [
+   "WELCOME, SUNNY"
+  ],
+  "thoang_qua": [],
+  "bong_bong": false,
+  "dia_chi": false,
+  "yeu_cau": false,
+  "bo_qua": {
+   "con_lai": "các chữ khác của trang cửa hàng đã ghi ở LOGIN-S01-AC04",
+   "Welcome back, Sunny!": "thông báo nhỏ tự tắt sau vài giây: lúc chụp có khi còn có khi đã tắt, nên dùng dòng cố định WELCOME, SUNNY làm bằng chứng"
+  }
  },
  "LOGIN-S02-AC01": {
-  "anh": "09-form-bam-show.jpg",
-  "hien": ["Hide"],
-  "thoang_qua": [], "bong_bong": false, "dia_chi": false, "yeu_cau": false
+  "anh": "38-form-bam-show.jpg",
+  "hien": [
+   "Hide"
+  ],
+  "thoang_qua": [],
+  "bong_bong": false,
+  "dia_chi": false,
+  "yeu_cau": false
  },
  "LOGIN-S02-AC02": {
-  "anh": "08-form-forgot-password.jpg",
-  "hien": ["Password recovery is disabled in the training environment."],
-  "thoang_qua": [], "bong_bong": false, "dia_chi": true, "yeu_cau": true
+  "anh": "37-form-forgot-password.jpg",
+  "hien": [
+   "Password recovery is disabled in the training environment."
+  ],
+  "thoang_qua": [],
+  "bong_bong": false,
+  "dia_chi": true,
+  "yeu_cau": true
  },
  "LOGIN-S03-AC01": {
   "anh": "16-phien-tai-lai-trang.jpg",
-  "hien": ["WELCOME, SUNNY", "My orders"],
-  "thoang_qua": ["Sign in to your workspace", "Email address", "Sign in →", "Loading your store…"],
-  "bong_bong": false, "dia_chi": false, "yeu_cau": false,
-  "bo_qua": {"con_lai": "trạng thái các nút của trang cửa hàng, không thuộc việc giữ phiên"}
+  "hien": [
+   "WELCOME, SUNNY",
+   "My orders"
+  ],
+  "thoang_qua": [
+   "Sign in to your workspace",
+   "Email address",
+   "Sign in →",
+   "Loading your store…"
+  ],
+  "bong_bong": false,
+  "dia_chi": false,
+  "yeu_cau": false,
+  "bo_qua": {
+   "con_lai": "trạng thái các nút của trang cửa hàng, không thuộc việc giữ phiên"
+  }
  },
  "LOGIN-S03-AC02": {
-  "anh": "19-dang-xuat-bam-sign-out.jpg",
-  "hien": ["You have been signed out.", "Sign in to your workspace", "Email address", "Password"],
-  "thoang_qua": [], "bong_bong": false, "dia_chi": false, "yeu_cau": true,
-  "bo_qua": {"con_lai": "chữ giới thiệu và các nhãn khác của màn hình đăng nhập, đã ghi ở LOGIN-S01-AC01"}
+  "anh": "41-dang-xuat-bam-sign-out.jpg",
+  "hien": [
+   "You have been signed out.",
+   "Sign in to your workspace",
+   "Email address",
+   "Password"
+  ],
+  "thoang_qua": [],
+  "bong_bong": false,
+  "dia_chi": false,
+  "yeu_cau": true,
+  "bo_qua": {
+   "con_lai": "chữ giới thiệu và các nhãn khác của màn hình đăng nhập, đã ghi ở LOGIN-S01-AC01"
+  }
  },
  "LOGIN-S03-AC03": {
-  "anh": "20-dang-xuat-mo-profile.jpg",
-  "hien": ["Sign in to your workspace"],
-  "thoang_qua": [], "bong_bong": false, "dia_chi": true, "yeu_cau": false
+  "anh": "42-dang-xuat-mo-profile.jpg",
+  "hien": [
+   "Sign in to your workspace"
+  ],
+  "thoang_qua": [],
+  "bong_bong": false,
+  "dia_chi": true,
+  "yeu_cau": false
+ },
+ "LOGIN-S01-AC05": {
+  "anh": "49-email-khong-ton-tai-enter.jpg",
+  "hien": [
+   "Email or password is incorrect."
+  ],
+  "thoang_qua": [
+   "Signing in…"
+  ],
+  "bong_bong": false,
+  "dia_chi": false,
+  "yeu_cau": true
+ },
+ "LOGIN-S01-AC07": {
+  "anh": "50-mat-khau-thua-dau-cach-enter.jpg",
+  "hien": [
+   "Email or password is incorrect."
+  ],
+  "thoang_qua": [
+   "Signing in…"
+  ],
+  "bong_bong": false,
+  "dia_chi": false,
+  "yeu_cau": true
+ },
+ "LOGIN-S01-AC10": {
+  "anh": "51-dung-sau-3-lan-sai-vao-cua-hang.jpg",
+  "hien": [
+   "WELCOME, SUNNY",
+   "My orders"
+  ],
+  "thoang_qua": [],
+  "bong_bong": false,
+  "dia_chi": false,
+  "yeu_cau": true,
+  "bo_qua": {
+   "Welcome back, Sunny!": "thông báo nhỏ tự tắt sau vài giây: lúc chụp có khi còn có khi đã tắt, nên dùng dòng cố định WELCOME, SUNNY làm bằng chứng",
+   "con_lai": "các chữ khác của trang cửa hàng giống hệt ca đăng nhập đúng LOGIN-S01-AC04"
+  }
  }
 }

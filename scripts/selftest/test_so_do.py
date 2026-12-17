@@ -77,18 +77,27 @@ def main():
             check(name, any(must in x for x in loi), "\n".join(loi) or "(không báo lỗi)")
 
         bad("ý không trỏ ảnh nào", lambda d: d["trang-thai"][0].pop("anh"), "chưa trỏ ảnh")
-        bad("chữ AI tự đặt, không có trên màn hình", lambda d: d["trang-thai"][2].update(ten="Đã vào cửa hàng thành công"),
-            "không phải nguyên dòng chữ")
+        bad("lời giải thích không kèm chữ nào đối chiếu được", lambda d: d["trang-thai"][2].update(ten="Đã vào cửa hàng thành công"),
+            "không có chữ nào đối chiếu được")
+        bad("câu trích “…” không có trên màn hình", lambda d: d["trang-thai"][2].update(ten="Vào cửa hàng, hiện “Welcome to the shop”"),
+            "không có trên màn hình")
         bad("tô đỏ (lỗi) mà ảnh không có dấu hiệu lỗi máy ghi", lambda d: d["trang-thai"][0].update(kieu="loi"), "tô đỏ")
         bad("tô xanh (thành công) mà ảnh có mã 401", lambda d: d["trang-thai"][1].update(kieu="ok"), "tô xanh")
         bad("mũi tên trỏ ảnh không phải của trạng thái đích", lambda d: d["chuyen"][1].update(anh=["02"]), "mũi tên tới")
         bad("mã máy chủ trả không khớp điều máy ghi", lambda d: d["chuyen"][0].update(nhan="500"), "500")
         bad("ghi điều KHÔNG hiện", lambda d: d["trang-thai"][0].update(ten="Sign in to your workspace, không hiện WELCOME, SUNNY"),
             "điều KHÔNG có")
-        bad("nhãn trả về (tra-ve) cũng bị kiểm chữ", lambda d: d["chuyen"][0].update(**{"tra-ve": "Báo lỗi rồi"}),
-            "không phải nguyên dòng chữ")
-        bad("chữ lẻ lấy từ mô tả trạng thái ô ('lỗi') không còn lọt", lambda d: d["trang-thai"][1].update(ten="lỗi"),
-            "không phải nguyên dòng chữ")
+        bad("nhãn trả về (tra-ve) cũng bị kiểm câu trích", lambda d: d["chuyen"][0].update(**{"tra-ve": "Báo “Wrong password”"}),
+            "không có trên màn hình")
+        bad("chữ lẻ ('lỗi') không đối chiếu được", lambda d: d["trang-thai"][1].update(ten="lỗi"),
+            "không có chữ nào đối chiếu được")
+
+        print("2b. Lời thường kèm chữ màn hình: được phép (cách viết 20/11)")
+        d = copy.deepcopy(GOOD)
+        d["trang-thai"][2].update(ten="Vào cửa hàng, thấy “WELCOME, SUNNY”")
+        d["chuyen"][0].update(nhan="Sai mật khẩu: máy chủ trả 401")
+        loi = kbc.kiem_so_do_that(feat, d)
+        check("giải thích bằng lời thường + câu trích đúng màn hình / mã 401: 0 lỗi", loi == [], "\n".join(loi))
 
         print("3. Không có ảnh máy chụp")
         bare = tmp / "evidence" / "demo" / "features" / "cu"

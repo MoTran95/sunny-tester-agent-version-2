@@ -549,8 +549,10 @@ def _cum_man_hinh(chup):
 
 
 def kiem_tu_so_do(chu_sd, chup, ph, ten, co_ma, them=()):
-    """Mọi chữ mô tả của sơ đồ phải là cụm có trên màn hình ở ảnh đã trỏ (nguyên dòng / tên nút, ô) hoặc từ nối chung
-    trong scripts/tu-noi-so-do.txt. Số phải có trên màn hình hoặc trong mã máy chủ trả. Không có chỗ cho chữ AI tự đặt."""
+    """Sơ đồ viết bằng lời thường cho người đọc hiểu (người dùng chốt 2026-12-17: quay về cách viết 20/11).
+    Mỗi ý trỏ ảnh phải có ít nhất một chỗ đối chiếu được với điều máy ghi ở ảnh đó: chữ trên màn hình (nguyên dòng,
+    tên nút, ô), lệnh / mã máy chủ trả, hoặc thao tác máy ghi (bấm, điền...). Câu trích “…” phải đúng chữ trên màn hình
+    (kiểm ở _kiem_chu). Lời giải thích xung quanh không bị bắt phải là chữ màn hình. Vẫn cấm ghi điều KHÔNG hiện."""
     vocab = tu_noi()
     if not vocab:
         return [f"{ten}: thiếu scripts/tu-noi-so-do.txt (danh sách từ nối), không kiểm được chữ của sơ đồ."]
@@ -599,13 +601,9 @@ def kiem_tu_so_do(chu_sd, chup, ph, ten, co_ma, them=()):
                 loi.append(f"{ten}: ghi không hiện \"{' '.join(tu[i:j])}\" nhưng ảnh đã trỏ có chữ này trên màn hình.")
             i = j
     neo = neo or neo_dong
-    if co_ma and not neo and not la:
-        loi.append(f"{ten}: không có chữ nào đối chiếu được với điều máy ghi ở ảnh đã trỏ (chỉ toàn từ nối chung). Ghi kèm "
-                   f"chữ trên màn hình (“…”), tên nút, ô, hoặc lệnh/mã máy chủ trả để người đọc kiểm được ý này.")
-    if la:
-        loi.append(f"{ten}: chữ \"{', '.join(dict.fromkeys(la))}\" không phải nguyên dòng chữ / tên nút, ô trên màn hình ở "
-                   f"{'ảnh đã trỏ' if co_ma else 'ảnh nào của tính năng'}, cũng không thuộc từ nối chung (scripts/tu-noi-so-do.txt). "
-                   f"Dùng đúng chữ hiện trên màn hình, hoặc trỏ ảnh có chữ đó.")
+    if co_ma and not neo:
+        loi.append(f"{ten}: không có chữ nào đối chiếu được với điều máy ghi ở ảnh đã trỏ. Ghi kèm chữ trên màn hình "
+                   f"(“…”), tên nút, ô, hoặc lệnh/mã máy chủ trả để người đọc kiểm được ý này.")
     return loi
 
 
