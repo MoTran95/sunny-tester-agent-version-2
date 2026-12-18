@@ -649,8 +649,13 @@ def render_index(project, exists):
         for p in sorted((ev / "features").glob("*/bao-cao.md")):
             ev_items.append((f"Nhật ký khám phá: {names.get(p.parent.name, p.parent.name)}", p.with_suffix(".html")))
     if (ev / "tai-lieu").exists():   # requirement gốc dạng văn bản (SRS viết từ tài liệu), bằng chứng loại "tài liệu yêu cầu"
-        for p in sorted((ev / "tai-lieu").glob("*.html")):
+        tl = ev / "tai-lieu"   # lấy cả trang sắp sinh từ md (chưa có trên đĩa) để lần build đầu đã có link
+        for p in sorted({*tl.glob("*.html"), *(m.with_suffix(".html") for m in tl.glob("*.md"))}):
             ev_items.append((f"Tài liệu yêu cầu gốc: {p.stem}", p))
+        # bản lưu nguồn của scripts/lay-nguon.py: <nguồn>-<mã>/<ngày-giờ>/noi-dung.md, thêm thay-doi.md khi nguồn đổi
+        for p in sorted({*tl.glob("*/*/*.html"), *(m.with_suffix(".html") for m in tl.glob("*/*/*.md"))}):
+            kind = "Khác bản lưu trước" if p.stem == "thay-doi" else "Bản lưu nguồn"
+            ev_items.append((f"{kind}: {p.parent.parent.name} ({p.parent.name})", p))
     seen, ev_unique = set(), []
     for label, p in ev_items:
         if p not in seen and exists(p):
