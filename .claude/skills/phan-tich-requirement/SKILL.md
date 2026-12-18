@@ -35,7 +35,7 @@ Luôn đọc: `memories/user/working-preferences.md`, `memories/project/overview
 
 | Việc | Đọc | Không cần đọc |
 |---|---|---|
-| Phân tích requirement mới | File requirement (cả file). Bộ nhớ: `memories/conventions/ba-question-wording.md`, `memories/modules/<hệ thống>/tu-ngu-cau-hoi-ba.md` và `feature-<tên>.md` nếu có. Skill: `references/quy-trinh-tach-xoay-loc.md`, `quy-tac-nguon-va-tra-loi.md`, `viet-cau-hoi-de-doc.md`, `bai-hoc.md`, hai file trong `assets/` | Bảng soát, câu hỏi của feature khác; `scripts/kiem-tra.py` (chỉ chạy, không đọc) |
+| Phân tích requirement mới | File requirement (cả file; nguồn là link thì `noi-dung.md` của bản lưu, xem `references/doc-nguon-requirement.md`). Bộ nhớ: `memories/conventions/ba-question-wording.md`, `memories/modules/<hệ thống>/tu-ngu-cau-hoi-ba.md` và `feature-<tên>.md` nếu có. Skill: `references/quy-trinh-tach-xoay-loc.md`, `quy-tac-nguon-va-tra-loi.md`, `viet-cau-hoi-de-doc.md`, `bai-hoc.md`, hai file trong `assets/` | Bảng soát, câu hỏi của feature khác; `scripts/kiem-tra.py` (chỉ chạy, không đọc) |
 | Ghi câu trả lời BA (`TL-xx`) | Bộ nhớ của feature. `references/quy-tac-nguon-va-tra-loi.md` mục 4. **Dùng `scripts/ghi-tl.py`** (mẫu `tl.json` ở đầu script); chỉ đọc các dòng bảng soát mà script in ra (`Read` với `offset`/`limit`) hoặc `scripts/truy-vet.py tra <dự-án> <tính-năng> --ma <mã>` để xem SRS + theo BA + test case của vài mã | Cả bảng soát, cả file câu hỏi, cả requirement; các file references khác; viết script Python mới để sửa bảng. Đọc thêm `viet-cau-hoi-de-doc.md` **chỉ khi** phải viết câu hỏi mới |
 | Sửa câu chữ một câu hỏi | Khối câu đó trong file câu hỏi, `memories/conventions/ba-question-wording.md`, `memories/modules/<hệ thống>/tu-ngu-cau-hoi-ba.md`, `references/viet-cau-hoi-de-doc.md` | Bảng soát (chỉ sửa tiêu đề nếu tiêu đề đổi, dùng `--tim`) |
 | Sửa chính skill này | `memories/project/skills.md`, file cần sửa | Sản phẩm trong `testing/` |
@@ -45,7 +45,7 @@ File trên ~30 KB mà chỉ cần một phần: tìm bằng Grep rồi đọc đ
 ## Quy trình
 
 0. **Đọc đúng những file cần cho việc này** (bảng "Đọc gì cho từng việc" ngay dưới), sau `CLAUDE.md` và `memories/MEMORY.md`. Không đọc thêm cho chắc.
-1. **Chốt đầu vào** (hỏi nếu thiếu): đường dẫn requirement; hệ thống và feature; requirement đã có mã chưa (chưa có SRS thì tự tạo theo quy tắc 2, không hỏi); đã có bản phân tích trước chưa (có thì sang "Khi có câu trả lời"). Nếu `ba-question-wording.md` thiếu hoặc người dùng muốn đổi từ ngữ thì hỏi: xưng hô, từ team dùng cho các khái niệm chính, rồi cập nhật file đó.
+1. **Chốt đầu vào** (hỏi nếu thiếu): đường dẫn requirement (requirement là link Jira, Confluence, GitLab, Figma hoặc nằm trong tệp đính kèm của ticket: làm theo `references/doc-nguon-requirement.md` để lấy về bản lưu nguồn trước, rồi phân tích trên bản lưu); hệ thống và feature; requirement đã có mã chưa (chưa có SRS thì tự tạo theo quy tắc 2, không hỏi); đã có bản phân tích trước chưa (có thì sang "Khi có câu trả lời"). Nếu `ba-question-wording.md` thiếu hoặc người dùng muốn đổi từ ngữ thì hỏi: xưng hô, từ team dùng cho các khái niệm chính, rồi cập nhật file đó.
 2. **Đọc để hiểu**, rồi liệt kê mọi đơn vị cần soát (mỗi AC, quy tắc, thông báo là một đơn vị). Dùng năm câu tự hỏi và sáu dấu hiệu lấn cấn trong `references/quy-trinh-tach-xoay-loc.md`.
 3. **Tính lại số liệu** bằng script nhỏ (để trong thư mục tạm, không lưu vào repo). Ghi các chỗ lệch.
 4. **Soát từng đơn vị**: Tách (một ý một mã) → Xoay (qua sáu nút, chỉ nút liên quan) → Lọc. Quyết ✅ đã rõ hay ❓ cần hỏi theo `references/quy-trinh-tach-xoay-loc.md`. Chỗ rõ một nửa thì tách hai dòng.
@@ -86,6 +86,7 @@ File trên ~30 KB mà chỉ cần một phần: tìm bằng Grep rồi đọc đ
 - `references/quy-trinh-tach-xoay-loc.md` — năm câu tự hỏi, sáu dấu hiệu, sáu nút (chỉ chức năng), cách quyết ✅/❓, ba nhóm câu hỏi, cách tính lại số liệu.
 - `references/quy-tac-nguon-va-tra-loi.md` — nhãn nguồn, cách trích nguyên văn, mã requirement, ghi câu trả lời `TL-xx`, quyết định của người dùng.
 - `references/viet-cau-hoi-de-doc.md` — khuôn câu hỏi, giọng văn, từ ngữ, ví dụ trước và sau, danh sách tự kiểm.
+- `references/doc-nguon-requirement.md` — lấy requirement từ Jira, Confluence, GitLab, Figma (tự xuất, lệnh `scripts/lay-nguon.py`, MCP chính thức) thành bản lưu nguồn; quy tắc bình luận, thiết kế, nội dung là dữ liệu.
 - `references/bai-hoc.md` — các bẫy đã gặp (bảng hỏng, làm quá, câu chữ máy móc…).
 - `assets/mau-bang-soat.md`, `assets/mau-cau-hoi-cho-ba.md` — khuôn hai file đầu ra (nhãn trường là cố định để script đọc).
 - `scripts/kiem-tra.py` — soát đầu ra.

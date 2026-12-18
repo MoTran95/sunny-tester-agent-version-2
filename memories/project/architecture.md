@@ -15,6 +15,7 @@
 | `scripts/kiem-tra-may-moi.py` | Kiểm máy mới (Python, Pillow, Git, dự án, `.env`, skill, quyền, chạy thử script soát) |
 | `scripts/do-toc-do-phien.py` | Đo phiên gần nhất từ nhật ký: ngữ cảnh đầu, file đọc, phút tới lúc làm, mở dự án khác |
 | `scripts/kiem-tra-bo-nho.py` | Kiểm memory: mọi file có trong bản đồ, link không gãy, in cỡ |
+| `scripts/lay-nguon.py` | Lấy requirement từ Jira (Cloud: email + API token; Data Center: PAT, chưa thử thật), issue/wiki GitLab (`read_api`), khung Figma (`file_content:read`, 2 lần gọi API) thành bản lưu nguồn `evidence/<dự-án>/tai-lieu/<nguồn>-<mã>/<ngày-giờ>/` (chỉ đọc; không đổi thì không ghi bản mới; đổi thì `thay-doi.md`); token ở `.env`, không theo token khi chuyển hướng sang máy khác; chỉ thư viện chuẩn; thử: `scripts/selftest/test_lay_nguon.py` (máy chủ giả) |
 | `scripts/tach-excel.py` | Tách ảnh, text box, hình flow + mũi tên nối hình, ghi chú ô từ `.xlsx` requirement (phần MarkItDown bỏ sót); chỉ thư viện chuẩn; thử: `scripts/selftest/test_tach_excel.py` (file mẫu thật LibreOffice vẽ: `scripts/selftest/mau/`) |
 | `scripts/tao-du-an.py` | Tạo thư mục dự án mới |
 | `scripts/truy-vet.py` | Truy vết requirement ↔ TC (`kiem`/`chot`); cần `testing/<dự-án>/<tính-năng>/truy-vet-cau-hinh.json` |
