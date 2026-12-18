@@ -28,7 +28,7 @@ Trang này để bạn xem lại khi quên. Bạn không cần nhớ tên skill 
 | Ghi tên bạn | Tạo file `.nguoi-test` ở gốc repo, một dòng là tên bạn. Tên này ghi vào cột Người viết và người chạy test |
 | Mở repo | Mở thư mục repo trong app Claude (desktop, tab Code) |
 | Chọn dự án | Lần đầu Claude hỏi bạn test dự án nào. Dự án chưa có thì chọn "dự án mới", Claude tạo đủ thư mục. Muốn đổi dự án thì nói tên dự án khác |
-| Tài khoản test | **Cần khi khám phá tính năng và khi chạy test tự động.** Lần đầu vào dự án Claude hỏi địa chỉ, tên đăng nhập, mật khẩu trong chat rồi tự lưu vào `.env` (hoặc nói "để sau"). Chỉ đưa tài khoản test: chat được lưu trong lịch sử phiên; muốn gõ mật khẩu ẩn thì nói "gõ ở terminal" |
+| Tài khoản test | **Cần khi khám phá tính năng và khi chạy test tự động.** Lần đầu vào dự án Claude hỏi địa chỉ, tên đăng nhập, mật khẩu trong chat rồi tự lưu vào `.env` (hoặc nói "để sau"). Claude cho bạn chọn: gõ thẳng mật khẩu vào chat (dễ nhất; mật khẩu nằm lại trong lịch sử chat nên chỉ dùng tài khoản test) hoặc gõ ẩn ở terminal (Claude không thấy, nhưng phải mở terminal) |
 
 ## 2. SRS và phân tích requirement là gì
 

@@ -2,7 +2,8 @@
 """Tạo `.env` (nếu chưa có) và ghi tài khoản test của dự án hiện tại vào đó.
 
 Claude chạy lệnh này khi vào dự án lần đầu trên máy (CLAUDE.md bước 0): hỏi người dùng tên đăng nhập, mật khẩu
-(địa chỉ nếu chưa có) trong chat rồi ghi (mật khẩu qua stdin); người dùng muốn thì gõ ẩn trong terminal (getpass).
+(địa chỉ nếu chưa có) trong chat rồi ghi (mật khẩu qua stdin). Người dùng chọn: gõ thẳng trong chat (dễ nhất) hoặc gõ ẩn ở terminal
+(`--go-mat-khau`, getpass; AI không tự chạy cờ này).
 ID tài khoản (`--ma`) là nhãn nội bộ AI tự đặt, không hỏi người dùng (Sunny chốt 2026-12-18): dự án đã có test case/script
 gọi ID nào thì dùng đúng ID đó; dự án mới thì theo vai trò (KH01 khách, NV01 nhân viên, AD01 quản trị). Thiếu `--ma` mà có
 `--user`: dùng ID của tên đăng nhập đó nếu đã lưu, không thì KHnn trống đầu tiên. ID đang là của tài khoản khác thì dừng
@@ -206,7 +207,7 @@ def main():
             set_key(lines, slug, prefix, f"{prefix}_{code}_PASSWORD", pw)
         elif not parse(lines).get(f"{prefix}_{code}_PASSWORD"):
             set_key(lines, slug, prefix, f"{prefix}_{code}_PASSWORD", "")
-            print(f"Chưa có mật khẩu {code}: người dùng chạy trong terminal: python -X utf8 scripts/nhap-tai-khoan.py --ma {code} --go-mat-khau")
+            print(f"Chưa có mật khẩu {code}: hỏi người dùng mật khẩu, cho chọn gõ thẳng trong chat (rồi chạy lại lệnh này kèm --ma {code} --mat-khau-tu-stdin) hoặc gõ ẩn ở terminal (--ma {code} --go-mat-khau, người dùng tự chạy).")
 
     text = "\n".join(lines).rstrip("\n") + "\n"
     io.open(ENV, "w", encoding="utf-8", newline="\n").write(text)

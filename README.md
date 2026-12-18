@@ -54,7 +54,7 @@ Prompt mẫu giúp chạy được ngay nhưng không thay bài học: vì sao l
    python -X utf8 scripts/kiem-tra-may-moi.py
    ```
 2. **Ghi tên của bạn** vào file `.nguoi-test` ở gốc repo (một dòng; chỉ nằm trên máy bạn, không đưa lên Git). Tên này ghi vào cột Người viết và người chạy test.
-   Tài khoản test (file `.env`) **chỉ cần khi chạy test tự động**: lần đầu vào dự án Claude hỏi địa chỉ, tên đăng nhập, mật khẩu trong chat rồi tự tạo `.env` (hoặc nói "để sau"; muốn gõ mật khẩu ẩn thì nói "gõ ở terminal"). Chỉ dùng tài khoản test, vì chat được lưu trong lịch sử phiên. Phân tích requirement, viết test case, bug, test plan không cần.
+   Tài khoản test (file `.env`) **chỉ cần khi chạy test tự động**: lần đầu vào dự án Claude hỏi địa chỉ, tên đăng nhập, mật khẩu trong chat rồi tự tạo `.env` (hoặc nói "để sau"); Claude cho bạn chọn gõ mật khẩu thẳng vào chat (dễ nhất) hoặc gõ ẩn ở terminal. Chỉ dùng tài khoản test, vì chat được lưu trong lịch sử phiên. Phân tích requirement, viết test case, bug, test plan không cần.
 3. **Mở repo trong app Claude** (desktop, tab Code) và gõ việc cần làm. Lần đầu Claude hỏi bạn đang làm dự án nào, hoặc tạo dự án mới.
 
 ## Dùng thế nào
