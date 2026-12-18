@@ -54,7 +54,7 @@ BASELINE = re.compile(r"<!-- REGRESSION-MOC: (\{.*?\}) -->")
 HISTORY_ROW = sm.HISTORY_ROW
 LINK = sm.LINK
 TIERS = ("Tầng 1", "Tầng 2", "Tầng 3")
-LOCKOUT = re.compile(r"cố ý nhập sai (\d+) lần")
+LOCKOUT = sm.LOCKOUT
 
 
 def parse_regression(text, project_dir):

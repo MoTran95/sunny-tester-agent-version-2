@@ -54,7 +54,14 @@ LC_START = "<!-- LUOT-CHAY:BAT-DAU (tự sinh bởi scripts/truy-vet-smoke.py gh
 LC_END = "<!-- LUOT-CHAY:KET-THUC -->"
 RUN_STATUSES = ("Đạt", "Đạt kèm lỗi đã biết", "Đạt kèm ý phụ sai", "Không đạt", "Không kết luận", "Bị chặn", "Bỏ qua", "Chưa chạy")
 BASELINE = re.compile(r"<!-- SMOKE-MOC: (\{.*?\}) -->")
-SIDE_EFFECT = re.compile(r"(?:[Bb]ấm|[Nn]hấn|[Cc]họn)[^.<]{0,40}(?:Gửi|Phê duyệt|Từ chối|Trả lại|Xóa|Xoá|Hủy|Thanh toán|Chuyển tiền)|\bSMS\b|\bemail\b|\bgửi (?:thư|tin)")
+# Chữ "email" đứng một mình (ô email, nhập email) KHÔNG phải tác dụng phụ: trước 2026-12-18 mọi ca đăng nhập bị gắn nhầm.
+# Chỉ tính khi thật sự gửi/nhận/mở thư, hộp thư, OTP, SMS.
+SIDE_EFFECT = re.compile(r"(?:[Bb]ấm|[Nn]hấn|[Cc]họn)[^.<]{0,40}(?:Gửi|Phê duyệt|Từ chối|Trả lại|Xóa|Xoá|Hủy|Thanh toán|Chuyển tiền)"
+                         r"|\bSMS\b|\bOTP\b|hộp thư|(?:[Gg]ửi|[Nn]hận(?: được)?|[Mm]ở)\s+(?:thư|tin|e-?mail|mail)\b"
+                         r"|e-?mail\s+(?:chứa|có)\s+(?:OTP|mã|link|liên kết)|\b[Ii]nbox\b"
+                         r"|\b(?:[Ss]end|[Ss]ends|[Ss]ent|[Rr]eceive|[Rr]eceives|[Oo]pen)\s+(?:an?\s+|the\s+)?e-?mail\b")
+# "cố ý nhập sai N lần", cho phép tới 2 chữ chen giữa ("cố ý nhập sai đúng 3 lần"): trước 2026-12-18 bỏ sót TC-015.
+LOCKOUT = re.compile(r"cố ý nhập sai(?:\s+[^\s\d|<]+){0,2}\s+(\d+)\s+lần")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)#]+)#(tc-\d+)\)")
 HISTORY_ROW = re.compile(r"^\| \d{4}-\d\d-\d\d ", re.M)
 SECTION_KINDS = ("Cố định", "Theo build")
@@ -295,7 +302,7 @@ def main():
         row_cells = f["tcs"][t].get("cot", {})
         if "⚠️" in row_cells.get("Nguồn", ""):
             notes.append(f"Dòng {r['n']} ({r['key']}): test case gốc đánh dấu ⚠️ (hệ thống đang làm khác kết quả mong đợi), smoke sẽ Không đạt cho tới khi sửa; cần cách xử lý ghi ở tiêu chí trả build")
-        wrong_input_match = re.search(r"cố ý nhập sai (\d+) lần", row_cells.get("Điều kiện trước", ""))
+        wrong_input_match = LOCKOUT.search(row_cells.get("Điều kiện trước", ""))
         if wrong_input_match:
             notes.append(f"Dòng {r['n']} ({r['key']}): test case gốc cố ý nhập sai {wrong_input_match.group(1)} lần, có thể kích hoạt giới hạn/khóa tài khoản, không hợp smoke")
         code = f["tcs"][t]["ma"]

@@ -22,7 +22,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT / "scripts"))
 from test_automation import ngon_ngu  # noqa: E402
-SIDE_EFFECT = re.compile(r"(?:[Bb]ấm|[Nn]hấn|[Cc]họn)[^.<]{0,40}(?:Gửi|Phê duyệt|Từ chối|Trả lại|Xóa|Xoá|Hủy|Thanh toán|Chuyển tiền)|\bSMS\b|\bemail\b|\bgửi (?:thư|tin)")
+# Chữ "email" đứng một mình (ô email, nhập email) KHÔNG phải tác dụng phụ: trước 2026-12-18 mọi ca đăng nhập bị gắn nhầm.
+# Chỉ tính khi thật sự gửi/nhận/mở thư, hộp thư, OTP, SMS.
+SIDE_EFFECT = re.compile(r"(?:[Bb]ấm|[Nn]hấn|[Cc]họn)[^.<]{0,40}(?:Gửi|Phê duyệt|Từ chối|Trả lại|Xóa|Xoá|Hủy|Thanh toán|Chuyển tiền)"
+                         r"|\bSMS\b|\bOTP\b|hộp thư|(?:[Gg]ửi|[Nn]hận(?: được)?|[Mm]ở)\s+(?:thư|tin|e-?mail|mail)\b"
+                         r"|e-?mail\s+(?:chứa|có)\s+(?:OTP|mã|link|liên kết)|\b[Ii]nbox\b"
+                         r"|\b(?:[Ss]end|[Ss]ends|[Ss]ent|[Rr]eceive|[Rr]eceives|[Oo]pen)\s+(?:an?\s+|the\s+)?e-?mail\b")
+# "cố ý nhập sai N lần", cho phép tới 2 chữ chen giữa ("cố ý nhập sai đúng 3 lần"): trước 2026-12-18 bỏ sót TC-015.
+LOCKOUT = re.compile(r"cố ý nhập sai(?:\s+[^\s\d|<]+){0,2}\s+(\d+)\s+lần")
 TC = re.compile(r'^\| (?:<a id="[^"]*"></a>)?(TC-\d+) \|')
 
 
@@ -95,7 +102,7 @@ def main():
             present = []
             if "⚠️" in r.get("Nguồn", ""):
                 present.append("⚠️")
-            m = re.search(r"cố ý nhập sai (\d+) lần", r.get("Điều kiện trước", ""))
+            m = LOCKOUT.search(r.get("Điều kiện trước", ""))
             if m:
                 present.append(f"SAI-{m.group(1)}")
             if re.search(r"[Cc]hờ[^.<]{0,40}phút", r.get("Các bước", "")):
