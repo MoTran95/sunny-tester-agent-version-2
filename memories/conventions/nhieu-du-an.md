@@ -15,7 +15,9 @@ Cách bắt lẫn (2026-11-19): `scripts/kiem-tra-lan-du-an.py` (chạy trong `k
 
 ## Tài khoản test (người dùng dặn 2026-11-20)
 - **Khi hỏi:** (a) chọn/tạo dự án xong; (b) chạy test tự động mà `nhap-tai-khoan.py --trang-thai` báo thiếu tài khoản cần cho ca (kể cả lần trước nói "để sau"). Mỗi lần một câu, cho bỏ qua "để sau". Riêng khám phá tính năng: chưa có tài khoản thì chưa khám phá gì, không đề nghị "khám phá phần không cần đăng nhập trước" (Sunny chốt 2026-12-17).
-- **Hỏi gì (một tin nhắn):** địa chỉ môi trường thử, mã tài khoản (chữ và số, vd `NV01`), tên đăng nhập, **mật khẩu**; kèm một câu: chat nằm trong lịch sử phiên, chỉ đưa tài khoản test; muốn gõ ẩn thì nói "gõ ở terminal".
+- **Trước khi hỏi, tự tìm (Sunny dặn 2026-12-18, khách bị kẹt vì AI hỏi "mã tài khoản"):** địa chỉ đã có trong `.env`/memory dự án thì dùng luôn, không hỏi lại. Trang đăng nhập, SRS hoặc tài liệu dự án có ghi sẵn tài khoản thử công khai (trang demo hay ghi) → đề nghị dùng luôn bằng một câu có/không, chỉ nêu tên đăng nhập, không nhắc lại mật khẩu: "Trang đăng nhập có sẵn tài khoản thử `<tên>`, mình dùng tài khoản này nhé?".
+- **Hỏi gì (một tin nhắn, chỉ khi không tự tìm được):** tên đăng nhập và **mật khẩu** (địa chỉ môi trường thử chỉ hỏi khi chưa có); kèm một câu: chat nằm trong lịch sử phiên, chỉ đưa tài khoản test; muốn gõ ẩn thì nói "gõ ở terminal".
+- **Mã tài khoản là nhãn nội bộ, AI tự đặt, KHÔNG hỏi, không bắt người dùng hiểu:** dự án đã có test case/script gọi ID nào (ví dụ `SHOPPER`) thì dùng đúng ID đó; dự án mới thì theo vai trò, chữ và số: `KH01` khách mua hàng/người dùng thường, `NV01` nhân viên, `AD01` quản trị; thêm tài khoản cùng vai thì tăng số. Không rõ vai thì hỏi bằng lời thường ("tài khoản này là khách hay quản trị?"), không hỏi "mã". Ghi xong chỉ cần báo "đã lưu tài khoản `<tên đăng nhập>`".
 - **Ghi** (heredoc có nháy quanh `EOF` để `'`, `$`, `` ` `` giữ nguyên; KHÔNG dùng `printf '…'` — dấu `'` trong mật khẩu làm lưu sai mà không báo):
   ```
   python -X utf8 scripts/nhap-tai-khoan.py --url <địa chỉ> --ma <MÃ> --user <tên> --mat-khau-tu-stdin <<'EOF'

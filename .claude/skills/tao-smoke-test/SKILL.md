@@ -13,6 +13,9 @@ description: Đề xuất, cập nhật và chạy bộ smoke test (một file s
 
 **Smoke Đạt không có nghĩa cả hệ thống ổn**, chỉ là phần nó phủ dùng được. Luôn nói rõ phần chưa phủ.
 
+## Bước 0, bắt buộc trước mọi việc: kiểm đủ đầu vào chưa
+Chạy `python -X utf8 scripts/check-ready.py tao-smoke-test` (Mac: `python3`). Ra `CHƯA SẴN SÀNG` thì **dừng**, gửi người test nguyên danh sách THIẾU, mỗi mục nói bằng lời thường: thiếu gì, vì sao skill cần (dòng "Vì sao cần"), lấy ở đâu hoặc làm thế nào (dòng "Lấy ở đâu"), kèm câu "Dán câu này cho AI"; hỏi ngay lúc đó; không làm tiếp, không tự tìm cách khác thay thế. Mục `LƯU Ý` không chặn: báo người test một câu (kèm câu để dán) rồi làm tiếp phần làm được (Sunny chốt 2026-12-18).
+
 ## Đầu vào (hỏi nếu thiếu, không đoán)
 
 | Cần | Lấy ở đâu | Nếu chưa có |

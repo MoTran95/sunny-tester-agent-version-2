@@ -8,6 +8,7 @@ description: Tạo báo cáo tổng kết kiểm thử cho một build từ các
 **Báo cáo trả lời:** build này test được tới đâu, còn rủi ro gì, và ai quyết định nhận hay không. Số liệu **do chương trình đọc từ file có sẵn**, không viết tay, không dùng AI để tính. Tiếng Việt với người dùng; chỉ lỗi chức năng.
 
 ## Bước 0: dự án
+Chạy `python -X utf8 scripts/check-ready.py tao-test-summary-report` (Mac: `python3`). Ra `CHƯA SẴN SÀNG` thì **dừng**, gửi người test nguyên danh sách THIẾU, mỗi mục nói bằng lời thường: thiếu gì, vì sao skill cần (dòng "Vì sao cần"), lấy ở đâu hoặc làm thế nào (dòng "Lấy ở đâu"), kèm câu "Dán câu này cho AI"; hỏi ngay lúc đó; không làm tiếp, không tự tìm cách khác thay thế. Mục `LƯU Ý` không chặn: báo người test một câu (kèm câu để dán) rồi làm tiếp phần làm được (Sunny chốt 2026-12-18).
 Đọc `.du-an-hien-tai` (chưa có thì làm theo `CLAUDE.md` bước 0). Chỉ đọc `testing/<slug>/` của dự án đó; skill này không chứa thông tin riêng dự án nào.
 
 ## Đầu vào cần có (kiểm trước khi sinh)

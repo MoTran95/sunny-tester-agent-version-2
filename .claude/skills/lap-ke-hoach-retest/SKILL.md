@@ -7,6 +7,9 @@ description: Lập kế hoạch và chạy re-test bug đã sửa, ghi lịch s�
 
 **Re-test trả lời:** bug này đã sửa thật chưa? Làm lại **đúng bước và dữ liệu cũ** trước, rồi mới thử vài biến thể gần bug. Regression cả đợt là việc của `de-xuat-regression`. Tiếng Việt với người dùng; chỉ lỗi chức năng.
 
+## Bước 0, bắt buộc trước mọi việc: kiểm đủ đầu vào chưa
+Chạy `python -X utf8 scripts/check-ready.py lap-ke-hoach-retest` (Mac: `python3`). Ra `CHƯA SẴN SÀNG` thì **dừng**, gửi người test nguyên danh sách THIẾU, mỗi mục nói bằng lời thường: thiếu gì, vì sao skill cần (dòng "Vì sao cần"), lấy ở đâu hoặc làm thế nào (dòng "Lấy ở đâu"), kèm câu "Dán câu này cho AI"; hỏi ngay lúc đó; không làm tiếp, không tự tìm cách khác thay thế. Mục `LƯU Ý` không chặn: báo người test một câu (kèm câu để dán) rồi làm tiếp phần làm được (Sunny chốt 2026-12-18).
+
 ## Đầu vào
 - Bug ở `testing/<slug>/<tính-năng>/bug/BUG-nnn.md` (đọc `.du-an-hien-tai` trước). "Bug 01" = `BUG-001`; mã mơ hồ thì hỏi. Chỉ đọc file bug được nhắc.
 - **Bug từ công cụ khác (Jira…):** người dùng dán nội dung. Thiếu mục **Phạm vi ảnh hưởng** thì **hỏi** người dùng chỗ cần re-test, không tự lấy chỗ nào làm phạm vi. Thiếu **bước tái hiện** thì đánh dấu và hỏi (tối đa 3 câu, đủ ngữ cảnh).

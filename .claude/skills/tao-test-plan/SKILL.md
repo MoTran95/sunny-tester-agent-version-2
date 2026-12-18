@@ -8,6 +8,7 @@ description: Lập test plan (kế hoạch kiểm thử 12 mục, HTML không lo
 **Test plan là phần CHƯA test.** Nó trả lời: sẽ test cái gì, bằng cách nào, khi nào xong, rủi ro gì, ai làm. Kết quả test nằm ở báo cáo tổng kết (`tao-test-summary-report`), không nằm ở đây. Tiếng Việt với người dùng; chỉ test chức năng, trừ khi sếp yêu cầu khác.
 
 ## Bước 0: dự án
+Chạy `python -X utf8 scripts/check-ready.py tao-test-plan` (Mac: `python3`). Ra `CHƯA SẴN SÀNG` thì **dừng**, gửi người test nguyên danh sách THIẾU, mỗi mục nói bằng lời thường: thiếu gì, vì sao skill cần (dòng "Vì sao cần"), lấy ở đâu hoặc làm thế nào (dòng "Lấy ở đâu"), kèm câu "Dán câu này cho AI"; hỏi ngay lúc đó; không làm tiếp, không tự tìm cách khác thay thế. Mục `LƯU Ý` không chặn: báo người test một câu (kèm câu để dán) rồi làm tiếp phần làm được (Sunny chốt 2026-12-18).
 Đọc `.du-an-hien-tai` (chưa có thì làm theo `CLAUDE.md` bước 0). Chỉ đọc `memories/modules/<slug>/`, `srs/<slug>/`, `testing/<slug>/`, `evidence/<slug>/` của dự án đó. Skill này không chứa thông tin dự án nào.
 
 ## Quy tắc người dùng đã chốt (2026-11-19)

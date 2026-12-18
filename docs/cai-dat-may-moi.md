@@ -82,10 +82,10 @@ Repo chứa nhiều dự án (mỗi dự án là một hệ thống đang test, 
 - Dự án đã có: chọn trong danh sách.
 - Dự án mới: Claude hỏi tên, URL, tên thư mục ngắn rồi tạo thư mục riêng (`scripts/tao-du-an.py`). Claude **không dùng kiến thức của dự án khác** (nghiệp vụ, tài khoản, từ ngữ, con số) cho dự án mới.
 
-`.env` không đi theo git (để không lộ mật khẩu). Chọn dự án xong, **Claude hỏi địa chỉ môi trường thử, mã tài khoản, tên đăng nhập, mật khẩu trong chat rồi tự tạo `.env`**. Chỉ đưa tài khoản test, vì chat được lưu trong lịch sử phiên; muốn gõ mật khẩu ẩn (Claude không thấy) thì nói "gõ ở terminal". Chưa có tài khoản thì nói "để sau". Tự làm cũng được:
+`.env` không đi theo git (để không lộ mật khẩu). Chọn dự án xong, **Claude hỏi tên đăng nhập và mật khẩu của tài khoản test trong chat rồi tự tạo `.env`** (trang đăng nhập có sẵn tài khoản thử thì Claude đề nghị dùng luôn; địa chỉ môi trường thử chỉ hỏi khi chưa biết). Bạn không cần đặt "mã tài khoản": đó là nhãn Claude tự đặt (như `KH01`) để phân biệt nhiều tài khoản. Chỉ đưa tài khoản test, vì chat được lưu trong lịch sử phiên; muốn gõ mật khẩu ẩn (Claude không thấy) thì nói "gõ ở terminal". Chưa có tài khoản thì nói "để sau". Tự làm cũng được:
 
 ```powershell
-python -X utf8 scripts/nhap-tai-khoan.py --url <địa chỉ> --ma NV01 --user <tên đăng nhập> --go-mat-khau
+python -X utf8 scripts/nhap-tai-khoan.py --url <địa chỉ> --user <tên đăng nhập> --go-mat-khau
 ```
 
 ## 5. Việc phải tự làm trong app Claude

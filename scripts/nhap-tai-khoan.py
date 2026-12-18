@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Tạo `.env` (nếu chưa có) và ghi tài khoản test của dự án hiện tại vào đó.
 
-Claude chạy lệnh này khi vào dự án lần đầu trên máy (CLAUDE.md bước 0): hỏi người dùng địa chỉ, mã tài khoản,
-tên đăng nhập, mật khẩu trong chat rồi ghi (mật khẩu qua stdin); người dùng muốn thì gõ ẩn trong terminal (getpass).
+Claude chạy lệnh này khi vào dự án lần đầu trên máy (CLAUDE.md bước 0): hỏi người dùng tên đăng nhập, mật khẩu
+(địa chỉ nếu chưa có) trong chat rồi ghi (mật khẩu qua stdin); người dùng muốn thì gõ ẩn trong terminal (getpass).
+ID tài khoản (`--ma`) là nhãn nội bộ AI tự đặt, không hỏi người dùng (Sunny chốt 2026-12-18): dự án đã có test case/script
+gọi ID nào thì dùng đúng ID đó; dự án mới thì theo vai trò (KH01 khách, NV01 nhân viên, AD01 quản trị). Thiếu `--ma` mà có
+`--user`: dùng ID của tên đăng nhập đó nếu đã lưu, không thì KHnn trống đầu tiên. ID đang là của tài khoản khác thì dừng
+(không ghi đè âm thầm), trừ khi có `--thay`.
 
   python -X utf8 scripts/nhap-tai-khoan.py --trang-thai                 # khóa nào có/trống (không in giá trị)
   python -X utf8 scripts/nhap-tai-khoan.py --url https://staging...      # tạo .env + ghi địa chỉ
@@ -20,6 +24,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV = os.path.join(ROOT, ".env")
@@ -105,6 +110,36 @@ def check_value(name, value):
                  "Sửa tay .env cũng bị cắt như vậy: đổi mật khẩu trên hệ thống thử sang giá trị không có nháy ở hai đầu.")
 
 
+def clean_code(raw):
+    """Gợi ý ID hợp lệ từ ID người dùng gõ: bỏ dấu tiếng Việt, bỏ ký tự khác chữ và số, viết hoa ('khách-1' -> 'KHACH1')."""
+    s = unicodedata.normalize("NFD", raw.replace("đ", "d").replace("Đ", "D"))
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^A-Za-z0-9]", "", s).upper()
+
+
+def auto_code(env, prefix, user):
+    """ID của tên đăng nhập này nếu đã lưu; không thì KH01, KH02… đầu tiên còn trống."""
+    for k, v in env.items():
+        m = re.match(rf"{re.escape(prefix)}_([A-Za-z0-9]+)_USER$", k)
+        if m and v.strip().casefold() == user.strip().casefold():
+            return m.group(1)
+    n = 1
+    while f"{prefix}_KH{n:02d}_USER" in env:
+        n += 1
+    return f"KH{n:02d}"
+
+
+def free_code(env, prefix, code):
+    """ID trống kế tiếp cùng phần chữ: KH01 -> KH02, KH03…; ADMIN -> ADMIN2…"""
+    m = re.fullmatch(r"([A-Z]*?)(\d*)", code)
+    head, num = (m.group(1), m.group(2)) if m else (code, "")
+    width = len(num) or 1
+    n = int(num) + 1 if num else 2
+    while f"{prefix}_{head}{n:0{width}d}_USER" in env:
+        n += 1
+    return f"{head}{n:0{width}d}"
+
+
 def status(env, prefix):
     keys = sorted(k for k in env if k.startswith(prefix + "_"))
     if not keys:
@@ -120,10 +155,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--project")
     ap.add_argument("--url", help="địa chỉ môi trường thử")
-    ap.add_argument("--ma", help="mã tài khoản, chữ và số, ví dụ NV01, ADMIN")
+    ap.add_argument("--ma", help="ID tài khoản (nhãn nội bộ AI tự đặt), chữ và số, ví dụ KH01, NV01, AD01; bỏ trống thì tự đặt")
     ap.add_argument("--user", help="tên đăng nhập / email")
     ap.add_argument("--go-mat-khau", action="store_true", help="hỏi mật khẩu gõ ẩn (chỉ chạy trong cửa sổ terminal có người gõ)")
     ap.add_argument("--mat-khau-tu-stdin", action="store_true", help="đọc mật khẩu từ một dòng stdin (khi người dùng chọn gửi qua chat)")
+    ap.add_argument("--thay", action="store_true", help="cố ý thay tài khoản đang giữ ID này bằng tên đăng nhập mới")
     ap.add_argument("--trang-thai", action="store_true")
     a = ap.parse_args()
 
@@ -141,12 +177,24 @@ def main():
     if a.url:
         check_value("Địa chỉ", a.url)
         set_key(lines, slug, prefix, f"{prefix}_URL", a.url.rstrip("/"))
+    if not a.ma and a.user:
+        a.ma = auto_code(parse(lines), prefix, a.user)
+        print(f"Tự đặt ID tài khoản {a.ma} (nhãn nội bộ, người dùng không cần biết).")
     if a.ma:
         code = a.ma.upper()
         if not re.fullmatch(r"[A-Z0-9]+", code):
-            sys.exit("Mã tài khoản chỉ gồm chữ và số (không dấu, không gạch), ví dụ NV01.")
+            goi_y = clean_code(a.ma)
+            sys.exit(f"ID tài khoản \"{a.ma}\" chưa đúng dạng: ID chỉ gồm chữ không dấu và số, không gạch, không khoảng trắng. "
+                     + (f"Dùng \"{goi_y}\" được không? " if goi_y else "Ví dụ: KH01, NV01, ADMIN. ")
+                     + "ID chỉ là tên ngắn bộ kit dùng để gọi tài khoản này, không phải tên đăng nhập.")
         if a.user:
             check_value("Tên đăng nhập", a.user)
+            cu = parse(lines).get(f"{prefix}_{code}_USER", "")
+            if cu and cu.strip().casefold() != a.user.strip().casefold() and not a.thay:
+                # trước 2026-12-18 ghi đè âm thầm: test chạy nhầm tài khoản mà không ai biết
+                sys.exit(f"ID {code} đang là của một tài khoản khác (tên đăng nhập khác tên vừa đưa), nên chưa ghi để không mất tài khoản đó. "
+                         f"Muốn THÊM tài khoản mới thì dùng ID khác, ví dụ {free_code(parse(lines), prefix, code)}. "
+                         f"Muốn THAY tài khoản đang giữ ID {code} bằng tài khoản mới thì chạy lại lệnh kèm --thay.")
             set_key(lines, slug, prefix, f"{prefix}_{code}_USER", a.user)
         pw = None
         if a.mat_khau_tu_stdin:
@@ -159,8 +207,6 @@ def main():
         elif not parse(lines).get(f"{prefix}_{code}_PASSWORD"):
             set_key(lines, slug, prefix, f"{prefix}_{code}_PASSWORD", "")
             print(f"Chưa có mật khẩu {code}: người dùng chạy trong terminal: python -X utf8 scripts/nhap-tai-khoan.py --ma {code} --go-mat-khau")
-    elif a.user:
-        sys.exit("Thiếu --ma (mã tài khoản) cho tên đăng nhập.")
 
     text = "\n".join(lines).rstrip("\n") + "\n"
     io.open(ENV, "w", encoding="utf-8", newline="\n").write(text)

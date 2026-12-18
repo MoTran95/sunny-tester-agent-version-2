@@ -7,6 +7,9 @@ description: Viết script và chạy test case tự động bằng Playwright (
 
 Tiếng Việt với người dùng; tên hàm, biến, khóa JSON, lệnh trong code bằng tiếng Anh. Công cụ nằm trong repo (`scripts/test_automation/`, `scripts/*.py`); skill chỉ nói **cách dùng và quy tắc đã chốt**, không chép lại code.
 
+## Bước 0, bắt buộc trước mọi việc: kiểm đủ đầu vào chưa
+Chạy `python -X utf8 scripts/check-ready.py chay-test-tu-dong` (Mac: `python3`). Ra `CHƯA SẴN SÀNG` thì **dừng**, gửi người test nguyên danh sách THIẾU, mỗi mục nói bằng lời thường: thiếu gì, vì sao skill cần (dòng "Vì sao cần"), lấy ở đâu hoặc làm thế nào (dòng "Lấy ở đâu"), kèm câu "Dán câu này cho AI"; hỏi ngay lúc đó; thiếu tài khoản test thì làm theo `memories/conventions/nhieu-du-an.md` mục "Tài khoản test" (trang có in sẵn tài khoản thử thì đề nghị dùng luôn bằng câu có/không); không làm tiếp, không tự tìm cách khác thay thế. Mục `LƯU Ý` không chặn: báo người test một câu (kèm câu để dán) rồi làm tiếp phần làm được (Sunny chốt 2026-12-18).
+
 ## Năm nguyên tắc (vì sao: người dùng muốn chất lượng cao mà ít token)
 1. **Viết script ca một lần, chạy lại 0 token.** Ghi lượt, sinh trang, kiểm đều do chương trình; AI chỉ viết script ca, kết luận và bug.
 2. **Chỉ kết luận Đạt/Không đạt khi script chạy trọn.** Script lỗi, chờ quá hạn, phiên hết hạn, điều kiện trước sai, bị bộ đếm từ chối → `Không kết luận`, không bao giờ "Không đạt giả".
