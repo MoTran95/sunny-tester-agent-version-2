@@ -208,6 +208,7 @@ class WebActions:
         root = self._root(account)
         cands = [root.get_by_label(label, exact=exact), root.get_by_placeholder(label, exact=exact)]
         cands += [root.get_by_role(role, name=label, exact=exact) for role in _FIELD_ROLES]
+        cands.append(root.get_by_test_id(label))   # mã test dev gắn (data-testid): khi ô không có nhãn đọc được
         return self._find(cands, f"ô nhập '{label}'", seconds)
 
     def button(self, name, *, exact=False, seconds=10, account=None):
@@ -215,12 +216,14 @@ class WebActions:
         Script test không gọi thẳng hàm của Locator: dùng `ctx.click("Sign out")`, `ctx.button_text(…)` (lệnh đối chiếu chặn)."""
         root = self._root(account)
         cands = [root.get_by_role(role, name=name, exact=exact) for role in _CLICK_ROLES]
+        cands.append(root.get_by_test_id(name))   # mã test dev gắn (data-testid): nút chỉ có biểu tượng, không có tên
         return self._find(cands, f"nút '{name}'", seconds)
 
     def element(self, text, *, exact=False, seconds=10, account=None):
         """Tìm một phần tử đang hiện có chữ `text` (khi không phải ô nhập hay nút). Trả Locator.
         Script test không gọi thẳng hàm của Locator: dùng `ctx.check_text`, `ctx.wait_text` (lệnh đối chiếu chặn)."""
-        return self._find([self._root(account).get_by_text(text, exact=exact)], f"chữ '{text}'", seconds)
+        root = self._root(account)
+        return self._find([root.get_by_text(text, exact=exact), root.get_by_test_id(text)], f"chữ '{text}'", seconds)
 
     def row(self, text, *, seconds=10, account=None):
         """Dòng bảng (đúng một dòng) có chữ `text`; đưa vào `account=` để thao tác trong dòng đó.
@@ -267,6 +270,19 @@ class WebActions:
             target.click(click_count=count, delay=20)
         else:
             target.click()
+
+    def drag(self, source, target, *, seconds=10, account=None):
+        """Giữ chuột kéo phần tử `source` thả vào `target`, như người dùng (thẻ sang cột khác, mục lên đầu danh sách, vào vùng thả).
+        Tìm cả hai theo tên nút, chữ hiện trên trang, hoặc mã test dev gắn (data-testid). Kéo xong kiểm điều CÓ hiện
+        (chữ ở cột mới, thứ tự mới), không kiểm chỗ cũ đã trống.
+        Ví dụ: `ctx.drag("Việc A", "Cột Xong")` rồi `ctx.check_text("Việc A: Xong", "Bước 3")`"""
+        self._settle(account)
+        root = self._root(account)
+        found = []
+        for name in (source, target):
+            cands = [root.get_by_role(role, name=name) for role in _CLICK_ROLES] + [root.get_by_text(name), root.get_by_test_id(name)]
+            found.append(self._find(cands, f"phần tử '{name}' để kéo thả", seconds))
+        found[0].drag_to(found[1])
 
     def hover(self, name, *, seconds=10, account=None):
         """Đưa chuột lên nút/phần tử có tên `name` (hiện chú thích, menu khi rê chuột).

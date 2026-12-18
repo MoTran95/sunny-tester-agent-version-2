@@ -80,6 +80,10 @@ class Context(WebActions, ApiActions):
         self._record_video = info.get("record_video", True)
         self._video_dir = cfg.screenshots_dir / "video-tmp" / image_prefix
         self._videos = []
+        self._record_trace = info.get("record_trace", True)
+        self._trace_dir = cfg.screenshots_dir / "trace-tmp" / image_prefix
+        self._traces = []
+        self._secret_typed = False   # ca đã gõ mật khẩu thật: trace ghi lại chữ đã gõ nên không giữ trace
         self._responses = []   # phản hồi fetch/xhr trong ca, đọc tên trường và kiểu ở _collect_apis()
 
     # --- trang theo tài khoản ---
@@ -120,6 +124,12 @@ class Context(WebActions, ApiActions):
             if not Context._warned_no_ffmpeg:
                 Context._warned_no_ffmpeg = True
                 print("  (chưa cài ffmpeg cho Playwright nên không quay video; cài bằng: python -m playwright install ffmpeg)")
+        if self._record_trace:
+            try:   # ghi từng bước (ảnh, DOM, mạng) để xem lại ca lỗi bằng Trace Viewer; ca Đạt thì bỏ
+                page.context.tracing.start(screenshots=True, snapshots=True)
+            except Exception as error:  # noqa: BLE001
+                print(f"  (không ghi được trace: {type(error).__name__}: {error})")
+                self._record_trace = False
         self._pages[account] = page
         page.on("response", lambda r: self._responses.append(r) if r.request.resource_type in ("fetch", "xhr") else None)
         if self._record_video:
@@ -139,6 +149,7 @@ class Context(WebActions, ApiActions):
         if self.cfg.login_mode == "manual":
             raise PreconditionNotMet("Dự án đăng nhập tay (login.mode = manual): người test chạy auto_login.py --manual trước, ca dùng phiên đã lưu (khai accounts)")
         username, password = self.cfg.get_credentials(account)
+        self._secret_typed = True
         ok, description = session.login_once(self.page_for(page_key), self.cfg, username, password, notes=self._result.notes)
         if not ok:
             raise PreconditionNotMet(f"Đăng nhập {account} không thành công ({description})")
@@ -191,6 +202,7 @@ class Context(WebActions, ApiActions):
             if counts and self._failures_used >= self._failure_budget:
                 raise PreconditionNotMet(f"Dừng: ca chỉ khai được nhập sai {self._failure_budget} lần (CASE_INFO wrong_attempts)")
         if password_of:
+            self._secret_typed = True
             _, password = self.cfg.get_credentials(password_of)
             password = _vary_password(password, variant)
         page = self.page_for(page_key)
@@ -241,7 +253,15 @@ class Context(WebActions, ApiActions):
             self._result.apis.append({"method": r.request.method, "url": url, "status": r.status, "shape": shape})
 
     def line(self):
-        for pg in self._pages.values():
+        for key, pg in self._pages.items():
+            if self._record_trace:
+                tmp = self._trace_dir / f"{key.lower() or 'chua-dang-nhap'}.zip"
+                try:
+                    self._trace_dir.mkdir(parents=True, exist_ok=True)
+                    pg.context.tracing.stop(path=str(tmp))
+                    self._traces.append((key, tmp))
+                except Exception:  # noqa: BLE001
+                    pass
             try:
                 pg.context.close()  # đóng context thì file video mới được ghi xong
             except Exception:  # noqa: BLE001
@@ -271,6 +291,54 @@ class Context(WebActions, ApiActions):
             self._video_dir.parent.rmdir()
         except OSError:
             pass
+
+    def finalize_traces(self, keep):
+        """Sau khi đóng trang: giữ trace (evidence/<dự-án>/chay-test/trace/, không vào git) nếu `keep`, ngược lại xóa.
+        Ca đã gõ mật khẩu thật (sign_in, password_of) thì không giữ: trace ghi lại chữ đã gõ và yêu cầu gửi đi."""
+        import shutil
+
+        kept = []
+        for account, src in self._traces:
+            if not src.exists():
+                continue
+            if keep and not self._secret_typed:
+                dest_dir = self.cfg.screenshots_dir / "trace"
+                dest_dir.mkdir(parents=True, exist_ok=True)
+                dest = dest_dir / f"{self._image_prefix}{('-' + account.lower()) if account else ''}-{time.strftime('%Y%m%d-%H%M%S')}.zip"
+                shutil.move(str(src), str(dest))
+                kept.append(str(dest.relative_to(self.cfg.screenshots_dir.parents[2])).replace(chr(92), "/"))
+            else:
+                src.unlink(missing_ok=True)
+        for rel in kept:
+            self._result.notes.append(f"Trace từng bước của ca (chỉ trên máy này, không vào git): {rel}. "
+                                      f"Mở xem: python -m playwright show-trace {rel}")
+        if keep and self._secret_typed and self._traces:
+            self._result.notes.append("Không giữ trace vì ca có gõ mật khẩu thật (trace ghi lại chữ đã gõ): xem ảnh và video")
+        try:
+            self._trace_dir.rmdir()
+            self._trace_dir.parent.rmdir()
+        except OSError:
+            pass
+
+    # --- dữ liệu ca tạo ra ---
+    def unique_value(self, prefix="auto"):
+        """Giá trị mới mỗi lần chạy, nhìn vào biết ca nào tạo: `<prefix>_<mã ca>_<ngày giờ>_<4 ký tự ngẫu nhiên>`.
+        Dùng cho tên, mã của dữ liệu ca tạo ra (đăng ký, tạo đơn), chỉ khi người dùng đã cho phép tạo dữ liệu thật.
+        Giá trị được ghi vào lưu ý của ca để người test tìm và dọn sau.
+        Ví dụ: `ten = ctx.unique_value("khach")` → `khach_tc005_20261218143005_a1b2`"""
+        import secrets
+
+        code = re.sub(r"[^a-z0-9]", "", str(self._info.get("code", "")).lower()) or "ca"
+        value = f"{prefix}_{code}_{time.strftime('%Y%m%d%H%M%S')}_{secrets.token_hex(2)}"
+        self._result.notes.append(f"Ca tạo giá trị mới: {value} (dọn dữ liệu này sau nếu cần)")
+        return value
+
+    def unique_email(self, prefix="auto", domain=None):
+        """Email mới mỗi lần chạy, nhìn vào biết ca nào tạo. Tên miền: `domain`, hoặc `email_domain` trong auto-data.json,
+        mặc định `example.com` (tên miền dành riêng cho ví dụ, không gửi tới ai thật).
+        Ví dụ: `ctx.fill("Email", ctx.unique_email("dangky"))` → `dangky.tc005.20261218143005.a1b2@example.com`"""
+        domain = domain or self.cfg.test_data.get("email_domain") or "example.com"
+        return self.unique_value(prefix).replace("_", ".") + "@" + domain
 
     # --- thao tác ---
     def goto(self, path="/", account=None):

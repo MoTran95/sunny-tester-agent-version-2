@@ -8,6 +8,9 @@ __pycache__/
 # video và ảnh tạm của lượt chạy test (nặng; chỉ giữ máy local, đính kèm tay vào bug)
 evidence/**/video/
 evidence/**/video-tmp/
+# trace từng bước của ca lỗi (có cookie phiên, nội dung trang): chỉ giữ máy local
+evidence/**/trace/
+evidence/**/trace-tmp/
 .nguoi-test
 .playwright-da-kiem
 

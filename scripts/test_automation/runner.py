@@ -88,7 +88,7 @@ def script_rule_errors(path):
     return mod.rule_errors(path)
 
 
-def run_single_case(browser, cfg, number, feature, case_code, record_video=True):
+def run_single_case(browser, cfg, number, feature, case_code, record_video=True, record_trace=True):
     label = f"{feature}/{case_code}"
     result = CaseResult(case_id=label, smoke_number=number or "")
     path = cfg.project_dir / feature / "auto" / f"{case_code}.py"
@@ -109,9 +109,11 @@ def run_single_case(browser, cfg, number, feature, case_code, record_video=True)
         result.code, result.title = mod.CASE_INFO.get("code", case_code.upper()), mod.CASE_INFO.get("title", "")
         info = dict(mod.CASE_INFO)
         info.setdefault("record_video", record_video)
+        info.setdefault("record_trace", record_trace)
         ctx = Context(cfg, browser, info, result, f"{feature}-{case_code}")
         if info.get("draft"):
-            result.notes.append("Script còn là bản nháp (CASE_INFO draft=True): xem ảnh bằng chứng, thấy đúng thì bỏ dòng draft rồi mới tin kết luận")
+            result.notes.append("Script còn là bản nháp (CASE_INFO draft=True): chạy lại với --repeat 2, hai lần cùng kết quả và "
+                                "xem ảnh bằng chứng thấy đúng thì bỏ dòng draft rồi mới tin kết luận")
         if mod.CASE_INFO.get("ready_account"):
             ctx.verify_account_ready(mod.CASE_INFO["ready_account"])  # ca có nhập sai: chắc tài khoản dùng được, chưa bị chặn
         mod.run(ctx)
@@ -150,10 +152,28 @@ def run_single_case(browser, cfg, number, feature, case_code, record_video=True)
                 ctx.finalize_videos(keep=result.verdict in (results.FAIL, results.PASS_MINOR_FAIL) or bool(result.manual))
             except Exception as error:  # noqa: BLE001
                 print(f"  (không xử lý được video: {type(error).__name__}: {error})")
+            try:   # trace chỉ giữ cho ca cần xem lại: Không đạt, Đạt kèm ý phụ sai, Không kết luận
+                ctx.finalize_traces(keep=result.verdict in (results.FAIL, results.PASS_MINOR_FAIL, results.NO_VERDICT))
+            except Exception as error:  # noqa: BLE001
+                print(f"  (không xử lý được trace: {type(error).__name__}: {error})")
         if mod is not None:
             for account in mod.CASE_INFO.get("invalidates_sessions", []):
                 session.delete_session(cfg, account)  # phiên đã mất ở máy chủ, đừng dùng lại nhầm
         result.seconds = round(time.time() - start, 1)
+    return result
+
+
+def combine_repeats(rounds):
+    """Gộp kết quả N lần chạy liền một ca (--repeat N) thành kết quả lần cuối. Kết luận khác nhau giữa các lần nghĩa là
+    script hoặc trang chập chờn: ra Không kết luận (không tin lần nào), kèm kết luận từng lần."""
+    result = rounds[-1]
+    verdicts = [r.verdict for r in rounds]
+    if len(set(verdicts)) > 1:
+        result.verdict = results.NO_VERDICT
+        result.reason = (f"Kết quả không ổn định qua {len(rounds)} lần chạy liền ({' → '.join(verdicts)}): script hoặc trang "
+                         "chập chờn, chưa tin được lần nào. Xem ảnh và trace của lần lệch rồi sửa script hoặc báo Dev")
+    else:
+        result.notes.append(f"Ổn định: {len(rounds)} lần chạy liền đều ra {verdicts[0]}")
     return result
 
 
@@ -178,6 +198,11 @@ def main(argv=None):
     group.add_argument("--feature", help="chạy mọi script trong <tính-năng>/auto/, ví dụ dang-nhap")
     group.add_argument("--case-id", action="append", help="một ca dạng <tính-năng>/<mã>, ví dụ dang-nhap/tc-001 (dùng nhiều lần được)")
     ap.add_argument("--no-video", action="store_true", help="không quay video (mặc định quay mọi ca, chỉ giữ video của ca Không đạt hoặc Đạt kèm ý phụ sai)")
+    ap.add_argument("--no-trace", action="store_true",
+                    help="không ghi trace (mặc định ghi mọi ca, chỉ giữ trace của ca Không đạt, Đạt kèm ý phụ sai, Không kết luận)")
+    ap.add_argument("--repeat", type=int, default=1,
+                    help="chạy mỗi ca N lần liền để chắc script ổn định (bắt buộc trước khi bỏ draft: --repeat 2); "
+                         "kết luận khác nhau giữa các lần → Không kết luận")
     ap.add_argument("--headed", action="store_true", help="hiện cửa sổ trình duyệt (gỡ lỗi)")
     ap.add_argument("--record-run", action="store_true",
                     help="(chỉ với --smoke) ghi kết quả thành một lượt mới và sinh lại smoke-ket-qua.md + .html; cần --conclusion-file")
@@ -193,6 +218,11 @@ def main(argv=None):
         return results.EXIT_OK
     if not (args.smoke or args.feature or args.case_id):
         ap.error("cần một trong --smoke, --feature, --case-id (hoặc --reset-failure-counter)")
+    if args.repeat < 1:
+        ap.error("--repeat phải từ 1 trở lên")
+    if args.record_run and args.repeat > 1:
+        print("--record-run không dùng với --repeat: kiểm ổn định trước, rồi chạy một lần để ghi lượt.")
+        return results.EXIT_CONFIG
     if args.record_run and not args.smoke:
         print("--record-run chỉ dùng với --smoke (chạy cả bộ để lượt đủ case).")
         return results.EXIT_CONFIG
@@ -230,6 +260,8 @@ def main(argv=None):
         print(warning)
     result_list = []
     with sync_playwright() as p:
+        if cfg.test_id_attribute != "data-testid":
+            p.selectors.set_test_id_attribute(cfg.test_id_attribute)
         try:
             browser = session.launch_browser(p, headless=not args.headed)
         except Exception as error:  # noqa: BLE001
@@ -259,7 +291,13 @@ def main(argv=None):
             return results.EXIT_SESSION
 
         for number, feature, case_code in entries:
-            result = run_single_case(browser, cfg, number, feature, case_code, record_video=not args.no_video)
+            rounds = []
+            for i in range(args.repeat):
+                if args.repeat > 1:
+                    print(f"--- {feature}/{case_code}: lần {i + 1}/{args.repeat}")
+                rounds.append(run_single_case(browser, cfg, number, feature, case_code, record_video=not args.no_video,
+                                              record_trace=not args.no_trace))
+            result = combine_repeats(rounds) if len(rounds) > 1 else rounds[0]
             if result.checks:
                 results.print_details(result)
             else:

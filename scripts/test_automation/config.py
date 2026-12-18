@@ -68,6 +68,8 @@ class Config:
         # Tùy chọn: vùng luôn bị che trong MỌI ảnh tự chụp (bộ chọn Playwright), ví dụ khung mật khẩu mẫu trên trang.
         # Ô mật khẩu (input[type=password]) luôn bị che, không cần khai.
         self.screenshot_hide = list(data.get("screenshot_hide", []))
+        # thuộc tính dev gắn làm mã test (data-testid, data-test, data-qa…); ctx tìm theo mã này khi không thấy theo tên
+        self.test_id_attribute = data.get("test_id_attribute", "data-testid")
         self.version_field = data.get("version_field", "version")
         login_cfg = data["login"]
         self.login_mode = login_cfg.get("mode", "form")

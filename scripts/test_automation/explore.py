@@ -178,6 +178,15 @@ def open_part(page, x, calls, name):
     return {"name": name, "ok": True, "new_items": new_items, "new_apis": calls[start:]}
 
 
+_JS_TEST_IDS = """(attr) => {
+  const visible = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
+  const clean = s => (s || '').replace(/\\s+/g, ' ').trim();
+  return [...document.querySelectorAll('[' + attr + ']')].filter(visible).slice(0, 60).map(e => ({
+    id: e.getAttribute(attr), tag: e.tagName.toLowerCase(),
+    text: (e.matches('input, textarea, select') ? '' : clean(e.innerText || e.getAttribute('aria-label'))).slice(0, 40)}));
+}"""
+
+
 def explore(page, cfg, url, wait_text=None, seconds=15, open_names=(), mobile=True):
     """Mở `url` trên `page` (bắt API từ trước khi mở), đọc trang ở khổ máy tính; mở thêm các tab/menu tên trong `open_names`;
     rồi (nếu `mobile`) đọc ở khổ điện thoại. Trả dict kết quả khám phá."""
@@ -197,6 +206,7 @@ def explore(page, cfg, url, wait_text=None, seconds=15, open_names=(), mobile=Tr
     tables = page.evaluate(_JS_TABLES)
     messages = page.evaluate(f"() => ({_JS_MESSAGES})(document.body, {json.dumps(_MESSAGE_SELECTOR)})")
     openable = page.evaluate(_JS_OPENABLE, None)
+    test_ids = page.evaluate(_JS_TEST_IDS, cfg.test_id_attribute)
     opened = []
     for name in open_names:
         part = open_part(page, x, calls, name)
@@ -215,6 +225,7 @@ def explore(page, cfg, url, wait_text=None, seconds=15, open_names=(), mobile=Tr
         mobile_missing = sorted(k for k in desktop - small if k[0] in _FIELDS + _CLICKS and k[1])
     done = {_norm(p["name"]) for p in opened if p["ok"]}
     return {"url": page.url, "settle": settle, "apis": apis, "items": items, "tables": tables, "messages": messages,
+            "test_ids": test_ids, "test_id_attribute": cfg.test_id_attribute,
             "not_opened": [o for o in openable if _norm(o["name"]) not in done], "opened": opened, "mobile_missing": mobile_missing}
 
 
@@ -270,6 +281,13 @@ def report(data):
         hint = "ctx.click(tên) vẫn bấm được nếu chỉ một nút là button, nhưng ghi rõ vùng cho chắc" if len(roles) > 1 and sum(n for r, n in roles if r == "button") == 1 \
             else "tìm trong vùng: account=ctx.row(...) / ctx.card(...) / ctx.region(...) / ctx.dialog(...)"
         out.append(f"- “{name}”: {kinds}. {hint}")
+
+    out.append(f"\n## Mã test dev gắn ({data.get('test_id_attribute', 'data-testid')}): dùng khi ô/nút không có tên đọc được")
+    if not data.get("test_ids"):
+        out.append("- Không có (dev chưa gắn). Dùng tên hiện trên trang.")
+    for t in data.get("test_ids") or []:
+        call = "ctx.fill" if t["tag"] in ("input", "textarea", "select") else "ctx.click"
+        out.append(f"- `{mask(t['id'])}`: {t['tag']}" + (f" “{mask(t['text'])}”" if t["text"] else "") + f" → {call}(\"{mask(t['id'])}\"…)")
 
     out.append(f"\n## Bảng ({len(data['tables'])})")
     for t in data["tables"]:
@@ -362,6 +380,8 @@ def main(argv=None):
             print(line)
 
     with sync_playwright() as p:
+        if cfg.test_id_attribute != "data-testid":
+            p.selectors.set_test_id_attribute(cfg.test_id_attribute)
         try:
             browser = session.launch_browser(p, headless=True)
         except Exception as error:  # noqa: BLE001
