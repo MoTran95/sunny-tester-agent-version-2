@@ -261,7 +261,9 @@ new_js = '''<script>
     setActive(cur);
   }
   window.addEventListener("scroll",onScroll,{passive:true});onScroll();
-  var FILES={};
+  /* số ảnh -> tên tệp gốc đầy đủ (vd "09" -> screenshots/09-form-bam-show.jpg), cho ảnh chỉ nhắc bằng link "ảnh 09".
+     Trước đây khung phóng to tìm "screenshots/09" (không có tệp nào tên vậy) nên chỉ hiện bản thu nhỏ 360px, ảnh mờ. */
+  var FILES=__FILE_MAP__;
   document.querySelectorAll(".im[data-full]").forEach(function(el){
     var m=el.className.match(/\\bf(\\d+)\\b/); if(m)FILES[m[1]]=el.getAttribute("data-full");
   });
@@ -287,6 +289,9 @@ new_js = '''<script>
   document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
 })();
 </script>'''
+import json as _json
+_file_map = _json.dumps({f.split('-')[0]: REL + '/' + f for f in sorted(used)}, ensure_ascii=False)
+new_js = new_js.replace('__FILE_MAP__', _file_map)
 html, n_js = re.subn(r'<script>.*?</script>', lambda m: new_js.replace('__REL__', REL), html, count=1, flags=re.S)
 
 html = giao_dien.embed_fonts(html, WARN)   # font cắt theo chữ thật của báo cáo (sau khi sơ đồ và JS đã vào)
