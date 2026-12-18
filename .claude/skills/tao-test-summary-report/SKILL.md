@@ -14,10 +14,12 @@ Chạy `python -X utf8 scripts/check-ready.py tao-test-summary-report` (Mac: `py
 ## Đầu vào cần có (kiểm trước khi sinh)
 - `testing/<slug>/run-results/*.json`: ít nhất một lượt chạy đã ghi (smoke, `regression-tang-N` hoặc bộ test case của một tính năng). Chưa có lượt nào thì dừng, báo người dùng chạy theo `chay-test-tu-dong`; **không bịa số liệu**.
 - Mỗi lượt nên có phần **Kết luận và rủi ro** (`conclusion`): mục 2, 7, 8 của báo cáo lấy từ đó. Lượt thiếu phần này thì các mục ấy trống: nói rõ cho người dùng, đề nghị bổ sung bằng `chay-test-tu-dong`, không tự viết thay.
+- **Sprint/Release của build** (Sunny chốt 2026-12-18): báo cáo vẫn tính cho một build, mục 1 có thêm dòng Sprint / Release. Chưa có tên mốc của build đó trong `testing/<slug>/moc-build.json` thì hỏi người test **một câu** ("Build 2.4.1 thuộc sprint hay release nào? Không có thì bỏ trống.") rồi sinh kèm `--moc "<tên>"` (lưu lại, lần sau không hỏi). Không tự đặt tên mốc; người test không biết thì báo cáo ghi `(chưa ghi)`.
+- **Test plan (tùy chọn):** dự án có `test-plan-<build>-thong-tin.json` hoặc `test-plan-thong-tin.json` (skill `tao-test-plan`) thì mục 2 tự có bảng **Đối chiếu tiêu chí kết thúc trong test plan** (tỉ lệ Đạt, bug Nghiêm trọng và Lớn còn mở, ca bắt buộc, tầng regression, hạn nộp); máy chỉ so số, tiêu chí bằng chữ để người duyệt đánh giá. Không có test plan thì không có bảng, không hỏi, không nhắc.
 - Build: không nói gì thì báo cáo lấy **build của lượt mới nhất**; người dùng nêu build khác thì thêm `--build X`. Bộ test chưa có lượt ở build đó sẽ được ghi "chưa có lượt ở build này".
 
 ## Quy trình
-1. **Sinh:** `python -X utf8 scripts/build_report.py summary [--build X] [--author "Tên"]` (máy không có `python` thì `python3`). Ra `testing/<slug>/test-summary-report.md` và `.html`; `build_docs.py` cũng tự sinh lại trang này. Người viết báo cáo mặc định là người chạy lượt mới nhất; người dùng muốn tên khác thì hỏi tên rồi dùng `--author`.
+1. **Sinh:** `python -X utf8 scripts/build_report.py summary [--build X] [--author "Tên"] [--moc "<tên sprint/release>"]` (máy không có `python` thì `python3`). Ra `testing/<slug>/test-summary-report.md` và `.html`; `build_docs.py` cũng tự sinh lại trang này. Người viết báo cáo mặc định là người chạy lượt mới nhất; người dùng muốn tên khác thì hỏi tên rồi dùng `--author`.
 2. **Đọc lại bản md** và kiểm: đủ 9 mục (thông tin chung, kết luận, kết quả theo tính năng, theo bộ test, bug, độ phủ requirement, rủi ro còn lại, đề xuất tiếp theo, duyệt build); mục 3 có đủ tính năng có test case; số bug khớp thư mục `bug/`.
 3. **Trả lời người dùng:** **một link trang tổng** `testing/<slug>/index.html` (kèm điểm nhảy tới đúng phần, xem CLAUDE.md mục "Trả kết quả HTML"), không liệt kê nhiều file HTML, 3–4 số chính (tổng test case, đã có kết luận, Không đạt, bug), chỗ còn thiếu dữ liệu (lượt thiếu kết luận, bug còn "Chưa ghi" trạng thái: hỏi người dùng chốt rồi ghi bằng `dat-trang-thai-bug.py` của skill `lap-ke-hoach-retest`, không tự đoán), và cách điền duyệt build + in PDF (bên dưới). Không dán cả bảng vào chat.
 4. **Sinh lại và kiểm:** `python -X utf8 scripts/build_docs.py --all` rồi `python -X utf8 scripts/kiem-tra-bo-nho.py` (báo lỗi nếu còn trang cũ).
@@ -44,6 +46,7 @@ Bản tiếng Anh để gửi người đọc tiếng Anh: chạy `build_docs.py
 
 ## Tự kiểm trước khi trả lời
 - [ ] Build trong mục 1 đúng build người dùng cần; bộ test không có lượt ở build đó được ghi rõ.
+- [ ] Dòng Sprint / Release là tên người test nói (hoặc `(chưa ghi)`), không do Claude đặt; có test plan thì mục 2 có bảng đối chiếu.
 - [ ] Không có logo; không có quyết định, tên, ngày duyệt nào do Claude tự điền.
 - [ ] Mã trong báo cáo đều có link (trừ mã không tìm được nơi định nghĩa).
 - [ ] Đã nói rõ phần thiếu dữ liệu (lượt thiếu kết luận, bug còn "Chưa ghi" trạng thái: hỏi người dùng chốt rồi ghi bằng `dat-trang-thai-bug.py` của skill `lap-ke-hoach-retest`, không tự đoán).

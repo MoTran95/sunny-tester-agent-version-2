@@ -52,7 +52,7 @@ python -X utf8 scripts/run_tests.py --feature dang-nhap
 
 Thêm `--project <slug>` nếu không muốn dùng dự án trong `.du-an-hien-tai`. Thêm `--headed` để xem cửa sổ trình duyệt khi gỡ lỗi.
 
-Script mới (còn `"draft": True`): chạy `--repeat 2` để chắc script ổn định. Hai lần cùng kết quả thì ca ghi "Ổn định"; khác nhau thì ca ra Không kết luận kèm kết quả từng lần. `--repeat` không dùng chung với `--record-run`.
+Script mới (còn `"draft": True`): chạy `--repeat 2` để chắc script ổn định. Hai lần cùng kết quả thì ca ghi "Ổn định"; khác nhau thì ca ra Không kết luận kèm kết quả từng lần. `--repeat` không dùng chung với `--record-run`. Re-test bug lúc có lúc không: thêm `--fail-if-any` (một lần Không đạt là ca Không đạt, ghi số lần thấy lỗi).
 
 ## Bảng kết quả smoke và trang web
 
