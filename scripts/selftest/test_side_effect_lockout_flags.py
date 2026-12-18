@@ -19,7 +19,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-LISTER = ".claude/skills/tao-smoke-test/scripts/liet-ke-tc.py"
+# .claude/skills (Claude Code) or .agents/skills (Antigravity copy)
+LISTER = next(ROOT.glob(".*/skills/tao-smoke-test/scripts/liet-ke-tc.py")).relative_to(ROOT).as_posix()
 FAILS = []
 HEADER = ("| Mã | Tình huống | Ưu tiên | Điều kiện trước | Các bước | Dữ liệu test | Kết quả mong đợi | Nguồn "
           "| Kết quả thực tế | Trạng thái | Người viết | Tự động hóa |")
