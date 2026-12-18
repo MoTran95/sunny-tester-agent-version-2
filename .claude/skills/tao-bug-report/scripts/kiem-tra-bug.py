@@ -25,10 +25,10 @@ SKILL = os.path.dirname(HERE)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(SKILL)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 from test_automation import ngon_ngu  # noqa: E402  tài liệu tiếng Anh (hướng 2): đọc nhãn Anh như nhãn Việt
-OPTIONAL_SECTIONS = {"Test case liên quan"}
+OPTIONAL_SECTIONS = {"Test case liên quan", "Phát hiện"}   # Phát hiện: thêm 2026-12-18, bug cũ không có vẫn đạt
 SEVERITY = ("Nghiêm trọng", "Lớn", "Nặng", "Nhỏ", "Rất nhỏ")
 PRIORITY = ("Cao", "Trung bình", "Thấp")
-STATUS = ("Mở", "Chờ re-test", "Mở lại", "Đóng")
+STATUS = ("Mở", "Chờ re-test", "Mở lại", "Đóng", "Hoãn", "Từ chối", "Trùng")
 FREQUENCY = re.compile(r"^(Luôn xảy ra|Thỉnh thoảng|Một lần|1/1|Chưa rõ)", re.I)
 VAGUE_ACTUAL = ["không hoạt động", "bị lỗi", "lỗi hệ thống", "không như mong đợi", "hoạt động sai", "chạy sai", "hiển thị sai"]
 ENGLISH_SEVERITY = re.compile(r"\b(Critical|Major|Minor|Trivial|Severity|Priority)\b")
@@ -130,7 +130,16 @@ def check(path, passwords, required):
     if state:
         m = re.match(r"\*\*([^*]+?)\.?\*\*", state)
         if not m or m.group(1).strip() not in STATUS:
-            problems.append("`Trạng thái` phải bắt đầu bằng **Mở / Chờ re-test / Mở lại / Đóng** (in đậm); ghi bằng script dat-trang-thai-bug.py của skill lap-ke-hoach-retest")
+            problems.append(f"`Trạng thái` phải bắt đầu bằng **{' / '.join(STATUS)}** (in đậm); ghi bằng script dat-trang-thai-bug.py của skill lap-ke-hoach-retest")
+        elif m.group(1).strip() == "Trùng" and not re.search(r"BUG-\d+", state[m.end():]):
+            problems.append("`Trạng thái` **Trùng** phải ghi trùng với bug nào (mã BUG-nnn của bug gốc)")
+        elif m.group(1).strip() in ("Từ chối", "Hoãn") and len(state[m.end():].strip()) < 25:
+            problems.append(f"`Trạng thái` **{m.group(1).strip()}** phải ghi lý do và ai chốt (ví dụ BA xác nhận hệ thống làm đúng; để sửa ở bản nào)")
+    found = secs.get("Phát hiện")
+    if found is not None:
+        items = [l for l in found.splitlines() if re.match(r"^\s*[-*]\s+\S", l)]
+        if len(items) < 3 or not re.search(r"\d{4}-\d{2}-\d{2}", found):
+            problems.append("`Phát hiện` cần 3 dòng: ngày (YYYY-MM-DD), người báo kèm vai trò, lúc đang làm gì (lượt chạy nào, build nào, hay chạy tay)")
     freq = secs.get("Tần suất", "").strip()
     if freq and not FREQUENCY.match(freq):
         problems.append("`Tần suất` phải bắt đầu bằng Luôn xảy ra / Thỉnh thoảng / Một lần / 1/1 / Chưa rõ")

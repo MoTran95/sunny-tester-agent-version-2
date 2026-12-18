@@ -138,7 +138,10 @@ def render_section(md_lines, bug_dir):
 
 # Trạng thái bug do người dùng chốt, ghi ở mục `## Trạng thái` của file bug (xem skill lap-ke-hoach-retest, script dat-trang-thai-bug.py).
 # Công cụ của team vẫn là bản chính thức; mục này là bản ghi lại trong kho để báo cáo tổng kết đọc.
-BUG_STATUSES = {"Mở": "bad", "Chờ re-test": "warn", "Mở lại": "bad", "Đóng": "ok"}
+# Từ chối: không phải lỗi (BA/PO xác nhận hệ thống làm đúng, hoặc test case sai). Trùng: trùng bug khác (ghi mã bug gốc).
+# Hoãn: là lỗi nhưng để sửa ở bản sau. Đóng: đã sửa và re-test đạt. (ISTQB CTFL 4.0.1 mục 5.5: rejected, duplicate, deferred)
+BUG_STATUSES = {"Mở": "bad", "Chờ re-test": "warn", "Mở lại": "bad", "Đóng": "ok", "Hoãn": "warn", "Từ chối": "gray", "Trùng": "gray"}
+CLOSED_STATUSES = ("Đóng", "Từ chối", "Trùng")   # không còn là lỗi đang mở; Hoãn và "Chưa ghi" vẫn tính là còn mở
 STATUS_UNSET = "Chưa ghi"
 
 

@@ -90,7 +90,7 @@ def parse_regression(text, project_dir):
             problems.append(f"Tầng 1 mỗi dòng một case, dòng '{d['Vùng']}' có {len(cases)} link")
         if tier == "Tầng 2" and not cases:
             problems.append(f"Dòng Tầng 2 '{d['Vùng']}' chưa có link case nào")
-        rows.append(dict(tang=tier, vung=d["Vùng"], cases=cases))
+        rows.append(dict(tang=tier, vung=d["Vùng"], cases=cases, text=line))
     if names is None:
         sys.exit("Không thấy bảng tầng (tiêu đề '| Tầng | Vùng | Mã case gốc | ...')")
     if not any(r["tang"] == "Tầng 3" for r in rows):
@@ -251,13 +251,18 @@ def main():
     state = json.loads(mm.group(1)) if mm else {"f": {}}
     cache, notes = {}, []
 
-    loc, counts = {}, {}
+    loc, counts, row_text = {}, {}, {}
+    try:   # dự án đã chốt hệ thống không khóa tài khoản khi nhập sai (auto-config.json, login.lockout = false)
+        no_lockout = json.loads((project_dir / "auto-config.json").read_text(encoding="utf-8")).get("login", {}).get("lockout") is False
+    except (OSError, ValueError):
+        no_lockout = False
     for r in rows:
         for rd, t, _ in r["cases"]:
             k = f"{rd}/{t}"
             if k in loc:
                 problems.append(f"Test case {k} xuất hiện hai lần ({loc[k][0]} · {loc[k][1]} và {r['tang']} · {r['vung']})")
             loc[k] = (r["tang"], r["vung"])
+            row_text[k] = r.get("text", "")
             counts[r["tang"]] = counts.get(r["tang"], 0) + 1
     feats = universe(project_dir)
     for rd in feats:
@@ -308,6 +313,11 @@ def main():
                 notes.append(f"{k} (Tầng 1): cố ý nhập sai {wrong_input_match.group(1)} lần, có thể kích hoạt khóa/chặn, không hợp Tầng 1")
             if sm.SIDE_EFFECT.search(row_cells.get("Các bước", "") + " " + row_cells.get("Kết quả mong đợi", "")):
                 notes.append(f"{k} (Tầng 1): có tác dụng phụ khó đảo ngược (gửi SMS/email, phê duyệt/từ chối, xóa, thanh toán)")
+        if tier == "Tầng 2" and not no_lockout:
+            wrong_input_match = LOCKOUT.search(row_cells.get("Điều kiện trước", ""))
+            if wrong_input_match and int(wrong_input_match.group(1)) >= 2 and "tự chạy tay" not in row_text.get(k, ""):
+                problems.append(f"{k} (Tầng 2 · {area}): cố ý nhập sai {wrong_input_match.group(1)} lần, có thể khóa tài khoản: dòng vùng phải ghi "
+                                "\"người dùng tự chạy tay\" (chỉ được chạy tự động khi auto-config.json của dự án ghi login.lockout = false)")
     not_run = sum(1 for k in loc if k.rsplit('/', 1)[0] in cache and cache[k.rsplit('/', 1)[0]]["tcs"].get(k.rsplit('/', 1)[1], {}).get("cot", {}).get("Trạng thái") not in ("Đạt", "Không đạt"))
     if not_run:
         notes.append(f"{not_run}/{len(loc)} case trong bảng chưa chạy thật: kết quả mong đợi chưa được kiểm trên hệ thống")

@@ -16,6 +16,8 @@ from . import bug_page, config, khung_en, ngon_ngu, report as R
 MD_NAME = "test-summary-report.md"
 HTML_NAME = "test-summary-report.html"
 APPROVAL_FILE = "duyet-build.json"
+MILESTONE_FILE = "moc-build.json"   # {"<build>": "Sprint 12"}: build thuộc sprint/release nào (scripts/build_report.py summary --moc)
+PLAN_INFO = "test-plan-thong-tin.json"   # câu trả lời của người test trong test plan (skill tao-test-plan); không có thì bỏ qua đối chiếu
 DECISIONS = ["Nhận build", "Không nhận build", "Nhận có điều kiện"]
 DECISION_CLASS = {"Nhận build": "ok", "Không nhận build": "bad", "Nhận có điều kiện": "warn"}  # lớp badge; nút chọn dùng nut-<lớp> để không dính CSS badge
 
@@ -284,7 +286,71 @@ def build_model(cfg, build=None, author=None):
 
     model["approvals"] = read_approvals(cfg)
     model["record"] = next((a for a in model["approvals"] if a["build"] == build), None)
+    model["milestone"] = read_milestones(cfg).get(str(build), "")
+    model["plan_check"] = plan_check(cfg, model)
     return model
+
+
+def read_milestones(cfg):
+    f = cfg.project_dir / MILESTONE_FILE
+    try:
+        return {str(k): str(v) for k, v in json.loads(f.read_text(encoding="utf-8")).items()} if f.exists() else {}
+    except ValueError:
+        return {}
+
+
+def save_milestone(cfg, build, name):
+    data = read_milestones(cfg)
+    data[str(build)] = name.strip()
+    (cfg.project_dir / MILESTONE_FILE).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def plan_check(cfg, model):
+    """Đối chiếu tiêu chí kết thúc người test đã ghi trong test plan với số liệu build này. Dự án không có test plan → None
+    (không phải ai cũng lập test plan). Máy chỉ so số; nhận hay trả build vẫn do người duyệt quyết."""
+    f = cfg.project_dir / f"test-plan-{model['build']}-thong-tin.json"
+    f = f if f.exists() else cfg.project_dir / PLAN_INFO
+    if not f.exists():
+        return None
+    try:
+        info = {k: str(v or "").strip() for k, v in json.loads(f.read_text(encoding="utf-8")).items()}
+    except ValueError:
+        return None
+    t = model["totals"]
+    ran = t["pass"] + t["pass_issue"] + t["fail"]
+    rows = []
+    want = info.get("ti_le_dat", "")
+    m = re.search(r"(\d+(?:[.,]\d+)?)\s*%", want)
+    rate = 100 * (t["pass"] + t["pass_issue"]) / ran if ran else None
+    verdict = ("Đạt" if rate >= float(m.group(1).replace(",", ".")) else "Chưa đạt") if m and rate is not None else PLAN_JUDGE
+    rows.append(("Tỉ lệ test case Đạt tối thiểu", want or PLAN_EMPTY, f"{_percent(t['pass'] + t['pass_issue'], ran)} của {ran} ca đã có kết luận", verdict))
+    for key, label, names in (("bug_nghiem_trong", "Bug mức Nghiêm trọng còn mở tối đa", ("Nghiêm trọng", "Critical")),
+                              ("bug_lon", "Bug mức Lớn còn mở tối đa", ("Lớn", "Nặng", "Major"))):
+        want = info.get(key, "")
+        n = re.search(r"\d+", want)
+        still = [b["code"] for b in model["bugs"] if b["severity"] in names and b["status"] not in bug_page.CLOSED_STATUSES]
+        rows.append((label, want or PLAN_EMPTY, str(len(still)) + (f" ({', '.join(still)})" if still else ""),
+                     ("Đạt" if len(still) <= int(n.group(0)) else "Chưa đạt") if n else PLAN_JUDGE))
+    rows.append(("Test case bắt buộc chạy", info.get("tc_bat_buoc") or PLAN_EMPTY, f"{ran}/{model['total_cases']} test case đã có kết luận", PLAN_JUDGE))
+    tiers = sorted(n for n in model["latest"] if n.startswith("regression"))
+    rows.append(("Regression chạy đến tầng", info.get("regression_tang") or PLAN_EMPTY,
+                 ", ".join(R.suite_title(n, model["project"]) for n in tiers) or "chưa có lượt regression ở build này", PLAN_JUDGE))
+    due = info.get("han_nop", "")
+    d = re.search(r"(\d{4})-(\d{2})-(\d{2})|(\d{1,2})/(\d{1,2})/(\d{4})", due)
+    last = str(model["date_to"])[:10]
+    if d:
+        iso = d.group(0) if d.group(1) else f"{d.group(6)}-{int(d.group(5)):02d}-{int(d.group(4)):02d}"
+        verdict = "Đúng hạn" if last <= iso else "Trễ hạn"
+    else:
+        verdict = PLAN_JUDGE
+    rows.append(("Hạn nộp", due or PLAN_EMPTY, f"lượt chạy cuối ngày {last}", verdict))
+    return {"file": f.name, "rows": rows}
+
+
+PLAN_EMPTY = "(test plan chưa ghi)"
+PLAN_JUDGE = "Người duyệt đánh giá"
+PLAN_NOTE = ("Máy chỉ so số liệu với điều test plan ghi; bug chưa ghi trạng thái hoặc đang Hoãn được tính là còn mở. "
+             "Nhận hay trả build vẫn do người duyệt quyết ở mục 9.")
 
 
 def staleness(model, record):
@@ -356,13 +422,18 @@ def build_md(cfg, model):
          "## 1. Thông tin chung", ""]
     tester_rows = [f"{name}: {', '.join(t['methods'])} ({'; '.join(t['runs'])})" for name, t in model["testers"].items()]
     d += _md_table(["Mục", "Nội dung"], [
-        ("Dự án", p), ("Build", model["build"]), ("Môi trường", model["url"]), ("Thời gian test", f"{model['date_from']} đến {model['date_to']}"),
+        ("Dự án", p), ("Build", model["build"]), ("Sprint / Release", model["milestone"] or "(chưa ghi)"), ("Môi trường", model["url"]),
+        ("Thời gian test", f"{model['date_from']} đến {model['date_to']}"),
         ("Người viết báo cáo", model["author"]), ("Người test", "<br>".join(tester_rows)),
         ("Phạm vi", "Smoke, regression và test case theo từng tính năng: " + ", ".join(f["name"] for f in model["features"]))])
     if model["old_builds"]:
         d += ["", "Chưa có lượt nào ở build này: " + "; ".join(f"{R.suite_title(n, p)} (lượt mới nhất ở build {b})" for n, b in model["old_builds"].items()) + "."]
     d += ["", "## 2. Kết luận", "", "**Tình trạng theo số liệu.** " + _facts_sentence(model), ""]
     d += [f"- {t}: {lk.link(h, 'md', slug)}" for slug, t, h in model["headlines"]] or ["- Các lượt chưa có phần Kết luận và rủi ro."]
+    if model["plan_check"]:
+        d += ["", f"**Đối chiếu tiêu chí kết thúc trong test plan** (`{model['plan_check']['file']}`)", ""]
+        d += _md_table(["Tiêu chí", "Test plan ghi", "Build này", "Kết quả"], model["plan_check"]["rows"])
+        d += ["", PLAN_NOTE]
     d += ["", "**Đề xuất của người test** (nhận build / không nhận / nhận có điều kiện):", ""]
     d += _md_table(["Mục", "Nội dung"], _person_rows(model["record"], "tester", [("Đề xuất", "decision"), ("Lý do", "reason"), ("Ngày", "date")]))
     d += ["", "## 3. Kết quả theo tính năng", "",
@@ -495,7 +566,8 @@ def build_html(cfg, model):
 
     out.append("<h2>1. Thông tin chung</h2><div class=\"card\"><dl class=\"tg\">")
     testers = "<br>".join(f"<strong>{e(n)}</strong>: {e(', '.join(x['methods']))} <span class='small'>({e('; '.join(x['runs']))})</span>" for n, x in model["testers"].items())
-    for k, v in (("Dự án", e(p)), ("Build", f"<strong>{e(model['build'])}</strong>"), ("Môi trường", f"<a href='{e(model['url'])}/'>{e(model['url'])}</a>"),
+    for k, v in (("Dự án", e(p)), ("Build", f"<strong>{e(model['build'])}</strong>"), ("Sprint / Release", e(model["milestone"] or "(chưa ghi)")),
+                 ("Môi trường", f"<a href='{e(model['url'])}/'>{e(model['url'])}</a>"),
                  ("Thời gian test", f"{e(model['date_from'])} đến {e(model['date_to'])}"), ("Người viết báo cáo", e(model["author"])), ("Người test", testers),
                  ("Phạm vi", e("Smoke, regression và test case theo từng tính năng: " + ", ".join(f["name"] for f in model["features"])))):
         out.append(f"<dt>{k}</dt><dd>{v}</dd>")
@@ -510,7 +582,10 @@ def build_html(cfg, model):
         ("bị chặn / chưa kết luận", t["open"]), ("chưa chạy / bỏ qua", t["not_run"] + t["skipped"]), ("bug đã ghi", len(model["bugs"])))) + "</div>")
     out.append(f'<div class="card"><p><strong>Tình trạng theo số liệu.</strong> {e(_facts_sentence(model))}</p><ul>'
                + ("".join(f"<li><strong>{e(t)}:</strong> {lk.link(h, 'html', slug)}</li>" for slug, t, h in model["headlines"]) or "<li>Các lượt chưa có phần Kết luận và rủi ro.</li>") + "</ul>"
-               '<h3>Đề xuất của người test</h3><p class="small">Đề xuất dựa trên số liệu; quyết định cuối cùng ở mục 9.</p>'
+               + (f'<h3>Đối chiếu tiêu chí kết thúc trong test plan</h3><p class="small">{e(model["plan_check"]["file"])}</p>'
+                  + _table(["Tiêu chí", "Test plan ghi", "Build này", "Kết quả"], [tuple(e(x) for x in r) for r in model["plan_check"]["rows"]])
+                  + f'<p class="small">{e(PLAN_NOTE)}</p>' if model["plan_check"] else "")
+               + '<h3>Đề xuất của người test</h3><p class="small">Đề xuất dựa trên số liệu; quyết định cuối cùng ở mục 9.</p>'
                + _radios("tester.decision") +
                '<div class="form"><label class="t" for="t-ly-do">Lý do</label><textarea id="t-ly-do" data-k="tester.reason"></textarea>'
                '<label class="t" for="t-ten">Người đề xuất</label><input type="text" id="t-ten" data-k="tester.name">'

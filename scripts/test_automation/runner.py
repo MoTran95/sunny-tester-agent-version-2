@@ -163,11 +163,18 @@ def run_single_case(browser, cfg, number, feature, case_code, record_video=True,
     return result
 
 
-def combine_repeats(rounds):
+def combine_repeats(rounds, fail_if_any=False):
     """Gộp kết quả N lần chạy liền một ca (--repeat N) thành kết quả lần cuối. Kết luận khác nhau giữa các lần nghĩa là
-    script hoặc trang chập chờn: ra Không kết luận (không tin lần nào), kèm kết luận từng lần."""
-    result = rounds[-1]
+    script hoặc trang chập chờn: ra Không kết luận (không tin lần nào), kèm kết luận từng lần.
+    `fail_if_any` (re-test bug lúc có lúc không, --fail-if-any): chỉ cần một lần Không đạt là bug còn → Không đạt, giữ ảnh của lần đó."""
     verdicts = [r.verdict for r in rounds]
+    failed = [r for r in rounds if r.verdict == results.FAIL]
+    if fail_if_any and failed:
+        result = failed[0]
+        result.notes.append(f"Lỗi còn xuất hiện ở {len(failed)}/{len(rounds)} lần chạy liền ({' → '.join(verdicts)}): "
+                            "bug còn, lúc có lúc không")
+        return result
+    result = rounds[-1]
     if len(set(verdicts)) > 1:
         result.verdict = results.NO_VERDICT
         result.reason = (f"Kết quả không ổn định qua {len(rounds)} lần chạy liền ({' → '.join(verdicts)}): script hoặc trang "
@@ -203,6 +210,8 @@ def main(argv=None):
     ap.add_argument("--repeat", type=int, default=1,
                     help="chạy mỗi ca N lần liền để chắc script ổn định (bắt buộc trước khi bỏ draft: --repeat 2); "
                          "kết luận khác nhau giữa các lần → Không kết luận")
+    ap.add_argument("--fail-if-any", action="store_true",
+                    help="(cùng --repeat) re-test bug lúc có lúc không: một lần Không đạt là ca Không đạt, kèm số lần thấy lỗi")
     ap.add_argument("--headed", action="store_true", help="hiện cửa sổ trình duyệt (gỡ lỗi)")
     ap.add_argument("--record-run", action="store_true",
                     help="(chỉ với --smoke) ghi kết quả thành một lượt mới và sinh lại smoke-ket-qua.md + .html; cần --conclusion-file")
@@ -220,6 +229,8 @@ def main(argv=None):
         ap.error("cần một trong --smoke, --feature, --case-id (hoặc --reset-failure-counter)")
     if args.repeat < 1:
         ap.error("--repeat phải từ 1 trở lên")
+    if args.fail_if_any and args.repeat < 2:
+        ap.error("--fail-if-any cần --repeat 2 trở lên")
     if args.record_run and args.repeat > 1:
         print("--record-run không dùng với --repeat: kiểm ổn định trước, rồi chạy một lần để ghi lượt.")
         return results.EXIT_CONFIG
@@ -297,7 +308,7 @@ def main(argv=None):
                     print(f"--- {feature}/{case_code}: lần {i + 1}/{args.repeat}")
                 rounds.append(run_single_case(browser, cfg, number, feature, case_code, record_video=not args.no_video,
                                               record_trace=not args.no_trace))
-            result = combine_repeats(rounds) if len(rounds) > 1 else rounds[0]
+            result = combine_repeats(rounds, args.fail_if_any) if len(rounds) > 1 else rounds[0]
             if result.checks:
                 results.print_details(result)
             else:

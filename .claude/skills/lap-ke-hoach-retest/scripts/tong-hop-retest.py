@@ -59,8 +59,11 @@ def bug_status(text):
 
 def next_step(plan, build, last, status="Chưa ghi"):
     """Gợi ý việc tiếp theo, suy từ file có sẵn (chỉ là gợi ý: trạng thái chính thức do công cụ của team giữ)."""
-    if status == "Đóng":
-        return "Đã đóng; còn file kế hoạch thì hỏi người dùng xóa" if plan else "Đã đóng, không cần làm gì thêm"
+    if status in ("Đóng", "Từ chối", "Trùng"):
+        done = {"Đóng": "Đã đóng", "Từ chối": "Đã từ chối (không phải lỗi)", "Trùng": "Trùng bug khác"}[status]
+        return f"{done}; còn file kế hoạch thì hỏi người dùng xóa" if plan else f"{done}, không cần re-test"
+    if status == "Hoãn":
+        return "Hoãn sang bản sau: re-test khi có bản có bản sửa"
     low = last.lower()
     if not plan:
         return "Lập kế hoạch" if low == "chưa re-test" else "Đã re-test nhưng chưa có kế hoạch: lập kế hoạch cho khớp"

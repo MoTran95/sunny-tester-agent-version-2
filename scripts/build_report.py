@@ -53,6 +53,7 @@ def main():
     ap.add_argument("--run-by", default=None, help="người chạy; mặc định lấy từ .nguoi-test")
     ap.add_argument("--run-method", default="Tự động (Playwright)")
     ap.add_argument("--author", help="summary: người viết báo cáo tổng kết (mặc định: người chạy lượt mới nhất)")
+    ap.add_argument("--moc", help="summary: tên sprint/release của build (lưu vào testing/<dự-án>/moc-build.json, lần sau không cần ghi lại)")
     ap.add_argument("--note", default="")
     ap.add_argument("--status", help='ghi đè status theo số, ví dụ "2=Đạt kèm lỗi đã biết"')
     ap.add_argument("--error-images", help='ảnh đã tô đỏ chỗ lỗi theo số, ví dụ "2=evidence/.../anh-loi.png" (nhiều ảnh: nối bằng +)')
@@ -79,6 +80,10 @@ def main():
                 print(f"Chưa có lượt chạy nào ở testing/{cfg.project}/run-results/: chưa làm được báo cáo tổng kết. "
                       "Chạy test và ghi lượt trước (skill chay-test-tu-dong); không có số liệu thì không lập báo cáo.")
                 return 2
+            if args.moc:
+                build = summary_report.build_model(cfg, args.build, args.author)["build"]
+                summary_report.save_milestone(cfg, build, args.moc)
+                print(f"Đã ghi build {build} thuộc mốc: {args.moc.strip()}")
             written = summary_report.build_pages(cfg, args.build, args.author)
             print("Đã sinh: " + (", ".join(str(x.relative_to(config.ROOT)) for x in written) or "(chưa có lượt chạy nào để tổng hợp)"))
             return 0

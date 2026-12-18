@@ -55,10 +55,12 @@ def main():
         if not hits:
             print(f"{target}: chưa có bug nào nhắc test case này → tạo bug mới.")
         for code, st, title in hits:
-            is_open = st != "Đóng"
+            is_open = st not in ("Đóng", "Từ chối", "Trùng")   # Hoãn vẫn là lỗi đang có
             any_open |= is_open
             hint = ("ĐANG MỞ: lỗi cùng chỗ thì nối bug này, không tạo mới" if is_open
-                    else "đã Đóng: lỗi quay lại thì đề xuất Mở lại bug này (hỏi người dùng)")
+                    else "Trùng bug khác: nối vào bug gốc ghi ở mục Trạng thái" if st == "Trùng"
+                    else "đã Từ chối (không phải lỗi): ca vẫn sai thì kiểm lại test case theo lý do từ chối, hỏi người dùng trước khi tạo bug mới"
+                    if st == "Từ chối" else "đã Đóng: lỗi quay lại thì đề xuất Mở lại bug này (hỏi người dùng)")
             print(f"{target}: {code} [{st}] {title[:100]} → {hint}")
         known = [l for l in smoke_text.splitlines() if f"{feature}/test-case.md#{tc.lower()}" in l and "lỗi đã biết" in l.lower()]
         if known:

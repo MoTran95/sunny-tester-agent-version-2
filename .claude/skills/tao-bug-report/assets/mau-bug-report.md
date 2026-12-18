@@ -5,6 +5,11 @@
 ## Test case liên quan
 TC-014 (Nút Xác nhận bị tắt khi chưa chọn giờ hẹn). Không có test case: ghi "Không có".
 
+## Phát hiện
+- Ngày: 2026-12-18 14:05 (+07:00)
+- Người báo: Lan (tester)
+- Lúc đang: chạy lượt smoke số 5 trên build 2.4.1 (chạy tay thì ghi: chạy tay test case TC-014)
+
 ## Môi trường
 - Hệ thống: bản thử nghiệm đặt lịch hẹn, địa chỉ `https://example.test/` (người dùng cung cấp)
 - Trình duyệt: Chrome 126 trên Windows 11

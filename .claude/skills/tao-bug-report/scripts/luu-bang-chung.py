@@ -87,6 +87,20 @@ def main():
                         plan.append((os.path.join(ROOT, v_rel), dst))
                         new_lines.append(f"- [x] Video of the steps of case {a.ca} (run {data.get('timestamp', '')}): `{rel(dst)}`" if en
                                          else f"- [x] Video quay lại các bước của ca {a.ca} (lượt {data.get('timestamp', '')}): `{rel(dst)}`")
+                bad = [x for x in r.get("apis", []) if isinstance(x, dict) and isinstance(x.get("status"), int) and x["status"] >= 400]
+                if bad:
+                    calls = ", ".join(f"`{x.get('method', '')} {x.get('url', '')}` → {x['status']}" for x in bad[:8])
+                    line = (f"- [x] Requests that returned an error in case {a.ca} (recorded during the run, no data values): {calls}" if en
+                            else f"- [x] Yêu cầu mạng trả lỗi trong ca {a.ca} (máy ghi lúc chạy, không có giá trị dữ liệu): {calls}")
+                    if calls not in text:
+                        new_lines.append(line)
+                for note in r.get("notes", []):
+                    m = re.search(r"(evidence/\S+?/trace/\S+?\.zip)", note)
+                    if m and m.group(1) not in text:
+                        new_lines.append(f"- [x] Step-by-step trace of case {a.ca} (only on the tester's machine; holds session cookies, so do not commit or send it; "
+                                         f"open: python -m playwright show-trace {m.group(1)}): `{m.group(1)}`" if en else
+                                         f"- [x] Trace từng bước của ca {a.ca} (chỉ có trên máy người test; có cookie phiên nên không đưa lên git hay gửi ra ngoài; "
+                                         f"mở: python -m playwright show-trace {m.group(1)}): `{m.group(1)}`")
                 if not r.get("videos"):
                     new_lines.append(f"- [ ] Video of case {a.ca}: `Needed` (the run recorded no video, for example --no-video)" if en
                                      else f"- [ ] Video của ca {a.ca} — `Cần bổ sung` (lượt chạy không quay video, ví dụ do --no-video)")

@@ -780,6 +780,25 @@ def main():
         check("summary: html links are escaped and point to html pages", lk.link("a<b TC-001", "html", "feature") == 'a&lt;b <a href="feature/test-case.html#tc-001">TC-001</a>', lk.link("a<b TC-001", "html", "feature"))
         check("summary: the bug table links every case that found the bug", "feature/test-case.md#tc-" in summary_md and "[BUG-001](feature/bug/BUG-001.md)" in summary_md)
         summary_approval.unlink()
+        base_md = summary_report.render_pages(cfg)[md_path]
+        check("summary without a milestone says not recorded, and without a test plan has no plan check",
+              "| Sprint / Release | (chưa ghi) |" in base_md and "Đối chiếu tiêu chí kết thúc" not in base_md, base_md[:900])
+        summary_report.save_milestone(cfg, "9.9.9", "Sprint 12")
+        plan_file = project / summary_report.PLAN_INFO
+        plan_file.write_text(json.dumps({"ti_le_dat": "100%", "bug_nghiem_trong": "0", "bug_lon": "1", "tc_bat_buoc": "Tất cả",
+                                         "regression_tang": "Tầng 1", "han_nop": "2000-01-01"}, ensure_ascii=False), encoding="utf-8")
+        plan_pages = summary_report.render_pages(cfg)
+        plan_md, plan_html = plan_pages[md_path], plan_pages[html_path]
+        check("summary shows the milestone of the build", "| Sprint / Release | Sprint 12 |" in plan_md and "Sprint 12" in plan_html)
+        check("summary compares with the test plan exit criteria (pass rate below 100% is not met)",
+              "Đối chiếu tiêu chí kết thúc trong test plan" in plan_md and "| Tỉ lệ test case Đạt tối thiểu | 100% |" in plan_md
+              and "Chưa đạt |" in plan_md.split("Tỉ lệ test case Đạt tối thiểu")[1].splitlines()[0], plan_md[plan_md.find("Đối chiếu"):][:900])
+        check("plan check: open bug counts by severity and due date",
+              "| Bug mức Nghiêm trọng còn mở tối đa | 0 | 0 | Đạt |" in plan_md and "| Hạn nộp | 2000-01-01 |" in plan_md and "Trễ hạn" in plan_md, plan_md[plan_md.find("Đối chiếu"):][:900])
+        check("plan check: text criteria are left to the approver", "| Test case bắt buộc chạy | Tất cả |" in plan_md and "Người duyệt đánh giá" in plan_md)
+        check("plan check is on the html page too", "Đối chiếu tiêu chí kết thúc trong test plan" in plan_html and "Trễ hạn" in plan_html)
+        plan_file.unlink()
+        (project / summary_report.MILESTONE_FILE).unlink()
         check("md of the summary is not converted as a plain document", md_path not in docs_pages.collect_sources("demo"))
         print("6. Docs pages (markdown to HTML)")
         sample = Path(root / "docs-sample")

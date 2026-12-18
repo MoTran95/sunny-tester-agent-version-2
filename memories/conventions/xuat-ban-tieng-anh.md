@@ -50,6 +50,7 @@ Team có thang mức độ riêng (`testing/<slug>/thang-muc-do-bug.json`): thê
 | Bản gốc | Bản tiếng Anh |
 |---|---|
 | Test case liên quan | Related test case |
+| Phát hiện | Detected |
 | Môi trường | Environment |
 | Điều kiện trước | Preconditions |
 | Các bước tái hiện | Steps to reproduce |
@@ -153,6 +154,9 @@ Script kiểm khi giá trị đứng riêng một ô bảng, là chữ đậm đ
 | Chờ re-test | Ready for re-test |
 | Mở lại | Reopened |
 | Đóng | Closed |
+| Hoãn | Deferred |
+| Từ chối | Rejected |
+| Trùng | Duplicate |
 | Đạt | Passed |
 | Đạt kèm lỗi | Passed with known issue |
 | Không đạt | Failed |

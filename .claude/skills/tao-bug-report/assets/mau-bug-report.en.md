@@ -6,6 +6,11 @@
 ## Related test case
 TC-014 (The Confirm button is disabled when no appointment time is selected).
 
+## Detected
+- Date: 2026-12-18 14:05 (+07:00)
+- Reported by: Lan (tester)
+- During: smoke run 5 on build 2.4.1 (manual run: write "manual run of test case TC-014")
+
 ## Environment
 - System: appointment booking test environment, address `https://example.test/` (provided by the user)
 - Browser: Chrome 126 on Windows 11

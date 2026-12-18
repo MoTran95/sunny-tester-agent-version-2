@@ -206,6 +206,15 @@ def main():
         r5 = latest_results(cfg).get("tc-005", {})
         check("stable case over 2 runs stays Đạt with a stability note",
               r5.get("verdict") == results.PASS and any("Ổn định: 2 lần" in n for n in r5.get("notes", [])), str(r5.get("notes")))
+        code, out = run(["--case-id", "feature/tc-007", "--repeat", "2", "--fail-if-any"])
+        r7 = latest_results(cfg).get("tc-007", {})
+        check("re-test of an intermittent bug (--fail-if-any): one failing run out of 2 makes the case Không đạt",
+              r7.get("verdict") == results.FAIL and any("1/2 lần" in n for n in r7.get("notes", [])), f"{r7.get('verdict')}: {r7.get('notes')}")
+        code, out = run(["--case-id", "feature/tc-005", "--repeat", "2", "--fail-if-any"])
+        r5 = latest_results(cfg).get("tc-005", {})
+        check("--fail-if-any keeps a case that passes every time as Đạt", r5.get("verdict") == results.PASS, str(r5.get("verdict")))
+        code, out = run(["--case-id", "feature/tc-005", "--fail-if-any"])
+        check("--fail-if-any without --repeat is refused", code == 2, f"exit {code}")
         code, out = run(["--smoke", "--record-run", "--repeat", "2"])
         check("--record-run together with --repeat is refused", code == results.EXIT_CONFIG, f"exit {code}")
 

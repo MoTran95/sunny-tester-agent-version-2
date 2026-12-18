@@ -8,6 +8,7 @@
 |---|---|
 | Dự án | ecommerce-lite |
 | Build | Không có số bản ở chân trang |
+| Sprint / Release | (chưa ghi) |
 | Môi trường | https://staging-ecommerce-lite.vercel.app |
 | Thời gian test | 2026-11-20 11:49:41 đến 2026-12-17 21:27:29 |
 | Người viết báo cáo | Mo Tran |
