@@ -103,10 +103,21 @@ else:
 print("4. Tài khoản test (.env) của dự án hiện tại")
 env_path, example_path = os.path.join(ROOT, ".env"), os.path.join(ROOT, ".env.example")
 prefix = slug.upper().replace("-", "_") + "_" if slug else None
+_cfg = os.path.join(ROOT, "testing", slug, "auto-config.json") if slug else ""
+if _cfg and os.path.exists(_cfg):   # cùng cách tìm tiền tố với nhap-tai-khoan.py (trước 2026-12-18 chỉ đoán từ tên dự án)
+    try:
+        _p = json.load(io.open(_cfg, encoding="utf-8")).get("env_prefix", "")
+        if _p and "<" not in _p:
+            prefix = _p.rstrip("_") + "_"
+    except ValueError:
+        pass
+# Sunny chốt 2026-12-18: không đưa lệnh terminal thô; AI cho người dùng chọn gõ mật khẩu vào chat (dễ nhất) hoặc gõ ẩn ở terminal
+ACCOUNT_HINT = ("nhờ AI thêm tài khoản test; AI cho bạn chọn gõ mật khẩu thẳng vào chat (dễ nhất) hoặc gõ ẩn ở terminal. "
+                "Dán câu này cho AI: \"Thêm tài khoản test cho dự án, cho mình chọn cách nhập mật khẩu.\"")
 if not prefix:
     warn("bỏ qua vì chưa chọn dự án", "chọn dự án trước")
 elif not os.path.exists(env_path):
-    warn(".env chưa có (chỉ cần khi chạy test tự động)", "nhờ Claude tạo (hỏi tài khoản rồi chạy scripts/nhap-tai-khoan.py; mật khẩu gõ ẩn ở terminal)")
+    warn(".env chưa có (chỉ cần khi chạy test tự động)", ACCOUNT_HINT)
 else:
     env = read_env(env_path)
     example = {k: v for k, v in (read_env(example_path) if os.path.exists(example_path) else {}).items() if k.startswith(prefix)}
@@ -114,11 +125,11 @@ else:
     missing_keys = [k for k in example if k not in env]
     empty = [k for k in present if not env[k]]
     if not present:
-        warn(f".env chưa có khóa nào bắt đầu bằng {prefix}", "python -X utf8 scripts/nhap-tai-khoan.py --ma <MÃ> --user <tên> --go-mat-khau")
+        warn(f".env chưa có khóa nào bắt đầu bằng {prefix}", ACCOUNT_HINT)
     if missing_keys:
         miss(".env thiếu khóa: " + ", ".join(missing_keys), "thêm theo .env.example")
     if empty:
-        warn(".env còn trống: " + ", ".join(empty), "python -X utf8 scripts/nhap-tai-khoan.py --ma <MÃ> --go-mat-khau")
+        warn(".env còn trống: " + ", ".join(empty), ACCOUNT_HINT)
     if present and not missing_keys and not empty:
         ok(f".env có {len(present)} khóa {prefix}… (không in giá trị)")
 
