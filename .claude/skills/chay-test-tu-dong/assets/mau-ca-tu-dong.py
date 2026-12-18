@@ -9,7 +9,7 @@ CASE_INFO = {
     "code": "TC-xxx",
     "title": "<tình huống>",
     "accounts": ["<MÃ_TÀI_KHOẢN>"],          # tài khoản dùng phiên đã lưu; [] nếu ca chưa đăng nhập
-    "draft": True,   # script mới: bỏ dòng này sau khi chạy thử và xem ảnh thấy đúng (còn dòng này thì kết quả có lưu ý)
+    "draft": True,   # script mới: bỏ dòng này sau khi chạy --repeat 2 ra cùng kết quả hai lần và xem ảnh thấy đúng
     # "invalidates_sessions": ["<MÃ_TÀI_KHOẢN>"],   # ca làm mất phiên máy chủ (đăng xuất) → runner xóa file phiên đó
     # "ready_account": "<MÃ_TÀI_KHOẢN>", "wrong_attempts": 1,   # ca có cố ý nhập sai: tối đa bao nhiêu lần (trần do dự án khai trong auto-config.json, cộng dồn)
 }
@@ -30,3 +30,5 @@ def run(ctx):
                     error_note="Lỗi ở bước 5 (nhìn thanh điều hướng): hiện chữ DEFAULT, đáng ra không có.")
     # Điều kiện trước chưa đúng (dữ liệu, trạng thái): ctx.precondition("<mô tả>", điều_kiện) → ca ra Không kết luận, không phải Không đạt.
     # Dữ liệu test của dự án: ctx.test_data("khóa") đọc từ testing/<dự-án>/auto-data.json.
+    # Ca tạo dữ liệu mới (đã được phép): ctx.unique_value("khach"), ctx.unique_email("dangky"); không gõ cứng tên, email.
+    # Ô/nút không có tên đọc được: gọi bằng mã test dev gắn, ví dụ ctx.click("save-btn") (xem explore_page.py, mục Mã test).

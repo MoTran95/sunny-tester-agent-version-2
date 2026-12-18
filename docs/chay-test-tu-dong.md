@@ -52,6 +52,8 @@ python -X utf8 scripts/run_tests.py --feature dang-nhap
 
 Thêm `--project <slug>` nếu không muốn dùng dự án trong `.du-an-hien-tai`. Thêm `--headed` để xem cửa sổ trình duyệt khi gỡ lỗi.
 
+Script mới (còn `"draft": True`): chạy `--repeat 2` để chắc script ổn định. Hai lần cùng kết quả thì ca ghi "Ổn định"; khác nhau thì ca ra Không kết luận kèm kết quả từng lần. `--repeat` không dùng chung với `--record-run`.
+
 ## Bảng kết quả smoke và trang web
 
 Chạy cả bộ smoke và ghi luôn thành một lượt. Lượt nào cũng phải có file kết luận và rủi ro (`--conclusion-file`); chưa có thì lệnh chỉ chạy, in ra lệnh `build_report.py add-run` để ghi lượt sau khi viết kết luận (số bản lấy ở chân trang, đổi `version` trong `auto-data.json` khi build mới):
@@ -258,4 +260,5 @@ Hệ thống đăng nhập khác kiểu (đăng nhập qua trang ngoài, mã xá
 
 ## Ảnh kiểm tra xanh/đỏ và video
 - Khai `mark_text="chữ trên trang"` ở `ctx.check_main/check_minor` thì ảnh `-kiem.png` có khung **xanh** quanh chữ khi ý đạt, khung **đỏ** khi ý sai (ảnh `-loi.png` chỉ có khung đỏ, dùng cho bug).
+- Trace từng bước (ảnh, cây trang, mạng của mỗi thao tác) ghi mọi ca, chỉ giữ ca Không đạt, Đạt kèm ý phụ sai, Không kết luận (thư mục `evidence/<dự-án>/chay-test/trace/`, không vào git). Mở: `python -m playwright show-trace <tệp .zip>` (hướng dẫn chính thức: https://playwright.dev/python/docs/trace-viewer-intro). Ca có gõ mật khẩu thật không giữ trace. Tắt: `--no-trace`.
 - Video quay mọi ca, chỉ giữ ca Không đạt (thư mục `evidence/<dự-án>/chay-test/video/`). Cần cài một lần: `python -m playwright install ffmpeg`. Tắt: `run_tests.py ... --no-video`.

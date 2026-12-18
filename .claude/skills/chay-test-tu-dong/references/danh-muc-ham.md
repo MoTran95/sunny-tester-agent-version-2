@@ -25,6 +25,9 @@ Sinh tự động bởi `python -X utf8 scripts/danh-muc-ham.py` từ docstring 
 | Nút đổi chữ hay bị vô hiệu trong lúc xử lý, bấm nhiều lần nhanh | `watch_button` + `check_seen`, `click(..., count=3)` |
 | Tải lại trang, nút Back, đọc địa chỉ | `reload`, `go_back`, `current_url` |
 | Tab mới, iframe, tải tệp, rê chuột, khổ điện thoại | `expect_popup`, `new_tab`, `frame`, `expect_download`, `hover`, `set_viewport` |
+| Kéo thả (thẻ sang cột khác, sắp lại thứ tự, vùng thả) | `drag`, rồi kiểm điều CÓ hiện ở chỗ mới |
+| Ô/nút không có tên đọc được (chỉ có biểu tượng) | gọi bằng mã test dev gắn: `click("save-btn")`, `fill("note-box", …)`; mã có trên trang: `explore_page.py`, mục Mã test |
+| Ca tạo dữ liệu mới (đăng ký, tạo đơn), đã được cho phép | `unique_value`, `unique_email` (không gõ cứng tên, email) |
 | Trang gọi API nào, mã gì | `watch_api`, `expect_api`, `check_status` |
 | Gọi API trực tiếp: đã đăng nhập / chưa đăng nhập / token | `api_get` …, `anonymous=True`, `set_api_headers` |
 | Kiểm nội dung, hợp đồng (kiểu dữ liệu), header, phân trang API | `check_json`, `check_types`, `check_header`, `api_get_all` |
@@ -32,6 +35,10 @@ Sinh tự động bởi `python -X utf8 scripts/danh-muc-ham.py` từ docstring 
 ## Trang theo tài khoản (`context.py`)
 - `ctx.sign_in(account, page_key='')`: Điền form đăng nhập bằng tài khoản test trong `.env` rồi bấm ĐÚNG MỘT LẦN, trên trang chưa đăng nhập `page_key` (mặc định trang ẩn danh của ca). Trang phải đang hiện form. Không thành công → không kết luận ca (điều kiện trước sai). Script ca không thấy mật khẩu. Đăng nhập đúng đưa bộ đếm sai về 0; đăng nhập sai chỉ xảy ra khi `.env` sai.
 - `ctx.submit_login(username, password='', *, expect_success, password_of=None, variant='as_is', via='button', page_key='')`: Gửi form đăng nhập ĐÚNG MỘT LẦN trên trang `page_key` (đang hiện form) và trả mã máy chủ trả về (None nếu không có yêu cầu nào). - `username`: chữ gõ vào ô tên đăng nhập, đúng nguyên văn (có thể để trống, có khoảng trắng, chữ thường…). - Mật khẩu: `password` là chữ giả gõ nguyên văn; hoặc `password_of="NV01"` lấy mật khẩu đúng trong `.env` (script không thấy) kèm `variant`: "as_is" | "swap_letter_case" (đổi hoa/thường một chữ cái) | "trailing_space" (thêm một dấu cách cuối). - `via`: "button" | "enter_in_id" | "enter_in_password". - `expect_success=False`: lần cố ý nhập sai. Thư viện từ chối (không kết luận ca) khi vượt trần liên tiếp của bộ đếm, đang bị chặn, hoặc vượt `wrong_attempts` khai trong CASE_INFO. - Làm như tester: đợi trang sẵn sàng, gõ, bấm một lần; không gõ lại, không chặn hay sửa yêu cầu của trang. Điều thấy được (trang xóa/đổi chữ đã gõ, thông báo trang hiện, trang gửi nhiều lần) ghi vào lưu ý của ca. Trang đã gửi mà chưa thấy trả lời: Không kết luận, không đoán mã trả về. Mật khẩu không bao giờ được in ra.
+
+## Dữ liệu ca tạo ra (`context.py`)
+- `ctx.unique_value(prefix='auto')`: Giá trị mới mỗi lần chạy, nhìn vào biết ca nào tạo: `<prefix>_<mã ca>_<ngày giờ>_<4 ký tự ngẫu nhiên>`. Dùng cho tên, mã của dữ liệu ca tạo ra (đăng ký, tạo đơn), chỉ khi người dùng đã cho phép tạo dữ liệu thật. Giá trị được ghi vào lưu ý của ca để người test tìm và dọn sau. Ví dụ: `ten = ctx.unique_value("khach")` → `khach_tc005_20261218143005_a1b2`
+- `ctx.unique_email(prefix='auto', domain=None)`: Email mới mỗi lần chạy, nhìn vào biết ca nào tạo. Tên miền: `domain`, hoặc `email_domain` trong auto-data.json, mặc định `example.com` (tên miền dành riêng cho ví dụ, không gửi tới ai thật). Ví dụ: `ctx.fill("Email", ctx.unique_email("dangky"))` → `dangky.tc005.20261218143005.a1b2@example.com`
 
 ## Thao tác (`context.py`)
 - `ctx.goto(path='/', account=None)`: Mở địa chỉ `path` tính từ địa chỉ gốc của dự án. Ví dụ: `ctx.goto("/")`
@@ -60,6 +67,7 @@ Sinh tự động bởi `python -X utf8 scripts/danh-muc-ham.py` từ docstring 
 
 ## Thao tác (`web.py`)
 - `ctx.click(name, *, exact=False, count=1, seconds=10, account=None)`: Bấm nút/liên kết/tab/mục menu theo tên; không có thì bấm phần tử có chữ đó. `count`: số lần bấm liên tiếp rất nhanh như người nhấp đúp/nhấp ba (chỉ đợi trang trước lần bấm đầu). Ví dụ: `ctx.click("Thêm vào giỏ")`, `ctx.click("Sign in", count=3)`
+- `ctx.drag(source, target, *, seconds=10, account=None)`: Giữ chuột kéo phần tử `source` thả vào `target`, như người dùng (thẻ sang cột khác, mục lên đầu danh sách, vào vùng thả). Tìm cả hai theo tên nút, chữ hiện trên trang, hoặc mã test dev gắn (data-testid). Kéo xong kiểm điều CÓ hiện (chữ ở cột mới, thứ tự mới), không kiểm chỗ cũ đã trống. Ví dụ: `ctx.drag("Việc A", "Cột Xong")` rồi `ctx.check_text("Việc A: Xong", "Bước 3")`
 - `ctx.hover(name, *, seconds=10, account=None)`: Đưa chuột lên nút/phần tử có tên `name` (hiện chú thích, menu khi rê chuột). Ví dụ: `ctx.hover("Gợi ý")` rồi `ctx.check_text("Giá đã gồm thuế", "Bước 3")`
 - `ctx.fill(label, value, *, exact=False, seconds=10, account=None)`: Xóa ô rồi gõ từng phím `value` vào ô có nhãn `label`, như người dùng (ô ngày/giờ/màu thì điền thẳng). Ví dụ: `ctx.fill("Email", "khach@vi-du.test")`
 - `ctx.type_text(label, text, *, delay_ms=30, seconds=10, account=None)`: Gõ từng phím vào ô (khi trang chỉ nhận chữ gõ thật: ô gợi ý, ô có định dạng). Ví dụ: `ctx.type_text("Tìm kiếm", "áo")`

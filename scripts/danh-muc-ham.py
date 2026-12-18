@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT / "scripts" / "test_automation"
 OUT = ROOT / ".claude" / "skills" / "chay-test-tu-dong" / "references" / "danh-muc-ham.md"
 SOURCES = [("context.py", "Context"), ("web.py", "WebActions"), ("api.py", "ApiActions")]
-SKIP = {"line", "finalize_videos", "capture_error_screenshots", "verify_account_ready", "page_for", "page"}
+SKIP = {"line", "finalize_videos", "finalize_traces", "capture_error_screenshots", "verify_account_ready", "page_for", "page"}
 GROUP = re.compile(r"^\s*#\s*(?:==|---)\s*(.+?)\s*(?:==|---)\s*$")
 
 HEAD = """# Danh mục hàm `ctx` (cho AI viết script ca)
@@ -43,6 +43,9 @@ Sinh tự động bởi `python -X utf8 scripts/danh-muc-ham.py` từ docstring 
 | Hộp thoại trong trang / của trình duyệt | `dialog`, `close_dialog` / `handle_dialogs` |
 | Thông báo, toast chớp nhanh | `read_messages` / `watch_messages`; `check_text(..., brief=True)`; chữ chỉ hiện chốc lát (\"Đang tải…\", kể cả lúc tải lại trang): `watch_texts` + `check_seen` |\n| Nút đổi chữ hay bị vô hiệu trong lúc xử lý, bấm nhiều lần nhanh | `watch_button` + `check_seen`, `click(..., count=3)` |\n| Tải lại trang, nút Back, đọc địa chỉ | `reload`, `go_back`, `current_url` |
 | Tab mới, iframe, tải tệp, rê chuột, khổ điện thoại | `expect_popup`, `new_tab`, `frame`, `expect_download`, `hover`, `set_viewport` |
+| Kéo thả (thẻ sang cột khác, sắp lại thứ tự, vùng thả) | `drag`, rồi kiểm điều CÓ hiện ở chỗ mới |
+| Ô/nút không có tên đọc được (chỉ có biểu tượng) | gọi bằng mã test dev gắn: `click(\"save-btn\")`, `fill(\"note-box\", …)`; mã có trên trang: `explore_page.py`, mục Mã test |
+| Ca tạo dữ liệu mới (đăng ký, tạo đơn), đã được cho phép | `unique_value`, `unique_email` (không gõ cứng tên, email) |
 | Trang gọi API nào, mã gì | `watch_api`, `expect_api`, `check_status` |
 | Gọi API trực tiếp: đã đăng nhập / chưa đăng nhập / token | `api_get` …, `anonymous=True`, `set_api_headers` |
 | Kiểm nội dung, hợp đồng (kiểu dữ liệu), header, phân trang API | `check_json`, `check_types`, `check_header`, `api_get_all` |

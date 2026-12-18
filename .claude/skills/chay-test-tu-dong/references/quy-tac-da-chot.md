@@ -22,6 +22,8 @@ Mỗi dòng là điều người dùng đã xác nhận hoặc bài học đã t
 
 ## 4. Bằng chứng
 - `check_main/check_minor(..., mark_text="chữ", error_note="Lỗi ở bước N (…): thấy <gì>, đáng ra <gì>.")`: ý sai → ảnh `-loi.png` (chỉ khung đỏ, dùng cho bug); có ý đạt khai `mark_text` → ảnh `-kiem.png` (khung xanh đạt, đỏ sai) hiện ở cột Evidence.
+- **Trace** (người dùng chốt 2026-12-18): ghi mọi ca, chỉ giữ ca Không đạt, Đạt kèm ý phụ sai, Không kết luận (`evidence/<dự-án>/chay-test/trace/`, không vào git vì có cookie phiên và nội dung trang). Ca có gõ mật khẩu thật (`sign_in`, `password_of`) **không giữ trace**: trace ghi lại nguyên chữ đã gõ (đã thử 2026-12-18). Tắt: `--no-trace`.
+- **Bỏ `draft` chỉ sau `--repeat 2`** (người dùng chốt 2026-12-18): hai lần chạy liền cùng kết quả; khác nhau thì ca ra Không kết luận kèm kết quả từng lần, không tin lần nào.
 - Video quay mọi ca, **chỉ giữ ca Không đạt / Đạt kèm ý phụ sai** (`evidence/<dự-án>/chay-test/video/`, không vào git; video của ca có bug được chép sang `evidence/<dự-án>/bug/BUG-nnn/` bằng `tao-bug-report/scripts/luu-bang-chung.py`, có vào git). Cần ffmpeg của Playwright (`python -m playwright install ffmpeg`, xin phép); chưa có thì chạy tiếp không quay.
 - Ảnh khoanh tay cho vùng nhiều dòng: `scripts/mark_error.py <ảnh> --box x1,y1,x2,y2`.
 

@@ -32,6 +32,9 @@ Mỗi ca `Không kết luận` có dòng `Chẩn đoán [mã]` (sinh bởi `scri
 | `script_bug` | Lỗi lập trình trong script (NameError, AttributeError…) | Đọc dòng lỗi trong log, sửa, chạy lại, cho xem ảnh | Hỏi |
 | `unknown` | Lỗi chưa có trong bảng | Không đoán: gửi người dùng dòng lỗi, ảnh, log bằng lời thường. Playwright vừa đổi bản thì chạy bài tự kiểm | Hỏi |
 
+## Kết quả không ổn định (chạy `--repeat N`)
+Lý do ca ghi "Kết quả không ổn định qua N lần chạy liền": script hoặc trang chập chờn. AI tự xem ảnh của lần lệch (không mở trace), tìm chỗ khác nhau: chờ chưa đủ (đổi sang hàm chờ điều kiện như `wait_text_gone`, `wait_settled`), dữ liệu dùng chung bị ca khác đổi (dùng `ctx.unique_value`), trang tự đổi theo lần tải. Sửa script thì hỏi trước như mục 6. Trang thật sự lúc đúng lúc sai sau khi script đã ổn: báo người dùng, đó có thể là bug.
+
 ## Lỗi trước khi chạy ca
 - **Dòng "LƯU Ý: Playwright X chưa qua bài tự kiểm"**: chạy `python -X utf8 scripts/selftest/run_selftest.py`. `ALL OK` thì dùng tiếp (bài tự kiểm tự ghi bản đã kiểm vào `.playwright-da-kiem`); có FAIL thì báo người dùng trước khi tin kết quả.
 - **Mã thoát 3 (phiên)**: như `session_expired` cho các tài khoản được liệt kê.
