@@ -34,8 +34,8 @@ SETUP_PROMPT = ("Cài máy cho bộ kit giúp mình: làm đúng mục \"Việc 
 class Item:
     """One requirement. status: ok | missing | warn. A 'missing' item blocks the skill; 'warn' does not."""
 
-    def __init__(self, status, name, detail="", why="", prompt=""):
-        self.status, self.name, self.detail, self.why, self.prompt = status, name, detail, why, prompt
+    def __init__(self, status, name, detail="", why="", prompt="", how=""):
+        self.status, self.name, self.detail, self.why, self.prompt, self.how = status, name, detail, why, prompt, how
 
 
 def _run(args, timeout=30):
@@ -247,9 +247,23 @@ def check_hook():
     return Item("ok", f"Bộ kiểm tự động ({app})", "có Python để chạy, chưa thấy dấu hiệu hook bị bỏ qua")
 
 
+def _env_prefix(slug):
+    """Tiền tố khóa .env của dự án: env_prefix trong testing/<slug>/auto-config.json, không có thì từ tên dự án
+    (cùng cách với scripts/nhap-tai-khoan.py; trước 2026-12-18 chỉ đoán từ tên nên báo thiếu tài khoản dù đã lưu)."""
+    cfg = ROOT / "testing" / slug / "auto-config.json"
+    if slug and cfg.exists():
+        try:
+            p = json.loads(cfg.read_text(encoding="utf-8")).get("env_prefix", "")
+            if p and "<" not in p:
+                return p.rstrip("_") + "_"
+        except ValueError:
+            pass
+    return slug.upper().replace("-", "_") + "_"
+
+
 def check_test_account():
     slug = _project()
-    prefix = slug.upper().replace("-", "_") + "_"
+    prefix = _env_prefix(slug)
     keys = []
     env = ROOT / ".env"
     if slug and env.exists():
@@ -263,7 +277,122 @@ def check_test_account():
     return Item("missing", "Tài khoản test (.env)", "chưa có",
                 "báo cáo khám phá phải có cả phần sau khi đăng nhập; chưa có tài khoản thì không khám phá",
                 "Thêm tài khoản test cho dự án theo mục \"Tài khoản test\" trong memories/conventions/nhieu-du-an.md "
-                "(hỏi mình tên đăng nhập và mật khẩu, không ghi mật khẩu vào đâu khác ngoài .env), " + RECHECK)
+                "(trang có sẵn tài khoản thử thì đề nghị mình dùng luôn, không thì chỉ hỏi mình tên đăng nhập và mật khẩu; "
+                "ID tài khoản bạn tự đặt, đừng hỏi mình; không ghi mật khẩu vào đâu khác ngoài .env), " + RECHECK)
+
+
+def _files(pattern):
+    slug = _project()
+    return sorted((ROOT).glob(pattern.format(slug=slug))) if slug else []
+
+
+SRS_WHY = ("SRS là tài liệu ghi từng yêu cầu kèm một mã cố định (dạng `<MÃ>-S01-AC01`). Mỗi test case gắn với một mã nên biết "
+           "ca nào kiểm yêu cầu nào; bộ kit lưu lịch sử của từng mã, nên khi requirement đổi, máy chỉ ra đúng các test case "
+           "cần xem lại và gợi ý những ca cần test lại. Chưa có SRS thì AI tạo SRS từ requirement bạn đưa trước, rồi mới làm tiếp")
+REQ_HOW = ("tài liệu yêu cầu của tính năng (Word, PDF, Excel, ticket Jira, đoạn mô tả của BA hay PO); không có tài liệu thì đưa "
+           "địa chỉ trang để AI khám phá và viết SRS từ màn hình thật")
+
+
+def check_srs():
+    f = _files("srs/{slug}/*.md")
+    if f:
+        return Item("ok", "SRS của dự án", f"{len(f)} tệp")
+    return Item("missing", "SRS của dự án (srs/<dự án>/)", "chưa có tệp SRS nào",
+                "test case chỉ viết từ requirement đã có mã. " + SRS_WHY,
+                "Viết test case cho tính năng <tên tính năng>. Requirement ở tệp <đường dẫn tệp> (hoặc mình dán nội dung ngay "
+                "sau câu này). Chưa có SRS thì tạo SRS từ requirement này trước, nói mình biết bạn sẽ làm gì, rồi viết test case.",
+                REQ_HOW)
+
+
+def check_requirement_source():
+    if _files("srs/{slug}/*.md"):
+        return Item("ok", "Requirement để phân tích", "đã có SRS")
+    return Item("warn", "Requirement để phân tích", "dự án chưa có SRS",
+                "phân tích cần một nguồn requirement. " + SRS_WHY,
+                "Requirement của tính năng <tên tính năng> ở tệp <đường dẫn tệp> (hoặc mình dán nội dung ngay sau câu này). "
+                "Tạo SRS từ requirement này rồi phân tích cho mình.", REQ_HOW)
+
+
+def check_test_cases():
+    f = _files("testing/{slug}/*/test-case.md")
+    if f:
+        return Item("ok", "Test case của dự án", f"{len(f)} tính năng có test case")
+    return Item("missing", "Test case của dự án", "chưa có test case nào",
+                "bộ smoke, regression và lượt chạy tự động chỉ chọn và chạy từ test case đã viết, không tự nghĩ ca mới",
+                "Viết test case cho tính năng <tên tính năng> trước (dùng skill tao-checklist-test-case), " + RECHECK,
+                "test case do skill tao-checklist-test-case viết từ SRS; có bộ test case ở ngoài (Excel…) thì gửi tệp đó")
+
+
+def check_scope_docs():
+    if _files("srs/{slug}/*.md") or _files("testing/{slug}/*/test-case.md"):
+        return Item("ok", "Tài liệu để lấy phạm vi", "có SRS hoặc test case")
+    return Item("warn", "Tài liệu để lấy phạm vi", "chưa có SRS hay test case",
+                "test plan lấy phạm vi và danh sách tính năng từ SRS, test case; chưa có thì phần đó để trống chờ bạn điền",
+                "Phạm vi test của dự án gồm các tính năng: <liệt kê tên tính năng>. Lập test plan với phạm vi này.")
+
+
+def check_auto_config():
+    slug = _project()
+    if slug and (ROOT / "testing" / slug / "auto-config.json").exists():
+        return Item("ok", "Cấu hình chạy tự động (auto-config.json)")
+    return Item("missing", "Cấu hình chạy tự động (auto-config.json)", f"testing/{slug or '<dự án>'}/auto-config.json chưa có",
+                "script chạy test đọc địa chỉ trang, giới hạn nhập sai và cách đăng nhập từ tệp này",
+                "Tạo testing/<dự án>/auto-config.json theo docs/chay-test-tu-dong.md (mục Thêm dự án mới), "
+                "địa chỉ trang là <địa chỉ môi trường thử>, " + RECHECK,
+                "AI tạo tệp này; bạn chỉ cần đưa địa chỉ môi trường thử và số lần nhập sai mà hệ thống cho phép (hỏi BA nếu chưa biết)")
+
+
+def check_bugs():
+    f = _files("testing/{slug}/*/bug/BUG-*.md")
+    if f:
+        return Item("ok", "Bug đã ghi trong bộ kit", f"{len(f)} bug")
+    return Item("warn", "Bug đã ghi trong bộ kit", "chưa có bug nào trong testing/<dự án>/",
+                "re-test là chạy lại đúng các bước của bug đã sửa; bug ở công cụ khác (Jira…) thì cần nội dung bug",
+                "Bug cần re-test là: <dán nội dung bug hoặc mã bug>, đã sửa ở build <số build>. Lập kế hoạch re-test cho bug này.")
+
+
+def check_runs():
+    f = _files("testing/{slug}/run-results/*.json")
+    if f:
+        return Item("ok", "Lượt chạy test đã ghi", f"{len(f)} tệp kết quả")
+    return Item("missing", "Lượt chạy test đã ghi", "chưa có lượt chạy nào (testing/<dự án>/run-results/)",
+                "báo cáo tổng kết chỉ lấy số liệu từ lượt chạy thật, không bịa số",
+                "Chạy bộ smoke (hoặc test case của tính năng <tên tính năng>) trên build <số build> và ghi lượt chạy, " + RECHECK,
+                "lượt chạy do skill chay-test-tu-dong ghi; số build hỏi Dev hoặc xem ở chân trang, trang giới thiệu của hệ thống")
+
+
+def for_run(fn, why, how=""):
+    """Cùng bước kiểm, nhưng nói lý do theo việc chạy test tự động (lời gốc viết cho khám phá)."""
+    def w():
+        it = fn()
+        if it.status != "ok":
+            it.why = why
+            it.how = how or it.how
+        return it
+    w.__name__ = fn.__name__
+    return w
+
+
+RUN_URL = for_run(check_project_url, "script chạy test mở trang này rồi làm theo từng bước của test case",
+                  "địa chỉ môi trường test (staging, dev, test) do Dev hoặc BA cung cấp; không dùng trang thật đang có khách dùng")
+RUN_PLAYWRIGHT = for_run(check_playwright, "Playwright là công cụ thay người mở trang, bấm, gõ và chụp ảnh từng bước; "
+                         "không có nó thì không chạy test tự động được", "AI cài giúp theo docs/cai-dat-may-moi.md, chỉ cần bạn đồng ý")
+RUN_BROWSER = for_run(check_browser, "Playwright cần một trình duyệt để mở trang: Google Chrome, hoặc Chromium tải kèm Playwright",
+                      "cài Google Chrome từ trang chính thức, hoặc nhờ AI tải Chromium của Playwright")
+RUN_ACCOUNT = for_run(check_test_account, "đa số test case cần đăng nhập; script đọc tài khoản từ .env (tệp chỉ nằm trên máy bạn, "
+                      "không lên git) để mật khẩu không bị ghi vào test case hay script",
+                      "tài khoản test của môi trường thử do Dev, BA hoặc trưởng nhóm cấp; trang có in sẵn tài khoản thử thì AI đề nghị dùng")
+
+
+def as_warn(fn):
+    """Cùng bước kiểm nhưng không chặn skill (skill vẫn làm được phần không cần thứ này)."""
+    def w():
+        it = fn()
+        if it.status == "missing":
+            it.status = "warn"
+        return it
+    w.__name__ = fn.__name__
+    return w
 
 
 COMMON = [check_python, check_git_clone, check_kit_up_to_date, check_project, check_tester_name, check_hook]
@@ -275,9 +404,22 @@ SKILLS = {
     # khám phá tính năng mới: cùng đồ nghề, vì skill này khám phá rồi gọi feature-exploration-report dựng báo cáo
     "srs-from-website": ("Khám phá tính năng, viết SRS",
                          [check_project_url, check_playwright, check_browser, check_pillow, check_test_account]),
-    # chỉ đọc SRS / tài liệu và ghi tệp: không cần trình duyệt hay tài khoản (Sunny duyệt tiêu chí 2026-12-17)
-    "phan-tich-requirement": ("Phân tích requirement", []),
-    "tao-checklist-test-case": ("Viết checklist và test case", []),   # đọc SRS, ghi tệp; không cần trình duyệt hay tài khoản
+    # chỉ đọc SRS / tài liệu và ghi tệp: không cần trình duyệt hay tài khoản (Sunny duyệt tiêu chí 2026-12-17).
+    # Chưa có SRS chỉ là LƯU Ý: skill tự tạo SRS từ tài liệu người dùng đưa.
+    "phan-tich-requirement": ("Phân tích requirement", [check_requirement_source]),
+    "tao-checklist-test-case": ("Viết checklist và test case", [check_srs]),
+    # 7 skill dưới khai báo 2026-12-18 (trước đó chạy mà không kiểm gì)
+    "tao-test-plan": ("Lập test plan", [check_scope_docs]),
+    "tao-smoke-test": ("Chọn bộ smoke test", [check_test_cases]),
+    "de-xuat-regression": ("Đề xuất bộ regression", [check_test_cases]),
+    "chay-test-tu-dong": ("Chạy test tự động",
+                          [RUN_URL, check_auto_config, RUN_PLAYWRIGHT, RUN_BROWSER, RUN_ACCOUNT, check_test_cases]),
+    # đầu vào là ghi chú lỗi hoặc ca Không đạt: thiếu bước/môi trường thì skill hỏi (tối đa 3 câu); máy không cần gì riêng
+    "tao-bug-report": ("Viết bug report", []),
+    # lập kế hoạch làm được cả khi chưa chạy: thiếu đồ chạy test chỉ là LƯU Ý
+    "lap-ke-hoach-retest": ("Lập kế hoạch và chạy re-test",
+                            [check_bugs, as_warn(RUN_PLAYWRIGHT), as_warn(RUN_ACCOUNT)]),
+    "tao-test-summary-report": ("Báo cáo tổng kết test", [check_runs]),
 }
 
 
@@ -302,6 +444,8 @@ def report(skill, items):
         if it.status != "ok":
             if it.why:
                 print(f"           Vì sao cần: {it.why}")
+            if it.how:
+                print(f"           Lấy ở đâu: {it.how}")
             if it.prompt:
                 print(f"           Dán câu này cho AI: \"{it.prompt.format(skill=skill)}\"")
     missing = [it for it in items if it.status == "missing"]

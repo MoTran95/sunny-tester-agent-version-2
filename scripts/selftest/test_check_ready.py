@@ -135,8 +135,8 @@ def main():
         code, out = run(make_repo(tmp, "shop", "Tester A", "https://staging.example.test/", settings={}))
         check("no hook is THIẾU", line_of(out, "THIẾU", "Bộ kiểm tự động") != "", out)
 
-        print("7. Skill without a requirement list")
-        code, out = run(make_repo(tmp, "shop", "Tester A", "https://staging.example.test/"), "tao-bug-report")
+        print("7. Skill without a requirement list (made-up name: all 11 real skills are declared since 2026-12-18)")
+        code, out = run(make_repo(tmp, "shop", "Tester A", "https://staging.example.test/"), "skill-not-declared")
         check("never reports ready (exit 2 or 1)", code in (1, 2), f"exit {code}")
         check("says the list is not declared yet", "chưa có danh sách yêu cầu riêng" in out, out)
 
