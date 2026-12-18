@@ -14,6 +14,10 @@ import re
 from . import ngon_ngu
 
 REGEX = [
+    # bảng đối chiếu test plan trong báo cáo tổng kết (thêm 18/12)
+    (r"(\d+(?:,\d)?%|—) \((\d+)/(\d+) ca đã có kết luận\)", r"\1 (\2/\3 cases with a verdict)"),
+    (r"(\d+)/(\d+) test case đã có kết luận", r"\1/\2 test cases with a verdict"),
+    (r"lượt chạy cuối ngày (\d{4}-\d{2}-\d{2})", r"last run on \1"),
     # bộ smoke/regression: tiêu đề trang kết quả, thẻ điều hướng, trang tổng (thêm 15/12 khi chạy demo bản tiếng Anh)
     (r"Regression Tầng (\d+)", r"Regression Tier \1"), (r"regression tầng (\d+)", r"regression tier \1"), (r"Tầng (\d+)", r"Tier \1"),
     (r"Kết quả chạy (smoke test|regression tier \d+)", r"Run results: \1"),

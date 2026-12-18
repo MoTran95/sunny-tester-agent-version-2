@@ -50,6 +50,11 @@ def scope_keys(bug_text):
     return keys
 
 
+def single_place(bug_text):
+    """Bug một chỗ (khuôn ghi "Không có: chỉ một chỗ.", bản Anh "None: only one place."): phạm vi chính là chỗ của bug."""
+    return any(re.search(r"chỉ một chỗ|only one place", line, re.I) for line in section(bug_text, "Phạm vi ảnh hưởng"))
+
+
 def split_row(line):
     cells = [c.strip() for c in line.strip().strip("|").split("|")]
     return cells
@@ -102,7 +107,7 @@ def main():
         elif len(data) != 1:
             problems.append("mỗi file kế hoạch một bug: bảng cần đúng một dòng bug")
 
-    if not scope_keys(bug_text):
+    if not scope_keys(bug_text) and not single_place(bug_text):
         problems.append("bug không có mục 'Phạm vi ảnh hưởng' (hoặc không có gạch đầu dòng): hỏi người dùng phạm vi, không tự đoán")
     if not re.search(r"Build có bản sửa:|Build with the fix:", plan_text):
         problems.append("thiếu dòng 'Build có bản sửa:' (nếu chưa có thì ghi [chưa có số build])")

@@ -323,7 +323,8 @@ def plan_check(cfg, model):
     m = re.search(r"(\d+(?:[.,]\d+)?)\s*%", want)
     rate = 100 * (t["pass"] + t["pass_issue"]) / ran if ran else None
     verdict = ("Đạt" if rate >= float(m.group(1).replace(",", ".")) else "Chưa đạt") if m and rate is not None else PLAN_JUDGE
-    rows.append(("Tỉ lệ test case Đạt tối thiểu", want or PLAN_EMPTY, f"{_percent(t['pass'] + t['pass_issue'], ran)} của {ran} ca đã có kết luận", verdict))
+    shown = (f"{rate:.1f}".replace(".", ",").removesuffix(",0") + "%") if rate is not None else "—"   # 94,7% chứ không làm tròn thành 95%
+    rows.append(("Tỉ lệ test case Đạt tối thiểu", want or PLAN_EMPTY, f"{shown} ({t['pass'] + t['pass_issue']}/{ran} ca đã có kết luận)", verdict))
     for key, label, names in (("bug_nghiem_trong", "Bug mức Nghiêm trọng còn mở tối đa", ("Nghiêm trọng", "Critical")),
                               ("bug_lon", "Bug mức Lớn còn mở tối đa", ("Lớn", "Nặng", "Major"))):
         want = info.get(key, "")
