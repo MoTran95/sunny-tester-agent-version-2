@@ -17,6 +17,7 @@
 | `scripts/kiem-tra-bo-nho.py` | Kiểm memory: mọi file có trong bản đồ, link không gãy, in cỡ |
 | `scripts/lay-nguon.py` | Lấy requirement từ Jira (Cloud: email + API token; Data Center: PAT, chưa thử thật), issue/wiki GitLab (`read_api`), khung Figma (`file_content:read`, 2 lần gọi API) thành bản lưu nguồn `evidence/<dự-án>/tai-lieu/<nguồn>-<mã>/<ngày-giờ>/` (chỉ đọc; không đổi thì không ghi bản mới; đổi thì `thay-doi.md`); token ở `.env`, không theo token khi chuyển hướng sang máy khác; chỉ thư viện chuẩn; thử: `scripts/selftest/test_lay_nguon.py` (máy chủ giả) |
 | `scripts/tach-excel.py` | Tách ảnh, text box, hình flow + mũi tên nối hình, ghi chú ô từ `.xlsx` requirement (phần MarkItDown bỏ sót); chỉ thư viện chuẩn; thử: `scripts/selftest/test_tach_excel.py` (file mẫu thật LibreOffice vẽ: `scripts/selftest/mau/`) |
+| `scripts/repair-kit.py` | Tự sửa bộ kiểm trên máy người dùng (bản nháp `.kit-repair/`, sổ duyệt `.kit-repairs.json`, không commit) và cập nhật bộ kit; cách làm: `conventions/kit-repair.md` |
 | `scripts/tao-du-an.py` | Tạo thư mục dự án mới |
 | `scripts/truy-vet.py` | Truy vết requirement ↔ TC (`kiem`/`chot`); cần `testing/<dự-án>/<tính-năng>/truy-vet-cau-hinh.json` |
 | `scripts/truy-vet-smoke.py` | Truy vết `testing/<dự-án>/smoke-test.md` ↔ TC gốc + requirement (`kiem`/`chot`); dùng hàm của `truy-vet.py` |

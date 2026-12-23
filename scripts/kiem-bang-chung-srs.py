@@ -1071,11 +1071,27 @@ def _git(*a):
 _TV = {}
 
 
+# Phần khóa: không nhận bản sửa riêng, chỉ đổi qua cập nhật bộ kit (cùng danh sách LOCKED của scripts/repair-kit.py).
+KHONG_NHAN_BAN_SUA = {"scripts/hook-kiem.py", "scripts/hook-kiem.sh", "scripts/repair-kit.py", ".claude/settings.json",
+                      ".agents/hooks.json", ".githooks/pre-commit"}
+
+
+def approved_repairs():
+    """Các tệp đang đúng y nội dung người dùng đã duyệt trên máy này (.kit-repairs.json do scripts/repair-kit.py ghi).
+    Tự đọc sổ, không chạy repair-kit.py: script đó bị sửa thì không được tự nói mình ổn."""
+    try:
+        so = json.loads((ROOT / ".kit-repairs.json").read_text(encoding="utf-8"))["repairs"]
+        return {t for r in so.values() for t, h in r["files"].items() if t not in KHONG_NHAN_BAN_SUA and (ROOT / t).exists()
+                and hashlib.sha256((ROOT / t).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == h}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return set()
+
+
 def danh_sach_bo_kiem(goc=None):
     """Mọi tệp làm nên bộ kiểm: học viên và AI không được sửa (hook chặn; bản khác GitHub → lỗi)."""
     goc = Path(goc or ROOT)
     tep = set(BO_KIEM) | {".claude/settings.json", ".agents/hooks.json", "scripts/hook-kiem.py", "scripts/hook-kiem.sh", "scripts/kiem-su-that.py",
-                          ".githooks/pre-commit"}
+                          ".githooks/pre-commit", "scripts/repair-kit.py"}
     for mau in ("scripts/kiem-*.py", "scripts/truy-vet*.py", "scripts/test_automation/*.py", ".*/skills/*/scripts/kiem*.py",
                 ".*/skills/*/scripts/check-*.py", ".*/skills/*/scripts/ghi-tl.py", ".*/skills/*/scripts/build-embed.py"):
         tep |= {p.relative_to(goc).as_posix() for p in goc.glob(mau)}
@@ -1094,9 +1110,13 @@ def _toan_ven_cache(goc):
         _TV[goc] = ["không kiểm được bộ kiểm có bị sửa không (thư mục toolkit không phải bản git): tải toolkit bằng git clone."]
         return _TV[goc]
     kq = []
+    duyet = approved_repairs()   # đúng nội dung người dùng đã duyệt: không phải "bị sửa", chỉ nhắc cho rõ
+    if duyet:
+        kq.append("Bộ kit trên máy này đang dùng bản sửa riêng người dùng đã duyệt (" + ", ".join(sorted(duyet)) + "). "
+                  "Xem hoặc bỏ: scripts/repair-kit.py status / undo.")
     _, sua = _git("status", "--porcelain", "--", *tep)
-    if sua:
-        ten = [x.split(maxsplit=1)[-1] for x in sua.splitlines()]
+    ten = [t for t in (x.split(maxsplit=1)[-1] for x in sua.splitlines()) if t not in duyet]
+    if ten:
         kq.append("BỘ KIỂM ĐÃ BỊ SỬA so với bản đã tải (" + ", ".join(ten) + "): kết quả kiểm không còn tin được. "
                   "Trả lại bản gốc: git checkout -- " + " ".join(ten))
     ma_u, nhanh = _git("rev-parse", "--abbrev-ref", "@{u}")
@@ -1114,14 +1134,15 @@ def _toan_ven_cache(goc):
                 pass
         # sửa trên máy rồi commit (có trên máy, không có trên GitHub): lỗi. GitHub có bản mới hơn: chỉ nhắc cập nhật.
         _, sua_rieng = _git("diff", "--name-only", "@{u}...HEAD", "--", *tep)
+        sua_rieng = [t for t in sua_rieng.splitlines() if t not in duyet]
         if sua_rieng:
-            kq.append("BỘ KIỂM ĐÃ BỊ SỬA RỒI COMMIT trên máy này (" + ", ".join(sua_rieng.splitlines()) + "): khác bản gốc trên "
+            kq.append("BỘ KIỂM ĐÃ BỊ SỬA RỒI COMMIT trên máy này (" + ", ".join(sua_rieng) + "): khác bản gốc trên "
                       "GitHub, kết quả kiểm không còn tin được. Trả lại bản gốc: git checkout @{u} -- "
-                      + " ".join(sua_rieng.splitlines()))
+                      + " ".join(sua_rieng))
         _, moi_hon = _git("diff", "--name-only", "HEAD...@{u}", "--", *tep)
         if moi_hon:
             kq.append("Toolkit trên GitHub đã có bản bộ kiểm mới hơn (" + ", ".join(moi_hon.splitlines()) + "). Nhờ AI: "
-                      "\"Cập nhật toolkit lên bản mới nhất (git pull).\"")
+                      "\"Cập nhật toolkit lên bản mới nhất bằng scripts/repair-kit.py update.\"")
     _TV[goc] = kq
     return kq
 

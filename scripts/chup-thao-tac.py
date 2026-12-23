@@ -81,43 +81,104 @@ JS_BONG_BONG = """(el) => {
 
 
 # Phần tử có trong trang nhưng mắt không thấy: chữ cho trình đọc màn hình (clip, clip-path, 1x1 overflow ẩn),
-# trong suốt, nằm ngoài trang. innerText vẫn tính các chữ này, nên đánh dấu ẩn đi trước khi đọc chữ.
+# trong suốt, nằm ngoài trang. innerText vẫn tính các chữ này, nên phải bỏ ra trước khi đọc chữ.
+# Phân biệt hai loại (lỗi 2026-12-23: trang Angular ghi 0 chữ vì thẻ bọc 0x0 bị coi là "ngoài trang"):
+#   - thứ khung cha áp lên mọi thứ bên trong (display none, trong suốt, cắt khung): xét cả các khung cha;
+#   - thứ chỉ nói về chính phần tử đó (visibility, vị trí ngoài trang): KHÔNG suy từ khung cha, vì con có thể vẫn hiện.
+# Khung không có hộp riêng (display: contents, thẻ inline) không cắt được gì, nên bỏ qua cỡ và overflow của nó.
+# Đi lên qua slot và shadow root để dùng được với Web Component.
 JS_LA_AN = """(el) => {
-  for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+  const cha = (e) => e.assignedSlot || e.parentElement || (e.getRootNode() instanceof ShadowRoot ? e.getRootNode().host : null);
+  if (getComputedStyle(el).visibility !== 'visible') return true;
+  for (let e = el; e && e.nodeType === 1; e = cha(e)) {
     const s = getComputedStyle(e);
-    if (s.display === 'none' || s.visibility === 'hidden' || s.visibility === 'collapse') return true;
+    if (s.display === 'none') return true;
+    if (s.display === 'contents') continue;
     if (parseFloat(s.opacity) === 0) return true;
     if (/rect\\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\\)/.test(s.clip)) return true;
     if (/inset\\(50%/.test(s.clipPath)) return true;
     const r = e.getBoundingClientRect();
-    if ((r.width <= 1 || r.height <= 1) && s.overflow !== 'visible') return true;
-    if (r.right + scrollX <= 0 || r.bottom + scrollY <= 0) return true;
+    if ((r.width <= 1 || r.height <= 1) && s.overflow !== 'visible' && s.display !== 'inline') return true;
   }
-  return false;
+  const r = el.getBoundingClientRect();
+  if (!(r.width > 0 || r.height > 0)) return false;
+  if (r.right + scrollX <= 0 || r.bottom + scrollY <= 0) return true;
+  if (r.left + scrollX < Math.max(innerWidth, document.documentElement.scrollWidth)) return false;
+  for (let e = cha(el); e; e = cha(e)) if (/auto|scroll/.test(getComputedStyle(e).overflowX)) return false;   // bảng cuộn ngang: vẫn tính
+  return true;   // ngoài mép phải (menu trượt đang đóng)
 }"""
 
-JS_CHU_HIEN = """(laAn) => {
-  const an = eval(laAn);
-  const da = [];
-  for (const e of document.body.querySelectorAll('*')) {
-    if (!e.closest('[data-chup-an]') && e.childElementCount + e.childNodes.length && an(e) && getComputedStyle(e).display !== 'none') {
-      e.setAttribute('data-chup-an', e.style.display || '-'); e.style.display = 'none'; da.push(e);
+# Mọi đoạn chữ của trang, kể cả trong shadow root mở, kèm "mắt có thấy không": đoạn chữ phải có khung thật nằm trong trang.
+# Dùng chung cho JS_CHU_HIEN và JS_NGHI_SOT.
+JS_DOAN_CHU = """(an) => {
+  const goc = [document.body], doan = [];
+  for (let i = 0; i < goc.length; i++) {
+    for (const e of goc[i].querySelectorAll('*')) if (e.shadowRoot) goc.push(e.shadowRoot);
+    const w = document.createTreeWalker(goc[i], NodeFilter.SHOW_TEXT);
+    for (let t = w.nextNode(); t; t = w.nextNode()) {
+      const cha = t.parentElement || t.getRootNode().host;
+      if (!t.nodeValue.trim() || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(cha.tagName)) continue;
+      const kh = document.createRange(); kh.selectNodeContents(t);
+      const khung = [...kh.getClientRects()].filter(r => r.width > 0 && r.height > 0 && r.right + scrollX > 0 && r.bottom + scrollY > 0);
+      doan.push({t, cha, khung, hien: khung.length > 0 && !an(cha)});
     }
   }
-  const chu = document.body.innerText;
-  for (const e of da) { const v = e.getAttribute('data-chup-an'); e.style.display = v === '-' ? '' : v; e.removeAttribute('data-chup-an'); }
-  return chu;
+  return {goc, doan};
+}"""
+
+JS_CHU_HIEN = """([laAn, doanChu]) => {
+  const an = eval(laAn), {goc, doan} = eval(doanChu)(an);
+  const tra = [], chuaChuHien = new Set();   // mọi nút có chữ đang hiện bên trong (tra nhanh cho trang nhiều chữ)
+  for (const d of doan) if (d.hien) for (let n = d.t; n && !chuaChuHien.has(n); n = n.parentNode) chuaChuHien.add(n);
+  for (const d of doan) {
+    if (d.hien || getComputedStyle(d.cha).visibility !== 'visible') continue;   // innerText tự bỏ chữ visibility: hidden
+    if (d.cha.shadowRoot || chuaChuHien.has(d.cha)) {   // cùng khung với chữ đang hiện: chỉ bỏ đúng đoạn chữ này
+      const v = d.t.nodeValue; d.t.nodeValue = ''; tra.push(() => { d.t.nodeValue = v; });
+    } else {
+      const v = d.cha.getAttribute('style');
+      d.cha.style.setProperty('display', 'none', 'important');
+      tra.push(() => { d.cha.setAttribute('style', v || ''); if (v === null) d.cha.removeAttribute('style'); });
+    }
+  }
+  const phan = [document.body.innerText];
+  for (const g of goc.slice(1)) for (const n of g.childNodes) {   // innerText của trang không gồm chữ trong shadow root
+    if (chuaChuHien.has(n)) phan.push(n.nodeType === 3 ? n.nodeValue.trim() : n.innerText);
+  }
+  tra.reverse().forEach(f => f());
+  return phan.filter(x => x && x.trim()).join('\\n');
+}"""
+
+# Máy tự soi lại chính nó: chữ bị bỏ nhưng bấm vào đúng chỗ đó lại trúng nó (nghĩa là mắt có thể thấy), và khung nhúng
+# (iframe) mà máy không đọc chữ bên trong. Có thì cảnh báo ngay lúc chụp, không để tới lúc viết SRS mới lộ.
+JS_NGHI_SOT = """([laAn, doanChu]) => {
+  const an = eval(laAn), {doan} = eval(doanChu)(an);
+  const trongSuot = (e) => { for (; e; e = e.parentElement || (e.getRootNode().host || null)) if (parseFloat(getComputedStyle(e).opacity) === 0) return true; return false; };
+  const sot = [];
+  for (const d of doan) {
+    if (d.hien || !d.khung.length || sot.length >= 5) continue;
+    const r = d.khung[0], goc = d.t.getRootNode();
+    const trung = goc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (trung && (trung === d.cha || d.cha.contains(trung)) && !trongSuot(d.cha)) sot.push(d.t.nodeValue.trim().replace(/\\s+/g, ' ').slice(0, 60));
+  }
+  const khungNhung = [...document.querySelectorAll('iframe')].filter(f => { const r = f.getBoundingClientRect(); return r.width > 100 && r.height > 50 && !an(f); })
+    .map(f => { try { return new URL(f.src, location.href).host + new URL(f.src, location.href).pathname; } catch (e) { return 'không rõ địa chỉ'; } });
+  return {sot, khung_nhung: khungNhung};
 }"""
 
 # Vị trí (px của ảnh chụp cả trang) các phần tử nhìn thấy: nút, ô, liên kết, nhãn, vùng thông báo, chữ ngắn.
 # Báo cáo khám phá lấy khung khoanh nút từ đây, kiem-bang-chung-srs.py đối chiếu khung với vị trí này.
 JS_VI_TRI = """(laAn) => {
-  const an = eval(laAn), kq = [];
+  const an = eval(laAn), kq = [], goc = [document.body];
+  for (let i = 0; i < goc.length; i++) for (const e of goc[i].querySelectorAll('*')) if (e.shadowRoot) goc.push(e.shadowRoot);
   const chon = 'button,a,input,select,textarea,label,[role],h1,h2,h3,h4,p,li,span,div,td,th,small,strong,b';
-  for (const e of document.body.querySelectorAll(chon)) {
+  for (const e of goc.flatMap(g => [...g.querySelectorAll(chon)])) {
     const r = e.getBoundingClientRect();
     if (r.width < 2 || r.height < 2 || an(e)) continue;
-    const rieng = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    const rieng = [...e.childNodes].some(n => {
+      if (n.nodeType !== 3 || !n.textContent.trim()) return false;
+      const kh = document.createRange(); kh.selectNodeContents(n);
+      return [...kh.getClientRects()].some(k => k.right + scrollX > 0 && k.bottom + scrollY > 0);   // text-indent đẩy chữ ra ngoài: không tính
+    });
     const tuongTac = /^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL)$/.test(e.tagName) || e.getAttribute('role');
     if (!rieng && !tuongTac) continue;
     const oNhap = /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName);
@@ -260,6 +321,18 @@ def slug(s):
     return s or "anh"
 
 
+def capture_warnings(text, suspect):
+    """Câu cảnh báo khi chữ ghi kèm ảnh có vẻ thiếu so với ảnh. Rỗng = không thấy gì bất thường."""
+    out = []
+    if not text.strip():
+        out.append("máy không ghi được chữ nào trên trang này. Mở ảnh xem: ảnh có chữ thì công cụ chụp đang đọc sót")
+    if suspect.get("sot"):
+        out.append("có chữ trông như đang hiện nhưng máy không ghi: " + "; ".join(f"“{x}”" for x in suspect["sot"]))
+    if suspect.get("khung_nhung"):
+        out.append("trang có khung nhúng (iframe), chữ bên trong chưa được ghi: " + ", ".join(suspect["khung_nhung"]))
+    return out
+
+
 def dong_chu(chu):
     return [" ".join(x.split()) for x in chu.splitlines() if x.strip()]
 
@@ -338,10 +411,12 @@ def main():
             che = [page.locator(x) for x in hide]
             page.screenshot(path=str(anh), type="jpeg", quality=80, full_page=True, mask=che, mask_color="#3a3a3a")
             chu_che = [t for loc in che for t in loc.all_inner_texts()]
-            chu = bo_chu_bi_che(page.evaluate(JS_CHU_HIEN, JS_LA_AN), chu_che, bi_mat)
+            chu = bo_chu_bi_che(page.evaluate(JS_CHU_HIEN, [JS_LA_AN, JS_DOAN_CHU]), chu_che, bi_mat)
             che_dong = {" ".join(x.split()) for t in chu_che for x in t.splitlines() if x.strip()}
             vi_tri = [v for v in page.evaluate(JS_VI_TRI, JS_LA_AN)
                       if " ".join(str(v.get("ten", "")).split()) not in che_dong and not any(m in str(v.get("ten", "")) for m in bi_mat)]
+            nghi = page.evaluate(JS_NGHI_SOT, [JS_LA_AN, JS_DOAN_CHU])
+            nghi["sot"] = [x for x in nghi["sot"] if x not in che_dong and not any(m in x for m in bi_mat)]
             thoang_qua = [bo_chu_bi_che(t, chu_che, bi_mat) for t in
                           page.evaluate("() => { const t = window.__chupThoangQua || []; window.__chupThoangQua = []; return t; }")]
             thoang_qua = [t for t in thoang_qua if t.strip() and not any(c in " ".join(t.split()) for c in che_dong)]
@@ -361,6 +436,7 @@ def main():
                 "chu_hien": chu,
                 "chu_thoang_qua": [t for t in thoang_qua if " ".join(t.split()) not in " ".join(chu.split())],
                 "vi_tri": vi_tri,
+                "canh_bao_chup": capture_warnings(chu, nghi),   # chữ ghi kèm có vẻ thiếu so với ảnh
                 "bong_bong": list(bong_bong),
                 "yeu_cau_gui": list(gui),
                 "phan_hoi": list(phan_hoi),
@@ -375,6 +451,9 @@ def main():
             phan_hoi.clear()
             cookie_dat.clear()
             print(f"Đã chụp {anh.name}  (bong bóng: {len(du_lieu['bong_bong'])}, lệnh gửi: {len(du_lieu['yeu_cau_gui'])})")
+            for x in du_lieu["canh_bao_chup"]:
+                print(f"CẢNH BÁO {anh.name}: {x}. Ảnh đúng mà chữ ghi thiếu là lỗi của bộ kit: tự sửa trên máy này theo "
+                      f"memories/conventions/kit-repair.md (scripts/repair-kit.py), không viết chữ từ ảnh vào SRS.")
 
         for i, b in enumerate(kb["buoc"], 1):
             lam = b["lam"]
@@ -383,7 +462,7 @@ def main():
                 page.goto(goc + "/" + b.get("duong_dan", "/").lstrip("/"), wait_until="networkidle")
                 nhat_ky.append(f"mở {page.url}")
                 page.wait_for_timeout(400)
-                moc_chu[0] = bo_chu_bi_che(page.evaluate(JS_CHU_HIEN, JS_LA_AN),
+                moc_chu[0] = bo_chu_bi_che(page.evaluate(JS_CHU_HIEN, [JS_LA_AN, JS_DOAN_CHU]),
                                             [t for x in hide for t in page.locator(x).all_inner_texts()], bi_mat)
             elif lam in ("dien", "go"):
                 gt = gia_tri_o(b, du_an)

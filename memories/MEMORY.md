@@ -13,6 +13,7 @@ Chỉ 2 file **LUÔN ĐỌC** (★). Còn lại mở khi việc khớp cột "Kh
 | `conventions/xuat-ban-tieng-anh.md` | xuất bug/test case/báo cáo tiếng Anh; Jira tiếng Anh; sửa bảng thuật ngữ | quy tắc, chỗ lưu `xuat-ban-en/`, bảng thuật ngữ (script `so-ban-tieng-anh.py` đọc) |
 | `conventions/dieu-huong-html.md` | sửa trang HTML, thanh điều hướng, trang tổng | thanh trên, tab, menu, chèn ở đâu |
 | `conventions/plain-writing.md` | tự nạp ở mọi phiên (CLAUDE.md `@`, Antigravity `always_on`); sửa cách viết | 12 quy tắc viết câu trả lời và tài liệu cho người đọc, ví dụ đúng/sai |
+| `conventions/kit-repair.md` | script bộ kit lỗi, ghi thiếu, báo sai; framework lạ; "BỘ KIỂM ĐÃ BỊ SỬA"; cập nhật bộ kit | phân biệt lỗi bộ kit và lỗi nội dung, các bước tự sửa trên máy người dùng |
 | `conventions/memory-writing-rules.md` | trước khi ghi/sửa memory | khuôn viết cho AI, độ dài |
 | `conventions/thiet-ke-skill.md` | được nhờ thiết kế/tạo skill mới | tìm hiểu chất lượng, tối ưu token, dùng chung nhiều dự án |
 | `conventions/ba-question-wording.md` | viết câu hỏi BA | xưng hô, từ chung, khuôn |

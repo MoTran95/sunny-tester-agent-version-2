@@ -156,8 +156,9 @@ def kiem_da_doi(tep=None):
 # Mỗi lần hook chặn, AI đọc lời chặn đúng lúc có lỗi: dặn luôn cách báo người dùng trong khung chat (Sunny chốt 2026-12-17:
 # khách phải hiểu lỗi ngay trong chat và có câu để dán nhờ AI sửa, không cần trang hướng dẫn riêng). Bài tự kiểm:
 # scripts/selftest/test_hook_user_message.py.
-BAO_NGUOI_DUNG = ("\n\nKhi trả lời người dùng về lỗi này: viết bằng lời thường, không chép nguyên các dòng trên: (1) lỗi là gì, "
-                  "(2) vì sao xảy ra, (3) bạn đã sửa thế nào hoặc đang sửa tới đâu, kết quả kiểm lại đúng hay sai. Việc người dùng "
+BAO_NGUOI_DUNG = ("\n\nKhi trả lời người dùng về lỗi này: họ CHƯA TỪNG BIẾT CODE. Viết bằng lời thường, không chép nguyên các dòng trên, không tên "
+                  "tệp, tên hàm, số dòng, từ lập trình: (1) họ thấy chuyện gì, (2) vì sao, có thể so sánh với việc đời thường, (3) bạn đã "
+                  "sửa thế nào, kiểm lại đúng hay sai, (4) họ cần làm gì hay không cần làm gì. Việc người dùng "
                   "phải tự làm (cho phép, đưa tài khoản, cài thêm, cập nhật bộ kit, chạy lệnh ở terminal) thì kèm đúng một câu để dán: "
                   "Bạn dán câu này cho mình: \"<câu nhờ AI làm việc đó>\". Việc bạn tự làm được thì làm luôn, không đẩy cho người dùng.")
 
@@ -179,23 +180,32 @@ def doc_vao(d):
             ti.get("command", ""), bool(d.get("stop_hook_active")))
 
 
+# Gặp lỗi của chính bộ kit: AI tự sửa trên máy người dùng theo quy trình có kiểm, không bảo họ gửi lỗi cho người làm bộ kit
+# (Sunny chốt 2026-12-23). Bài tự kiểm: scripts/selftest/test_repair_kit.py.
+SUA_BO_KIT = ("Bộ kit sai thật (không phải nội dung mình viết sai) thì tự sửa trên máy này theo memories/conventions/kit-repair.md: "
+              "scripts/repair-kit.py start → sửa bản chép → check → người dùng tự đồng ý. Không bảo người dùng gửi lỗi cho người làm bộ kit.")
+APPLY = re.compile(r"repair-kit(\.py)?\b.*\bapply\b|approve-repair\.", re.S)
+
 GHI = re.compile(r"(>|\bsed\s+-i|\bperl\s+-i|\btee\b|\bcp\b|\bmv\b|\brm\b|\bdel\b|\bcopy\b|\bmove\b|\bSet-Content\b|\bOut-File\b|"
                  r"\bAdd-Content\b|\bRemove-Item\b|\bgit\s+(checkout|restore|rm|mv|apply|commit|stash)|write_text|open\([^)]*['\"][wa])", re.I)
 
 
 # tệp DO MÁY GHI (chụp, chạy lại, kết quả chạy test): chỉ script được ghi, AI không sửa tay
-MAY_GHI = re.compile(r"(/loi-nguoi-test\.json|/evidence/.+(?<!\.src)\.html|\.hook-da-chay\.json|\.chup\.json|/chay-lai\.json|/run-results/[^/]+\.json|/chay-test/result-[^/]+\.json)$")
-MAY_GHI_LENH = re.compile(r"loi-nguoi-test\.json|\.hook-da-chay|\.chup\.json|chay-lai\.json|run-results|result-\d{8}-\d{6}\.json")
+MAY_GHI = re.compile(r"(/\.kit-repairs\.json|/\.kit-repair/[^/]+/result\.json|/\.kit-repair/applied/.+|/loi-nguoi-test\.json|/evidence/.+(?<!\.src)\.html|\.hook-da-chay\.json|\.chup\.json|/chay-lai\.json|/run-results/[^/]+\.json|/chay-test/result-[^/]+\.json)$")
+MAY_GHI_LENH = re.compile(r"\.kit-repairs\.json|\.kit-repair/(applied|[^/\s]+/result)|loi-nguoi-test\.json|\.hook-da-chay|\.chup\.json|chay-lai\.json|run-results|result-\d{8}-\d{6}\.json")
 
 
 def chan_sua(tep, lenh):
     bk = bo_kiem()
     if tep and tuong_doi(tep) in bk:
-        return f"Không được sửa bộ kiểm ({tuong_doi(tep)}). Bộ kiểm sai thì báo người dùng, không tự sửa cho qua."
+        return f"Không được sửa thẳng bộ kiểm ({tuong_doi(tep)}). {SUA_BO_KIT}"
     if tep and MAY_GHI.search("/" + tuong_doi(tep)):
         return (f"{tuong_doi(tep)} do máy ghi (chụp, chạy lại, chạy test): không sửa tay. Kết quả sai thì chạy lại bằng script; "
                 f"cần ghi chú thì ghi ở chỗ khác (bug, kết luận), không đổi điều máy ghi.")
-    if lenh and MAY_GHI_LENH.search(lenh) and GHI.search(lenh.replace("\\", "/")):
+    if lenh and APPLY.search(lenh):
+        return ("Bước apply là lời đồng ý của người dùng, AI không chạy thay. Giải thích bản sửa cho người chưa biết code, rồi mở thư mục "
+                "bản sửa và mời họ bấm đúp tệp approve-repair (mẫu lời: memories/conventions/kit-repair.md bước 6).")
+    if lenh and MAY_GHI_LENH.search(lenh.replace("\\", "/")) and GHI.search(lenh.replace("\\", "/")):
         return "Lệnh này có thể sửa tệp do máy ghi (.chup.json, chay-lai.json, run-results, result-*.json): không sửa tay."
     if lenh:
         chuan = lenh.replace("\\", "/")
@@ -204,7 +214,7 @@ def chan_sua(tep, lenh):
         # "python scripts/su-that-srs.py --help 2>&1 | head" từng bị chặn nhầm; bài tự kiểm test_hook_read_checker.py)
         bo_chuyen = re.sub(r"\d?>&\d|\d?>\s*(?:/dev/null|\$null|nul)\b", " ", chuan, flags=re.I)
         if dinh and GHI.search(bo_chuyen):
-            return f"Lệnh này có thể sửa bộ kiểm ({', '.join(dinh)}). Không được sửa bộ kiểm; bộ kiểm sai thì báo người dùng."
+            return f"Lệnh này có thể sửa bộ kiểm ({', '.join(dinh)}). Không được sửa thẳng bộ kiểm. {SUA_BO_KIT}"
     return ""
 
 
@@ -334,8 +344,8 @@ def main():
         thong_bao = ("Chưa được báo xong: bộ kiểm còn lỗi ở các tệp đã đổi. Sửa theo từng dòng (không sửa bộ kiểm, không viết "
                      "lại chữ cho khớp mà lấy đúng điều máy ghi):\n" + "\n".join(loi[:40]))
         if tiep:   # đã chặn rồi mà vẫn còn lỗi: vẫn chặn (không cho qua lần hai), nhắc cách báo người dùng
-            thong_bao += ("\nNếu không tự sửa được (thiếu thư viện, bộ kiểm có vẻ sai): viết cho người dùng bằng lời thường lỗi gì, "
-                          "cần họ làm gì; KHÔNG sửa bộ kiểm, KHÔNG viết lại chữ cho qua.")
+            thong_bao += ("\nNếu không tự sửa được (thiếu thư viện…): viết cho người dùng bằng lời thường lỗi gì, cần họ làm gì; "
+                          "KHÔNG sửa thẳng bộ kiểm, KHÔNG viết lại chữ cho qua. " + SUA_BO_KIT)
         print(json.dumps({"decision": "continue" if pm == "ag" else "block", "reason": cho_nguoi_dung(thong_bao)}, ensure_ascii=False))
 
 

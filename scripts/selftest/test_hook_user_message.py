@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FAILS = []
-NEED = ("lời thường", "Bạn dán câu này cho mình")
+NEED = ("lời thường", "CHƯA TỪNG BIẾT CODE", "Bạn dán câu này cho mình")
 
 
 def check(name, ok, detail=""):

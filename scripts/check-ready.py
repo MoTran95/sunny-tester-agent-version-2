@@ -112,7 +112,7 @@ def check_kit_up_to_date():
     if behind:
         return Item("missing", "Bản bộ kit mới nhất", f"máy này cũ hơn bản trên GitHub {behind} lần cập nhật",
                     "bản cũ thiếu các bản sửa và bộ kiểm mới, AI có thể ghi sai mà không bị chặn",
-                    "Cập nhật bộ kit lên bản mới nhất trên GitHub bằng git pull. Nếu git báo xung đột hoặc có tệp mình đã sửa "
+                    "Cập nhật bộ kit lên bản mới nhất bằng scripts/repair-kit.py update. Nếu git báo xung đột hoặc có tệp mình đã sửa "
                     "thì dừng lại hỏi mình, không xóa gì, " + RECHECK)
     return Item("ok", "Bản bộ kit mới nhất", "khớp GitHub")
 

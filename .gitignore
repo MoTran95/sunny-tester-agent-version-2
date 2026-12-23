@@ -16,3 +16,7 @@ evidence/**/trace-tmp/
 
 # dấu hook đã chạy trên máy này (scripts/hook-kiem.py ghi)
 .hook-da-chay.json
+
+# bản sửa bộ kit riêng của máy này (scripts/repair-kit.py)
+.kit-repair/
+.kit-repairs.json

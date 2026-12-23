@@ -92,3 +92,16 @@ Số lần nhập sai cho phép, thời gian bị chặn và các ngưỡng an t
 - **Một dự án không dùng thông tin của dự án khác.** Đổi dự án thì nói rõ tên dự án.
 - **Muốn lưu lại thì nhờ commit:** "Commit giúp mình".
 - **Quên cách dùng:** mở lại trang này từ trang tổng, mục Hướng dẫn và quy ước chung.
+
+## 7. Khi bộ kit bị lỗi
+
+Mỗi website làm một kiểu, nên có lúc bộ kit đọc sai hoặc ghi thiếu trên trang của bạn. Bạn không phải chờ người làm bộ kit: Claude sửa ngay trên máy bạn, bạn là người đồng ý.
+
+1. Dán câu này cho Claude: "Bộ kit đang lỗi: <lỗi bạn thấy>. Tìm nguyên nhân rồi sửa trên máy mình theo hướng dẫn tự sửa bộ kit."
+2. Claude lấy bản mới nhất trước, vì có thể lỗi đã được sửa. Còn lỗi thì Claude sửa thử trên một bản sao, chứng minh bản cũ sai và bản sửa đúng, rồi giải thích cho bạn.
+3. Bạn đọc phần giải thích. Đồng ý thì bấm đúp tệp **approve-repair** trong thư mục Claude mở cho bạn, gõ `dong y` rồi nhấn Enter. Bước này Claude không làm thay được, để không ai tự nới quy tắc kiểm mà bạn không biết.
+4. Quay lại chat, nhắn "Mình đã đồng ý, bạn làm tiếp đi".
+
+Đọc chỗ nào không hiểu thì cứ nhắn "Mình không hiểu, giải thích lại đơn giản hơn". Bạn không cần biết code.
+
+Bản sửa chỉ nằm trên máy bạn. Muốn bỏ thì nói "Bỏ bản sửa bộ kit, trả lại bản gốc". Muốn lên bản mới thì nói "Cập nhật bộ kit"; bản sửa nào còn cần sẽ được giữ lại.
