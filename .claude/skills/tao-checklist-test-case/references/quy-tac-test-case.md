@@ -2,10 +2,10 @@
 
 > **Từ 2026-11-18 (file gộp):** bảng test case có thêm cột `Kỹ thuật` sau `Ưu tiên` (13 cột) và `Tình huống`, `Ưu tiên`, `Kỹ thuật`, `Nguồn` do **chính bạn viết** trong cùng một lượt, không lấy từ checklist riêng. Các quy tắc cho cột chi tiết bên dưới giữ nguyên. Cập nhật: dòng TC mới xếp cuối bảng (số kế tiếp), khai báo ở bảng đầu `test-case.md` bằng dòng `| Dòng thêm sau khi requirement đổi | TC-042, TC-043 (…) |`; `truy-vet-cau-hinh.json` bỏ khóa `checklist`.
 
-## Khuôn bảng (12 cột, tiêu đề cố định để script đọc)
-`| Mã | Tình huống | Ưu tiên | Điều kiện trước | Các bước | Dữ liệu test | Kết quả mong đợi | Nguồn | Kết quả thực tế | Trạng thái | Người viết | Tự động hóa |`
+## Khuôn bảng (13 cột, tiêu đề cố định để script đọc)
+`| Mã | Tình huống | Ưu tiên | Kỹ thuật | Điều kiện trước | Các bước | Dữ liệu test | Kết quả mong đợi | Nguồn | Kết quả thực tế | Trạng thái | Người viết | Tự động hóa |`
 
-- **Mã, Tình huống, Ưu tiên, Nguồn:** lấy **nguyên văn** từ checklist (script tự điền). Mỗi mã TC của checklist = một test case riêng.
+- **Mã, Tình huống, Ưu tiên, Kỹ thuật, Nguồn:** lấy **nguyên văn** từ checklist (script tự điền). Mỗi mã TC của checklist = một test case riêng.
 - **Điều kiện trước (file gộp, từ 2026-11-18):** chỉ **dữ kiện quan trọng để vào kiểm tra ca này**, mỗi ý một gạch `- …` ngắn, thường 2–4 gạch: cách có hồ sơ/dữ liệu, trạng thái liên quan tới kết quả (số tiền, thời hạn, đang ở bước nào…; kể cả dữ kiện ẩn làm kết quả đổi: khách hàng nào, hàng đã hay chưa có giá), trạng thái đặc biệt nếu có. **Không** ghi "đã đăng nhập" hay "mở được trang" (đã nằm ở bước 1), **không** định nghĩa dữ liệu dùng chung ở đầu file rồi trỏ về. Trạng thái phải **đạt được bằng cách làm** (nếu cần "đang bị chặn" thì ghi cách tạo trạng thái đó), để case chạy riêng được.
 - **Các bước:** mỗi bước **một thao tác**, đánh số 1, 2, 3 từ bước đầu tiên (mở đúng địa chỉ và đăng nhập tài khoản; không ghi mật khẩu). Không "như TC-xxx", không bỏ bước đầu. Lặp lại thao tác thì viết rõ từng lần ("Lần sai thứ 3: …").
 - **Dữ liệu test:** giá trị cụ thể từng lần nhập. Dữ liệu giả (email `@example.com`, chuỗi giả như `Sai@Matkhau1`). Tài khoản có thật của hệ thống đang test chỉ ghi mã; mật khẩu thật **không** ghi vào tài liệu ("do người dùng cung cấp, người kiểm thử tự nhập").

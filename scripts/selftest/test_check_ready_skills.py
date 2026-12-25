@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-test: every one of the 11 skills has its own readiness list, and every missing item tells the user why and what to paste.
+"""Self-test: every one of the 12 skills has its own readiness list, and every missing item tells the user why and what to paste.
 
 Sunny (2026-12-18): when a user is missing something or did a step wrong, the AI must say in the chat what is missing,
 why the skill needs it, where to get it, and give one sentence to paste. Before this, only the two exploration skills
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 FAILS = []
 SKILLS = ["srs-from-website", "feature-exploration-report", "phan-tich-requirement", "tao-checklist-test-case", "tao-test-plan",
           "tao-smoke-test", "de-xuat-regression", "chay-test-tu-dong", "tao-bug-report", "lap-ke-hoach-retest",
-          "tao-test-summary-report"]
+          "tao-test-summary-report", "suggest-extra-tests"]
 
 
 def check(name, ok, detail=""):
@@ -62,7 +62,8 @@ def main():
             check(f"{s}: có danh sách yêu cầu riêng", s in m.SKILLS, "chưa khai báo: skill chạy mà không kiểm gì")
         # dự án trống: skill nào cần đầu vào thì phải báo THIẾU hoặc LƯU Ý, kèm vì sao và câu để dán
         need_missing = {"tao-checklist-test-case": "SRS", "tao-smoke-test": "test case", "de-xuat-regression": "test case",
-                        "chay-test-tu-dong": "test case", "tao-test-summary-report": "lượt chạy"}
+                        "chay-test-tu-dong": "test case", "tao-test-summary-report": "lượt chạy",
+                        "suggest-extra-tests": "test case"}
         for s, what in need_missing.items():
             if s not in m.SKILLS:
                 continue

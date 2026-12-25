@@ -1093,7 +1093,7 @@ def danh_sach_bo_kiem(goc=None):
     tep = set(BO_KIEM) | {".claude/settings.json", ".agents/hooks.json", "scripts/hook-kiem.py", "scripts/hook-kiem.sh", "scripts/kiem-su-that.py",
                           ".githooks/pre-commit", "scripts/repair-kit.py"}
     for mau in ("scripts/kiem-*.py", "scripts/truy-vet*.py", "scripts/test_automation/*.py", ".*/skills/*/scripts/kiem*.py",
-                ".*/skills/*/scripts/check-*.py", ".*/skills/*/scripts/ghi-tl.py", ".*/skills/*/scripts/build-embed.py"):
+                ".*/skills/*/scripts/check-*.py", ".*/skills/*/scripts/validate-*.py", ".*/skills/*/scripts/ghi-tl.py", ".*/skills/*/scripts/build-embed.py"):
         tep |= {p.relative_to(goc).as_posix() for p in goc.glob(mau)}
     return sorted(x for x in tep if (goc / x).exists())
 

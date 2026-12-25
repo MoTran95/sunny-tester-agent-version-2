@@ -26,6 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_automation import report, config  # noqa: E402
+import extra_tests_offer  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -41,6 +42,12 @@ def _parse_pairs(s):
         number, _, value = part.partition("=")
         pairs[number.strip()] = value.strip()
     return pairs
+
+
+def _print_offer(cfg):
+    text = extra_tests_offer.offer(cfg)
+    if text:
+        print(text)
 
 
 def main():
@@ -86,6 +93,7 @@ def main():
                 print(f"Đã ghi build {build} thuộc mốc: {args.moc.strip()}")
             written = summary_report.build_pages(cfg, args.build, args.author)
             print("Đã sinh: " + (", ".join(str(x.relative_to(config.ROOT)) for x in written) or "(chưa có lượt chạy nào để tổng hợp)"))
+            _print_offer(cfg)
             return 0
         if args.command == "build":
             md_file, html_file = report.build_pages(cfg, args.suite)
@@ -114,6 +122,8 @@ def main():
         print(error)
         return 2
     print(f"Đã sinh: {md_file.relative_to(config.ROOT)} và {html_file.relative_to(config.ROOT)}")
+    if args.command == "add-run":
+        _print_offer(cfg)
     return 0
 
 

@@ -8,7 +8,7 @@
 6. **Phần chưa chốt không viết.** Khi người dùng nói "chỉ viết phần đã rõ", dòng ❓ không có TC; chỉ liệt kê ở "Chưa đưa vào" (kèm mã câu hỏi đã có). Không lập câu hỏi mới trùng bảng soát.
 7. **Trạng thái "đang bị chặn" phải tạo được.** Điều kiện trước của ca chạm giới hạn ghi cách tạo trạng thái ("vừa nhập sai liên tiếp cho tới khi màn hình báo…, đã ghi lại giờ lúc bị chặn T0"). Mốc thời gian do người viết chọn thì ghi rõ là giá trị chọn để kiểm.
 8. **Ca cố ý làm sai nhiều lần dễ khóa tài khoản test.** Nhập sai tối đa 3 lần rồi hỏi người dùng là quy tắc làm việc; ca nào chạm ngưỡng thì ghi "chỉ chạy khi người dùng đồng ý".
-9. **Sinh bảng bằng script, không gõ tay.** Escape `|` từng ô, không escape cả dòng. Sau khi sinh luôn chạy `kiem-tra-tc.py`. Bảng 12 cột rất dài: gõ tay dễ vỡ cột.
+9. **Sinh bảng bằng script, không gõ tay.** Escape `|` từng ô, không escape cả dòng. Sau khi sinh luôn chạy `kiem-tra-tc.py`. Bảng 13 cột rất dài: gõ tay dễ vỡ cột.
 10. **Khi sửa script bằng heredoc Bash/Python:** `\\n` trong mã bị biến thành xuống dòng thật làm vỡ chuỗi. Dùng công cụ Edit hoặc `chr(92)`, rồi kiểm cú pháp bằng `ast.parse`.
 11. **Điền kết quả khi chạy test không được làm test case bị coi là đã sửa**; vì vậy script truy vết bỏ qua bốn cột Kết quả thực tế, Trạng thái, Người viết, Tự động hóa khi so thay đổi. Tên script đặt theo mã TC (`auto/TC-001.py`) nên script kiểm không coi mã đó trong cột Tự động hóa là "nhắc test case khác".
 12. **Kết quả dài thì lưu file**, chat chỉ tóm tắt và link; bảng 41 dòng dán vào chat người dùng không đọc được.

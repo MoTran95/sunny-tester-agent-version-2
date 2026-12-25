@@ -54,9 +54,12 @@ Trang này để bạn xem lại khi quên. Bạn không cần nhớ tên skill 
 | 5 | Chạy test | "Chạy smoke trên <địa chỉ staging>, build 1.2.3", "Chạy regression Tầng 1" | Cho địa chỉ môi trường thử (có chữ staging, dev, test…) và số build |
 | 6 | Bug | Ca **không đạt** khi chạy: Claude **tạo bug luôn**, kèm ảnh chụp lỗi (tô đỏ chỗ sai) và video. Lỗi bạn tự thấy: dán ghi chú "Viết bug: …". Muốn có trên Jira: "Tạo bug 01 trên Jira" | Đọc lại các dòng có nhãn **Giả định** |
 | 7 | Re-test | "Build 1.2.4 đã sửa bug 01, test lại" | Chốt **Đóng** hay **Mở lại** |
+| 7+ | Test thêm (tùy chọn) | "Gợi ý ca ad-hoc cho tính năng X", "Gợi ý ca security…", "Gợi ý ca performance…". Chỉ làm khi test chức năng đã ổn | Chọn loại muốn thử, duyệt danh sách. Security và performance phải được team cho phép. Bạn tự thử, Claude chỉ gợi ý |
 | 8 | Báo cáo tổng kết | "Tạo test summary report cho build 1.2.3" | Người duyệt chọn Nhận / Không nhận / Nhận có điều kiện ngay trên trang |
 
 **Vì sao test plan đứng thứ 2:** test plan trả lời "sẽ test gì, test thế nào, khi nào xong, rủi ro gì", nên lập ngay sau khi hiểu requirement để định hướng việc viết test case. Lúc đó số test case, smoke, regression còn ghi "Chưa có"; làm xong bước 4 thì nhờ cập nhật để điền số, phần bạn đã điền được giữ nguyên.
+
+**Vì sao test thêm là tùy chọn:** requirement và luồng chính phải chạy đúng trước. Còn thời gian mới thử thêm. Số ca nhiều hay ít tùy rủi ro thật của dự án, không có con số định sẵn; bạn là người duyệt ca nào giữ, ca nào bỏ. Duyệt xong, các ca hiện ngay trong thẻ của tính năng trên trang tổng. Mỗi ca gợi ý ghi rõ dựa vào hướng dẫn nào của ngành (ISTQB, OWASP) và dòng requirement nào; chỗ requirement chưa nói thì Claude ghi thành câu hỏi, không tự đặt con số.
 
 Mỗi build mới, nên chạy theo thứ tự: smoke → (nếu đạt) regression Tầng 1 và vùng bị ảnh hưởng → test case của tính năng mới.
 
@@ -79,7 +82,7 @@ Trang HTML đều tự sinh từ file `.md`. Muốn sửa nội dung thì nhờ 
 | Chạy test trên địa chỉ bạn nêu, có nhãn môi trường thử | Chạy trên môi trường thật, làm khóa tài khoản, đổi dữ liệu của người khác |
 | Tạo bug ngay khi ca test không đạt, kèm ảnh chụp và video | Tạo bug khi ca chỉ "không kết luận được" (script lỗi, phiên hết hạn…): khi đó Claude báo lý do |
 | Dừng chờ bạn duyệt ở các bước cần bạn quyết | Tự đóng bug, tự quyết nhận build, tạo bug trên Jira khi bạn chưa nhờ |
-| Chỉ test chức năng | Tự thêm ca bảo mật, hiệu năng khi không được yêu cầu |
+| Test chức năng; gợi ý thêm ca ad-hoc, security, performance khi bạn chọn | Tự thêm hoặc tự chạy ca security, performance |
 | Lưu mọi kết quả vào repo | Commit, push khi bạn chưa nhờ |
 
 Số lần nhập sai cho phép, thời gian bị chặn và các ngưỡng an toàn khác lấy từ requirement hoặc do bạn cung cấp. Claude không tự đặt.

@@ -20,6 +20,7 @@ Nạp ở mọi lượt: Claude Code qua dòng `@` trong `CLAUDE.md`, Antigravit
 13. **Giải thích lỗi theo bốn ý, mỗi ý 1–2 câu:** (1) *Chuyện gì xảy ra*: điều người dùng nhìn thấy. (2) *Vì sao*: một nguyên nhân, kèm một so sánh đời thường nếu khó hình dung. (3) *Mình đã hoặc sẽ làm gì*, có mất hay ảnh hưởng gì tới việc của họ không. (4) *Bạn cần làm gì*: không cần làm gì thì cũng nói rõ. Kết quả kiểm nói bằng ý nghĩa ("bản cũ vẫn lỗi, bản sửa hết lỗi, các phần khác vẫn chạy"), không chép dòng máy in ra, không đưa số bài tự kiểm ("29/29"). Không tự thêm phần "chi tiết kỹ thuật"; người dùng hỏi mới đưa.
 14. **Việc phải bấm hay gõ thì chỉ từng bước:** mở cái gì (kèm nơi tìm nếu không thấy), bấm vào đâu, gõ gì, xong sẽ thấy gì, thấy khác thì làm gì. Mỗi bước một việc.
 15. **Đọc lại trước khi gửi:** còn từ nào một người bán hàng không hiểu thì thay. Người dùng nói "không hiểu" thì viết lại bằng cách khác, không lặp lại câu cũ dài hơn.
+16. **Có chọn, bỏ hay chờ họ quyết thì đủ 4 ý** (họ không thiết kế bộ kit nên không tự hiểu): (1) ngay sau câu kết quả: việc này là gì, để làm gì (cả "smoke", "regression"); (2) từng thứ được chọn: hỏng thì ai gặp chuyện gì, không viết "ca lõi", "quan trọng"; (3) thứ bị bỏ: vì sao, lấy lại thế nào; (4) 2–3 phương án: được gì, mất gì, khuyên cách nào, câu để dán; không đoán thời gian ("vài phút", "một buổi"). Mẫu: `explain-choices.md`.
 
 ## Đổi từ kỹ thuật
 | Đừng viết | Viết |

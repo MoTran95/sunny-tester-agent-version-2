@@ -424,6 +424,9 @@ def feature_docs(project, feature, exists):
         page = md.with_suffix(".html")
         if page.name not in known and exists(page):
             out.append((_md_title(md), page))
+    extra_tests = extra_tests_page(project, feature)   # gợi ý test thêm (tùy chọn), nằm ở gốc testing/<dự-án>/
+    if exists(extra_tests):
+        out.append(("Gợi ý test thêm", extra_tests))
     fdir = root / "evidence" / project / "features" / feature
     # báo cáo khám phá dạng HTML (sơ đồ, ảnh khoanh nút) của tính năng: đặt ngay trong thẻ tính năng, nhãn dễ nhận
     for rep in sorted(fdir.glob("*.html")) if fdir.exists() else []:
@@ -433,6 +436,42 @@ def feature_docs(project, feature, exists):
     if exists(log):
         out.append(("Nhật ký khám phá", log))
     return out
+
+
+def extra_tests_page(project, feature):
+    return config.ROOT / "testing" / project / f"extra-tests-{feature}.html"
+
+
+def read_extra_tests(md):
+    """Rows of extra-tests-<feature>.md (skill suggest-extra-tests): [{"Mã", "Loại", "Ca gợi ý", …, "line"}]; [] when there is no file."""
+    if not md.exists():
+        return []
+    names, rows = None, []
+    for number, line in enumerate(md.read_text(encoding="utf-8").splitlines(), 1):
+        cells = [c.strip() for c in _CELL_SPLIT.split(line)[1:-1]] if line.startswith("|") else []
+        if names is None:
+            names = cells if cells[:3] == ["Mã", "Loại", "Ca gợi ý"] else None
+        elif re.fullmatch(r"EX-\d{2,}", cells[0] if cells else "") and len(cells) == len(names):
+            rows.append({**dict(zip(names, cells)), "line": number, "waiting": "CẦN XÁC NHẬN" in line})
+    return rows
+
+
+def _extra_tests_block(project, feature, tdir):
+    """Block "Gợi ý test thêm" of a feature card: every suggested test, grouped by type (Sunny 2026-12-25). Empty when the user never chose it."""
+    page = extra_tests_page(project, feature)
+    rows = read_extra_tests(page.with_suffix(".md"))
+    if not rows:
+        return ""
+    e, href = html.escape, _rel(tdir, page)
+    waiting = sum(r["waiting"] for r in rows)
+    out = [f'<h4>Gợi ý test thêm ({len(rows)} ca, tùy chọn)</h4><div class="small">Mới là gợi ý, chưa chạy, không tính vào số liệu test case'
+           + (f"; {waiting} ca còn câu hỏi chờ trả lời" if waiting else "") + "</div>"]
+    for kind in dict.fromkeys(r["Loại"] for r in rows):
+        group = [r for r in rows if r["Loại"] == kind]
+        items = "".join(f'<li><a href="{href}#L{r["line"]}">{e(r["Mã"])}</a> <span class="badge gray">{e(r.get("Ưu tiên", ""))}</span> '
+                        f'{render_inline(r["Ca gợi ý"], DocCtx(page.with_suffix(".md"), set()))}</li>' for r in group)
+        out.append(f'<div class="small"><b>{e(kind)}</b> ({len(group)})</div><ul class="bugs">{items}</ul>')
+    return "".join(out)
 
 
 def _md_title(md):
@@ -606,7 +645,7 @@ def render_index(project, exists):
             f"<h4>Tài liệu</h4>{_links(tdir, feature_docs(project, f, exists))}"
             f"<h4>Tiến độ test case</h4>{_bar(counts)}"
             f"<h4>Lượt chạy gần nhất</h4><div>{run_line}</div>"
-            f'<h4>Bug đã ghi ({len(bugs)})</h4><ul class="bugs">{bug_items}</ul></div>')
+            f'<h4>Bug đã ghi ({len(bugs)})</h4><ul class="bugs">{bug_items}</ul>{_extra_tests_block(project, f, tdir)}</div>')
     smoke_card = ""
     if (tdir / "smoke-test.md").exists():
         sdata = report_mod.read_results_data(cfg, "smoke")

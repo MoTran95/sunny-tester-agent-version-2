@@ -24,6 +24,8 @@ Chạy `python -X utf8 scripts/check-ready.py tao-test-summary-report` (Mac: `py
 3. **Trả lời người dùng:** **một link trang tổng** `testing/<slug>/index.html` (kèm điểm nhảy tới đúng phần, xem CLAUDE.md mục "Trả kết quả HTML"), không liệt kê nhiều file HTML, 3–4 số chính (tổng test case, đã có kết luận, Không đạt, bug), chỗ còn thiếu dữ liệu (lượt thiếu kết luận, bug còn "Chưa ghi" trạng thái: hỏi người dùng chốt rồi ghi bằng `dat-trang-thai-bug.py` của skill `lap-ke-hoach-retest`, không tự đoán), và cách điền duyệt build + in PDF (bên dưới). Không dán cả bảng vào chat.
 4. **Sinh lại và kiểm:** `python -X utf8 scripts/build_docs.py --all` rồi `python -X utf8 scripts/kiem-tra-bo-nho.py` (báo lỗi nếu còn trang cũ).
 
+5. **Mời test thêm (tùy chọn, không chặn báo cáo):** lệnh ở bước 1 in dòng `VIỆC CÒN LẠI CHO AI` thì chép câu mời vào cuối câu trả lời; không in thì không mời. Ca gợi ý thêm **không** tính vào số liệu của báo cáo.
+
 ## Duyệt build (người dùng làm, Claude không điền thay)
 Mục 2 là **đề xuất của người test**; mục 9 là **quyết định của người duyệt build**. Hai bên có thể khác nhau.
 1. Người dùng mở trang HTML, chọn quyết định, điền tên, chức danh, điều kiện (bắt buộc khi chọn "Nhận có điều kiện"), ghi chú, rồi bấm **Tải file duyệt**.
@@ -48,6 +50,7 @@ Bản tiếng Anh để gửi người đọc tiếng Anh: chạy `build_docs.py
 - [ ] Build trong mục 1 đúng build người dùng cần; bộ test không có lượt ở build đó được ghi rõ.
 - [ ] Dòng Sprint / Release là tên người test nói (hoặc `(chưa ghi)`), không do Claude đặt; có test plan thì mục 2 có bảng đối chiếu.
 - [ ] Không có logo; không có quyết định, tên, ngày duyệt nào do Claude tự điền.
+- [ ] Lệnh sinh báo cáo có in `VIỆC CÒN LẠI CHO AI` thì câu trả lời đã có câu mời đó.
 - [ ] Mã trong báo cáo đều có link (trừ mã không tìm được nơi định nghĩa).
 - [ ] Đã nói rõ phần thiếu dữ liệu (lượt thiếu kết luận, bug còn "Chưa ghi" trạng thái: hỏi người dùng chốt rồi ghi bằng `dat-trang-thai-bug.py` của skill `lap-ke-hoach-retest`, không tự đoán).
 - [ ] `build_docs.py --all --check` báo khớp.

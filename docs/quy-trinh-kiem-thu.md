@@ -1,4 +1,4 @@
-# Bản đồ 11 skill theo quy trình (cho người bảo trì repo)
+# Bản đồ 12 skill theo quy trình (cho người bảo trì repo)
 
 **Người dùng đọc [bat-dau.md](bat-dau.md)** (hướng dẫn cho người mới: thứ tự công việc, câu nói mẫu, việc tự làm). Trang này chỉ là bản đồ bước → skill → file ra, cho người sửa skill. Thứ tự và câu chữ cho người dùng chỉ viết ở `bat-dau.md` để hai nơi không lệch nhau; đổi quy trình thì sửa `bat-dau.md` trước, rồi sửa sơ đồ và bảng dưới đây nếu bước hoặc skill đổi.
 
@@ -22,6 +22,7 @@ flowchart TD
     R -- "có ca Không đạt" --> B["Bước 6. Viết bug<br>tao-bug-report"]
     B -- "Dev báo đã sửa" --> RT["Bước 7. Re-test bug<br>lap-ke-hoach-retest"]
     RT --> R
+    R -. "tùy chọn: chức năng đã ổn" .-> X["Gợi ý test thêm<br>suggest-extra-tests"]
     R --> SR["Bước 8. Báo cáo tổng kết, duyệt build<br>tao-test-summary-report"]
 ```
 
@@ -38,6 +39,7 @@ flowchart TD
 | 5 | Chạy test, ghi kết quả | `chay-test-tu-dong` | trang `*-ket-qua.html` | Nêu địa chỉ môi trường thử, số build |
 | 6 | Viết bug | `tao-bug-report` | `bug/BUG-nnn.md` + HTML | Duyệt phần "Giả định", trả lời câu hỏi |
 | 7 | Re-test bug đã sửa | `lap-ke-hoach-retest` | `retest/BUG-nnn-ke-hoach.md`, lịch sử trong bug | Cho số build có bản sửa, **chốt Đóng/Mở lại** |
+| 7+ | (Tùy chọn) gợi ý ca test thêm: ad-hoc, security, performance. Chỉ gợi ý, không chạy | `suggest-extra-tests` | `extra-tests-<tính-năng>.md` | **Chọn loại**, duyệt danh sách, xin team cho phép rồi tự thử |
 | 8 | Báo cáo tổng kết, duyệt build | `tao-test-summary-report` | `test-summary-report.md` + HTML | **Người duyệt chọn Nhận / Không nhận** trên trang |
 
 **Cần bản tiếng Anh để gửi sếp, khách hoặc đưa lên Jira** (bug, test case, báo cáo tổng kết): duyệt xong bản tiếng Việt rồi nói "Xuất bản tiếng Anh cho BUG-003", "Test case Đăng nhập bản tiếng Anh" hoặc "Báo cáo tổng kết bản tiếng Anh". Claude lưu bản Anh ở `testing/<dự-án>/xuat-ban-en/`, giữ nguyên mã, con số và chữ trên giao diện; bạn đọc lại ba mục Kết quả mong đợi, Kết quả thực tế, Mức độ nghiêm trọng trước khi gửi. Muốn sửa thì sửa bản tiếng Việt rồi nhờ xuất lại.

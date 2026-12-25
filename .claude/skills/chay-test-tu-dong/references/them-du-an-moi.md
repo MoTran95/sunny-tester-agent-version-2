@@ -16,7 +16,7 @@
    Đăng nhập SSO, mã xác nhận, captcha: `"login": {"mode": "manual", "session_check_api": "…", "session_minutes": …}`; người test chạy `auto_login.py <mã> --manual` (tự đăng nhập, script chỉ chờ rồi lưu phiên).
    **Khóa khi nhập sai** (`lockout`, `max_consecutive_failures`, `block_minutes`): lấy từ requirement hoặc hỏi người test MỘT lần khi tạo dự án: "Nhập sai mật khẩu nhiều lần có bị khóa không? Nếu có thì sau mấy lần, khóa bao lâu?". Không khóa → `"lockout": false` (từ đó không hỏi lại, không giới hạn lần nhập sai). Có khóa → điền hai số kia. Chưa biết thì để `null`: ca cố ý nhập sai bị từ chối kèm đúng câu hỏi đó. Không đặt số mặc định.
 3. `testing/<slug>/auto-data.json`: `{"version": "<số bản ở chân trang>", …id dữ liệu test…}`; bản mới đổi số ở đây. Ca tạo email mới dùng `"email_domain"` nếu có (mặc định `example.com`).
-4. Test case theo `tao-checklist-test-case` (12 cột; cột Tự động hóa); script ca ở `testing/<slug>/<tính-năng>/auto/tc-xxx.py` dựng từ `assets/mau-ca-tu-dong.py`.
+4. Test case theo `tao-checklist-test-case` (13 cột; cột Tự động hóa); script ca ở `testing/<slug>/<tính-năng>/auto/tc-xxx.py` dựng từ `assets/mau-ca-tu-dong.py`.
 5. Bộ smoke theo `tao-smoke-test`; chạy `--smoke`; ghi lượt bằng `build_report.py add-run`.
 6. Tên hiển thị tiếng Việt của tính năng: thêm vào `testing/<slug>/ten-tinh-nang.json` (`{"dang-nhap": "Đăng nhập"}`); chưa khai thì trang hiện tên thư mục.
 7. `python -X utf8 scripts/build_docs.py --all` rồi mở `testing/<slug>/index.html`.

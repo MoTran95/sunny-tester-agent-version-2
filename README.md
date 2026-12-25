@@ -68,6 +68,7 @@ Người mới đọc [docs/bat-dau.md](docs/bat-dau.md) (cũng có trên trang 
 | Bộ smoke | "Đề xuất bộ smoke test" |
 | Chạy test | "Chạy smoke trên <địa chỉ staging>, build 1.2.3" |
 | Viết bug | "TC-005 tính năng X không đạt, tạo bug" |
+| Gợi ý test thêm (tùy chọn, khi chức năng đã ổn) | "Gợi ý ca ad-hoc cho tính năng X" |
 | Báo cáo tổng kết | "Tạo test summary report cho build 1.2.3" |
 
 ## Thư mục
@@ -79,7 +80,7 @@ Người mới đọc [docs/bat-dau.md](docs/bat-dau.md) (cũng có trên trang 
 | `evidence/<dự-án>/` | Nhật ký khám phá, ảnh, video |
 | `docs/` | Hướng dẫn cho người dùng |
 | `scripts/` | Công cụ dùng chung (chạy test, sinh trang HTML, truy vết, kiểm tra) |
-| `.claude/skills/` | 11 skill |
+| `.claude/skills/` | 12 skill |
 | `memories/` | Ghi chú cho Claude (người không cần đọc) |
 
 Trang HTML đều sinh tự động từ file `.md`; muốn sửa thì sửa file `.md` (hoặc nhờ Claude), không sửa trang HTML.

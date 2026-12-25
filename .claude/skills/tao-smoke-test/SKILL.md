@@ -76,7 +76,7 @@ Không có link tới dòng, không có truy vết tự động. Cột Mã case 
 
 ## Trả lời người dùng
 
-File dài lưu trong repo; chat chỉ **tóm tắt + link** (bảng case ngắn, tổng thời gian ước lượng, hành trình then chốt chưa phủ, case/ý cần người dùng chốt, vài dòng case đã xem xét rồi loại kèm lý do; danh sách loại **không ghi vào file**, vì suy ra được từ cờ). Không dán cả file. Dự án đã có `testing/<dự-án>/test-plan.md` thì cuối câu trả lời nhắc người dùng nói "Cập nhật test plan" để test plan có số liệu mới (test plan lập ở bước 2, trước khi có bộ này). Commit chỉ khi người dùng nhờ.
+File dài lưu trong repo; chat chỉ **tóm tắt + link** (bảng case ngắn, tổng thời gian ước lượng, hành trình then chốt chưa phủ, case/ý cần người dùng chốt, case đã xem xét rồi loại, gom theo lý do kèm số lượng; danh sách loại **không ghi vào file**, vì suy ra được từ cờ). Giải thích theo `memories/conventions/explain-choices.md`: smoke để làm gì, mỗi case được chọn vì hỏng thì chặn việc gì, vì sao loại từng nhóm, và các phương án (giữ bộ này, thêm nhóm nào thì chắc hơn nhưng lâu thêm bao nhiêu phút) kèm phương án mình khuyên. Không dán cả file. Dự án đã có `testing/<dự-án>/test-plan.md` thì cuối câu trả lời nhắc người dùng nói "Cập nhật test plan" để test plan có số liệu mới (test plan lập ở bước 2, trước khi có bộ này). Commit chỉ khi người dùng nhờ.
 
 ## Đọc gì cho từng việc
 

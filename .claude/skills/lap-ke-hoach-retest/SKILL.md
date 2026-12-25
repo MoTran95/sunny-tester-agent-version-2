@@ -22,7 +22,7 @@ Chạy `python -X utf8 scripts/check-ready.py lap-ke-hoach-retest` (Mac: `python
 2. **Chưa có kế hoạch** → lập và lưu theo mục dưới. **Đã có** → chỉ kiểm lại bằng `kiem-ke-hoach.py`; sửa tại chỗ khi build, môi trường, phạm vi đổi, không viết file mới.
 3. **Chưa chạy gì lên hệ thống chỉ vì nghe câu này.** Tóm tắt trong chat (build đang ghi, đã re-test mấy lần và kết quả, bước tiếp theo), rồi hỏi **một câu** có nút chọn: bản sửa đã triển khai chưa và số build là bao nhiêu; Dev có ghi chú đã sửa gì, ảnh hưởng chỗ nào không (không có thì bỏ qua, không đoán); chạy luôn hay chỉ lập kế hoạch. Người dùng đã nói "chạy", nêu số build, hoặc nói rõ "chạy re-test" thì bỏ qua câu hỏi, sang mục "Khi người dùng bảo chạy".
 4. Người dùng nói "chỉ lập kế hoạch / đừng ghi file / chỉ trong chat" → in bảng kế hoạch trong chat, **không tạo, không sửa file**, không đăng nhập, không chạy `run_tests.py`. Vẫn được chạy các script chỉ đọc (`kiem-ke-hoach.py` trên kế hoạch đã có, `tong-hop-retest.py`). Bug chưa có kế hoạch thì nói rõ "chưa kiểm bằng script vì chưa lưu file", đề nghị lưu khi họ muốn.
-5. Báo cáo gọn: kế hoạch (link file), kết quả kiểm, câu còn hỏi. Kết quả dài để trong file, chat chỉ tóm tắt.
+5. Báo cáo gọn: kế hoạch (link file), kết quả kiểm, câu còn hỏi. Giải thích theo `memories/conventions/explain-choices.md`: vì sao phải thử lại từng chỗ đã chọn và ca chạy kèm, chỗ nào không thử lại và vì sao, các phương án (chỉ thử lại đúng lỗi, hay thêm vùng quanh lỗi) kèm phương án mình khuyên. Kết quả dài để trong file, chat chỉ tóm tắt.
 
 ## Quy tắc kế hoạch
 1. Mỗi bug: làm lại đúng các bước và dữ liệu cũ trước; biến thể chỉ đề xuất khi liên quan trực tiếp tới bug, **tối đa 3**.

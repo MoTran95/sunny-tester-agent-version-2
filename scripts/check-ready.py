@@ -420,6 +420,8 @@ SKILLS = {
     "lap-ke-hoach-retest": ("Lập kế hoạch và chạy re-test",
                             [check_bugs, as_warn(RUN_PLAYWRIGHT), as_warn(RUN_ACCOUNT)]),
     "tao-test-summary-report": ("Báo cáo tổng kết test", [check_runs]),
+    # bước tùy chọn sau test chức năng (2026-12-25): chỉ gợi ý, không mở trang nên không cần trình duyệt hay tài khoản
+    "suggest-extra-tests": ("Gợi ý ca test thêm", [check_srs, check_test_cases]),
 }
 
 

@@ -62,6 +62,8 @@ def context(project, path):
     top = parts[0]
     if top == "testing":
         if len(parts) == 3:
+            if parts[2].startswith("extra-tests-"):   # gợi ý test thêm của một tính năng: quay về đúng thẻ, chung dải tab
+                return "tinh-nang", Path(parts[2]).stem[len("extra-tests-"):]
             return ("tong", None) if parts[2] == "index.html" else ("du-an", None)
         return "tinh-nang", parts[2]
     if top == "srs":
