@@ -212,6 +212,8 @@ def login(p, cfg, account, headless=True, reuse=False, keep_open=False):
     Mã thoát: 0 = xong, 1 = đăng nhập không thành công. Nếu giu_mo=True và thành công thì
     trình duyệt/context được trả về còn mở (người gọi tự đóng).
     """
+    from . import watch
+
     account = account.upper()
     username, password = cfg.get_credentials(account)
     cfg.sessions_dir.mkdir(parents=True, exist_ok=True)
@@ -223,6 +225,7 @@ def login(p, cfg, account, headless=True, reuse=False, keep_open=False):
 
     browser = launch_browser(p, headless)
     context = browser.new_context(**options)
+    watch.install(context)   # có mặt từ lúc trang mở: mới biết trang còn việc dở (vài trang xóa ô mật khẩu khi việc đó xong)
     page = context.new_page()
     page.goto(cfg.url + "/", wait_until="domcontentloaded")
 
