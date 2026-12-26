@@ -17,6 +17,7 @@ MD_NAME = "test-summary-report.md"
 HTML_NAME = "test-summary-report.html"
 APPROVAL_FILE = "duyet-build.json"
 MILESTONE_FILE = "moc-build.json"   # {"<build>": "Sprint 12"}: build thuộc sprint/release nào (scripts/build_report.py summary --moc)
+AUTHOR_FILE = "report-authors.json"   # {"<build>": "Tên"}: người viết báo cáo của build (scripts/build_report.py summary --author); mọi lần sinh lại trang đều dùng
 PLAN_INFO = "test-plan-thong-tin.json"   # câu trả lời của người test trong test plan (skill tao-test-plan); không có thì bỏ qua đối chiếu
 DECISIONS = ["Nhận build", "Không nhận build", "Nhận có điều kiện"]
 DECISION_CLASS = {"Nhận build": "ok", "Không nhận build": "bad", "Nhận có điều kiện": "warn"}  # lớp badge; nút chọn dùng nut-<lớp> để không dính CSS badge
@@ -207,7 +208,7 @@ def build_model(cfg, build=None, author=None):
     model["old_builds"] = old_builds
     model["based_on"] = {k: v[0]["number"] for k, v in latest.items()}
     all_runs = sorted(((r, name, suites[name][1]) for name in latest for r in suites[name][0]["runs"] if r["build"] == build), key=lambda x: x[0]["timestamp"])
-    model["author"] = author or max(latest.values(), key=lambda x: x[0]["timestamp"])[0]["run_by"]
+    model["author"] = author or read_authors(cfg).get(str(build)) or max(latest.values(), key=lambda x: x[0]["timestamp"])[0]["run_by"]
     model["date_from"] = min(r["timestamp"] for r, _, _ in all_runs)
     model["date_to"] = max(r["timestamp"] for r, _, _ in all_runs)
 
@@ -291,18 +292,35 @@ def build_model(cfg, build=None, author=None):
     return model
 
 
-def read_milestones(cfg):
-    f = cfg.project_dir / MILESTONE_FILE
+def _read_by_build(cfg, name):
+    """Đọc file {"<build>": "<chữ>"} của dự án; không có hoặc hỏng thì coi như trống."""
+    f = cfg.project_dir / name
     try:
         return {str(k): str(v) for k, v in json.loads(f.read_text(encoding="utf-8")).items()} if f.exists() else {}
-    except ValueError:
+    except (ValueError, AttributeError):
         return {}
 
 
+def _save_by_build(cfg, name, build, value):
+    data = _read_by_build(cfg, name)
+    data[str(build)] = value.strip()
+    (cfg.project_dir / name).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def read_milestones(cfg):
+    return _read_by_build(cfg, MILESTONE_FILE)
+
+
 def save_milestone(cfg, build, name):
-    data = read_milestones(cfg)
-    data[str(build)] = name.strip()
-    (cfg.project_dir / MILESTONE_FILE).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    _save_by_build(cfg, MILESTONE_FILE, build, name)
+
+
+def read_authors(cfg):
+    return _read_by_build(cfg, AUTHOR_FILE)
+
+
+def save_author(cfg, build, name):
+    _save_by_build(cfg, AUTHOR_FILE, build, name)
 
 
 def plan_check(cfg, model):

@@ -59,7 +59,8 @@ def main():
     ap.add_argument("--results-files", nargs="+", help="các file result-*.json của run_tests.py, theo thứ tự thời gian")
     ap.add_argument("--run-by", default=None, help="người chạy; mặc định lấy từ .nguoi-test")
     ap.add_argument("--run-method", default="Tự động (Playwright)")
-    ap.add_argument("--author", help="summary: người viết báo cáo tổng kết (mặc định: người chạy lượt mới nhất)")
+    ap.add_argument("--author", help="summary: người viết báo cáo tổng kết của build (lưu vào testing/<dự-án>/report-authors.json, lần sau không cần ghi lại; "
+                                     "mặc định: người chạy lượt mới nhất)")
     ap.add_argument("--moc", help="summary: tên sprint/release của build (lưu vào testing/<dự-án>/moc-build.json, lần sau không cần ghi lại)")
     ap.add_argument("--note", default="")
     ap.add_argument("--status", help='ghi đè status theo số, ví dụ "2=Đạt kèm lỗi đã biết"')
@@ -88,10 +89,14 @@ def main():
                       "Chạy test và ghi lượt trước (skill chay-test-tu-dong); không có số liệu thì không lập báo cáo.")
                 return 2
             if args.moc:
-                build = summary_report.build_model(cfg, args.build, args.author)["build"]
+                build = summary_report.build_model(cfg, args.build)["build"]
                 summary_report.save_milestone(cfg, build, args.moc)
                 print(f"Đã ghi build {build} thuộc mốc: {args.moc.strip()}")
-            written = summary_report.build_pages(cfg, args.build, args.author)
+            if args.author and args.author.strip():
+                build = summary_report.build_model(cfg, args.build)["build"]
+                summary_report.save_author(cfg, build, args.author)
+                print(f"Đã ghi người viết báo cáo của build {build}: {args.author.strip()}")
+            written = summary_report.build_pages(cfg, args.build)
             print("Đã sinh: " + (", ".join(str(x.relative_to(config.ROOT)) for x in written) or "(chưa có lượt chạy nào để tổng hợp)"))
             _print_offer(cfg)
             return 0
