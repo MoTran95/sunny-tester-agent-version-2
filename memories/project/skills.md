@@ -18,7 +18,7 @@
 
 ## Test case 13 cột
 `Mã | Tình huống | Ưu tiên | Kỹ thuật | Điều kiện trước | Các bước | Dữ liệu test | Kết quả mong đợi | Nguồn | Kết quả thực tế | Trạng thái | Người viết | Tự động hóa`.
-- `Trạng thái` ∈ Chưa chạy, Đạt, Không đạt, Bị chặn, Bỏ qua. `Người viết`/người chạy/người chốt mặc định = `config.default_author()`: dòng đầu `.nguoi-test` (gốc repo, không commit, mỗi máy một file) → "Chưa ghi tên" (bỏ tên ghi cứng 2026-11-19; `--nguoi-viet`/`--run-by`/`--nguoi` đổi).
+- `Trạng thái` ∈ Chưa chạy, Đạt, Không đạt, Bị chặn, Bỏ qua. `Người viết`/người chạy/người chốt mặc định = `config.default_author()`: dòng đầu `.nguoi-test` (gốc repo, không commit, mỗi máy một file) → "Chưa ghi tên" (bỏ tên ghi cứng 2026-11-19; `--nguoi-viet`/`--run-by`/`--nguoi` đổi). Hỏi một lần, cách đổi người: `CLAUDE.md` bước 0.
 - `Tự động hóa` ∈ `Chưa có` / `Có: <đường dẫn script>` / `Không tự động được: <lý do>`. Chạy test rồi mới đánh kết quả và chọn ca lưu script. Công cụ tự động: **Playwright (Python)**, thư viện dùng chung + cách viết script + bẫy: `project/tu-dong-hoa-test.md`.
 - `truy-vet.py` đọc cột theo tên, bỏ 3 cột ghi khi chạy (điền kết quả không làm TC bị coi là sửa).
 
