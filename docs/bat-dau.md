@@ -107,4 +107,4 @@ Mỗi website làm một kiểu, nên có lúc bộ kit đọc sai hoặc ghi th
 
 Đọc chỗ nào không hiểu thì cứ nhắn "Mình không hiểu, giải thích lại đơn giản hơn". Bạn không cần biết code.
 
-Bản sửa chỉ nằm trên máy bạn. Muốn bỏ thì nói "Bỏ bản sửa bộ kit, trả lại bản gốc". Muốn lên bản mới thì nói "Cập nhật bộ kit"; bản sửa nào còn cần sẽ được giữ lại.
+Bản sửa chỉ nằm trên máy bạn. Muốn bỏ thì nói "Bỏ bản sửa bộ kit, trả lại bản gốc". Muốn lên bản mới thì nói "Cập nhật bộ kit"; dự án, tên người test và bản sửa nào còn cần đều được giữ lại. Nếu bạn và bản mới cùng sửa một chỗ, Claude dừng lại hỏi bạn chọn nội dung nào.

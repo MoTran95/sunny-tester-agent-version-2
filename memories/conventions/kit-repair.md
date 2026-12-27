@@ -36,5 +36,5 @@
 Script không nằm trong danh sách bộ kiểm (`danh_sach_bo_kiem`), skill, khuôn, tài liệu: sửa thẳng, chạy selftest liên quan, báo người dùng.
 
 ## Sau khi sửa
-- `check-srs` hiện nhắc "đang dùng bản sửa riêng": bình thường. Cập nhật bộ kit luôn bằng `update` (không `git pull` trần: sẽ vướng tệp đã sửa); lệnh tự bỏ bản sửa khi bản mới đã hết lỗi.
+- `check-srs` hiện nhắc "đang dùng bản sửa riêng": bình thường. Cập nhật bộ kit luôn bằng `update` (không `git pull` trần: sẽ vướng tệp đã sửa); lệnh tự bỏ bản sửa khi bản mới đã hết lỗi, và gộp lại phần dự án mà `tao-du-an.py` đã thêm vào `MEMORY.md`, `overview.md`. Lệnh báo hai bên cùng sửa một chỗ: chưa có gì đổi, hỏi người dùng rồi mới dùng `--take-new` (bản của họ cất ở `.kit-repair/update-backup/`).
 - Bản sửa, bản nháp không commit, chỉ ở máy này.

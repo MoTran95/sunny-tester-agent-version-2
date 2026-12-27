@@ -15,7 +15,8 @@ Commands (repo root; Mac: python3):
     python -X utf8 scripts/repair-kit.py apply r1      # TESTER ONLY (approve-repair file)
     python -X utf8 scripts/repair-kit.py undo r1       # back to the original (or: undo all)
     python -X utf8 scripts/repair-kit.py status
-    python -X utf8 scripts/repair-kit.py update        # git pull that keeps repairs still needed, drops those fixed upstream
+    python -X utf8 scripts/repair-kit.py update        # new version from GitHub; keeps the tester's own changes and repairs still needed
+    python -X utf8 scripts/repair-kit.py update --take-new   # TESTER decides: where both changed the same lines, use the new version
 Guide for the AI: memories/conventions/kit-repair.md. Drafts and record stay on this machine (not committed).
 """
 import argparse
@@ -44,6 +45,8 @@ JARGON = re.compile(r"[<>{}\[\]=;`_]|\w\(\)|\.(py|js|json|css|html?|md)\b|\b(css
                     r"regex|null|undefined|node|shadow root|bounding|parse|render|selector|exception|timeout|hook)\b", re.I)
 LOCKED = {"scripts/hook-kiem.py", "scripts/hook-kiem.sh", "scripts/repair-kit.py", ".claude/settings.json", ".agents/hooks.json",
           ".githooks/pre-commit"}
+# Shared lists where every project adds its own lines (tao-du-an.py): when both sides add lines at the same place, keep both.
+LISTS = {"memories/MEMORY.md", "memories/project/overview.md", ".env.example"}
 CONFIRM = "dong y"
 PY = "python" if sys.platform == "win32" else "python3"
 TEST_TEMPLATE = '''#!/usr/bin/env python3
@@ -358,13 +361,124 @@ def status():
         print("Bộ kit đang là bản gốc, không có bản sửa riêng.")
 
 
-def update():
-    """git pull; then for each repair: fixed upstream → drop it; file untouched upstream → put the approved content back."""
+def lf(data):
+    return data.replace(b"\r\n", b"\n")
+
+
+def merge_text(base, new, mine, union=False):
+    """3-way merge of one file. (merged bytes, True) or (None, False) when both sides changed the same lines."""
+    if lf(mine) == lf(new):
+        return new, True
+    with tempfile.TemporaryDirectory(prefix="repair-kit-", ignore_cleanup_errors=True) as t:
+        paths = [Path(t) / n for n in ("new", "base", "mine")]
+        for p, data in zip(paths, (new, base, mine)):
+            p.write_bytes(lf(data))
+        r = subprocess.run(["git", "merge-file", "-p", *(["--union"] if union else []), *map(str, paths)], capture_output=True)
+    if r.returncode != 0:
+        return None, False
+    return (r.stdout.replace(b"\n", b"\r\n") if b"\r\n" in new else r.stdout), True
+
+
+def names(*args):
+    return {x for x in git("-c", "core.quotepath=false", "diff", "--name-only", "-z", *args, raw=True)[1].decode("utf-8", "replace").split("\0") if x}
+
+
+def pull(take_new):
+    """Bring in the new version without losing what the tester changed. Returns 0 = done, 1 = nothing was changed.
+
+    A plain `git pull` refuses as soon as the new version touches a file the tester also has open changes in. That is the
+    normal case, not a rare one: creating a project adds lines to the shared lists (LISTS). So: copy those files aside, take
+    the new version, merge the tester's lines back. Anything that cannot be merged safely → put everything back and say which file."""
+    code, up = git("rev-parse", "--abbrev-ref", "@{u}")
+    if code != 0:
+        print("Nhánh này chưa nối với GitHub nên không lấy bản mới được.")
+        return 1
+    if git("rev-parse", "-q", "--verify", "MERGE_HEAD")[0] == 0:
+        print("Đang có một lần gộp (merge) làm dở từ trước. AI dừng, hỏi người dùng muốn làm nốt hay bỏ, rồi mới cập nhật.")
+        return 1
+    code, out = git("fetch", "--quiet", up.split("/", 1)[0])
+    if code != 0:
+        print(f"Không tải được bản mới từ GitHub (mất mạng, hoặc chưa đăng nhập GitHub?): {out}")
+        return 1
+    old = git("rev-parse", "HEAD")[1]
+    if git("rev-list", "--count", "HEAD..@{u}")[1] == "0":
+        print("Bộ kit đang là bản mới nhất.")
+        return 0
+    own_commits = git("rev-list", "--count", "@{u}..HEAD")[1] != "0"
+    both = sorted(names("HEAD") & names("HEAD...@{u}"))
+    mine = {f: (ROOT / f).read_bytes() if (ROOT / f).is_file() else None for f in both}
+    base = {f: git("show", f"HEAD:{f}", raw=True) for f in both}
+    safe = DRAFTS / "update-backup" / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    for f, data in mine.items():
+        if data is not None:
+            (safe / f).parent.mkdir(parents=True, exist_ok=True)
+            (safe / f).write_bytes(data)
+
+    def put_back():
+        for f, data in mine.items():
+            if data is None:
+                (ROOT / f).unlink(missing_ok=True)
+            else:
+                (ROOT / f).parent.mkdir(parents=True, exist_ok=True)
+                (ROOT / f).write_bytes(data)
+
+    if both:
+        code, out = git("checkout", "HEAD", "--", *both)
+        if code != 0:
+            put_back()
+            print(f"Chưa lấy bản mới, tệp của bạn còn nguyên: {out}")
+            return 1
+    code, out = git("merge", "--no-edit" if own_commits else "--ff-only", "--quiet", "@{u}")
+    if code != 0:
+        clash = sorted(names("--diff-filter=U"))
+        git("merge", "--abort")
+        put_back()
+        print("Chưa lấy bản mới, mọi tệp trở lại như trước." + (f" Bạn đã lưu (commit) thay đổi trùng chỗ với bản mới ở: {', '.join(clash)}. "
+              "AI dừng, giải thích cho người dùng rồi hỏi giữ phần nào." if clash else f" Git báo: {out}"))
+        return 1
+    guarded = LOCKED | set(kit_files()) if both else set()
+    merged, clash = {}, []
+    for f in both:
+        now = (ROOT / f).read_bytes() if (ROOT / f).is_file() else None
+        if f.endswith(".html") and (ROOT / f).with_suffix(".md").exists():
+            continue   # generated page: rebuilt below from its .md
+        if now is not None and mine[f] is not None and base[f][0] == 0 and (f not in guarded or lf(mine[f]) == lf(now)):
+            result, ok = merge_text(base[f][1], now, mine[f], union=f in LISTS)
+            if ok:
+                merged[f] = result
+                continue
+        clash.append(f)
+    if clash and not take_new:
+        code, out = git("reset", "--keep", old)
+        if code != 0:
+            print(f"LỖI: không quay về bản cũ được: {out}. Bản của bạn cất ở {safe.relative_to(ROOT).as_posix()}/")
+            return 1
+        put_back()
+        print("Chưa lấy bản mới, mọi tệp trở lại như trước. Bạn và bản mới cùng sửa một chỗ ở: " + ", ".join(clash) + ".\n"
+              "AI dừng, nói cho người dùng biết họ đã sửa gì ở đó rồi hỏi: (1) dùng nội dung bản mới, phần họ sửa được cất riêng: "
+              f"{PY} -X utf8 scripts/repair-kit.py update --take-new; (2) chưa cập nhật.")
+        return 1
+    for f, data in merged.items():
+        (ROOT / f).write_bytes(data)
+    print(f"Đã lấy bản mới ({git('rev-list', '--count', '--no-merges', old + '..@{u}')[1]} lần cập nhật).")
+    if merged:
+        print("Giữ nguyên phần bạn đã thêm ở: " + ", ".join(merged))
+    if clash:
+        print(f"Dùng nội dung bản mới ở: {', '.join(clash)}. Bản bạn đã sửa cất ở {safe.relative_to(ROOT).as_posix()}/")
+    builder = ROOT / "scripts" / "build_docs.py"
+    if builder.exists():
+        r = subprocess.run([sys.executable, "-X", "utf8", str(builder), "--all"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        print("Đã sinh lại các trang HTML." if r.returncode == 0 else
+              f"NHẮC: chưa sinh lại được trang HTML, chạy {PY} -X utf8 scripts/build_docs.py --all để xem lý do.")
+    return 0
+
+
+def update(take_new=False):
+    """New version, then for each repair: fixed upstream → drop it; file untouched upstream → put the approved content back."""
     rec = load_json(RECORD, {}).get("repairs", {})
     if rec:
         undo("all")
-    code, out = git("pull", "--ff-only")
-    print(out)
+    code = pull(take_new)
     left = []
     for rid, r in rec.items():
         kept = DRAFTS / "applied" / rid
@@ -383,7 +497,7 @@ def update():
             left.append(rid)
             print(f"{rid}: vẫn còn lỗi nhưng tệp gốc đã đổi. Làm lại từ bước start (tham khảo .kit-repair/applied/{rid}/).")
     if code != 0:
-        sys.exit("LỖI: git pull không xong (xem dòng trên). Bộ kit vẫn ở bản cũ.")
+        sys.exit("Bộ kit vẫn ở bản cũ (lý do ở dòng trên).")
     return 1 if left else 0
 
 
@@ -397,12 +511,15 @@ def main():
     for c in ("check", "show", "apply", "undo"):
         sub.add_parser(c).add_argument("id")
     sub.add_parser("status")
-    sub.add_parser("update")
+    u = sub.add_parser("update")
+    u.add_argument("--take-new", action="store_true", help="chỗ người dùng và bản mới cùng sửa: dùng bản mới, bản của họ cất riêng (người dùng quyết)")
     a = ap.parse_args()
     if a.cmd == "start":
         return start(a.files, a.reason, a.skip_update)
-    if a.cmd in ("status", "update"):
-        return globals()[a.cmd]()
+    if a.cmd == "status":
+        return status()
+    if a.cmd == "update":
+        return update(a.take_new)
     return globals()[a.cmd](a.id)
 
 
