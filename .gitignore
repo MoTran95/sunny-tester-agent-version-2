@@ -20,3 +20,6 @@ evidence/**/trace-tmp/
 # bản sửa bộ kit riêng của máy này (scripts/repair-kit.py)
 .kit-repair/
 .kit-repairs.json
+
+# khung đỏ "bộ kiểm khác GitHub" của riêng máy này (scripts/test_automation/docs_pages.py)
+.kit-status.js

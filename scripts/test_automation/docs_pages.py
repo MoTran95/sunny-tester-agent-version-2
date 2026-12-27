@@ -10,6 +10,7 @@ và trang tổng `testing/<dự-án>/index.html` link tới mọi tài liệu, k
 """
 import hashlib
 import html
+import json
 import os
 import re
 from pathlib import Path
@@ -545,14 +546,34 @@ def _canh_bao_bang_chung(srs, feature):
         return f'<div class="small" style="color:#b42318">Chưa kiểm được bằng chứng của SRS ({html.escape(type(ex).__name__)})</div>'
     box = '<div style="border:2px solid #d92d20;background:#fef3f2;color:#b42318;border-radius:8px;padding:8px 10px;margin:6px 0">'
     out = ""
-    if bo_kiem:   # người dùng chốt 2026-12-17: khung đỏ phải nói đúng lý do, không gán lỗi bộ kiểm thành lỗi chữ SRS
-        out += (box + '<b>Bộ kiểm trên máy này khác bản trên GitHub</b>, nên chưa tin được kết quả kiểm (nội dung SRS có thể không sai). '
-                'Người phát bộ kit vừa sửa bộ kiểm: push bản sửa lên GitHub. Người dùng bộ kit: nhờ AI "Cập nhật toolkit lên bản mới nhất '
-                '(git pull)", không tự sửa bộ kiểm.</div>')
+    show_kit_status(bool(bo_kiem))
+    out += KIT_STATUS_SLOT   # same HTML on every machine: whether the checkers match GitHub is about the machine, not the project
     if noi_dung:
         out += (box + f'<b>SRS chưa qua kiểm bằng chứng: {len(noi_dung)} lỗi.</b> Có chữ ghi là thấy trên màn hình mà ảnh chụp không chứng minh được. '
                 f'Nhờ AI: "Chạy check-srs cho tính năng {html.escape(feature)} và sửa hết lỗi bằng chứng."</div>')
     return out
+
+
+# The red box "checkers differ from GitHub" is loaded from a git-ignored file at the repo root, never written into the page.
+# Written into the page (until 2026-12-27) it changed a committed page every time a checker was edited, so each fix needed a
+# second "remove the box" commit and the push gate reported a stale page.
+KIT_STATUS_FILE = ".kit-status.js"
+KIT_STATUS_SLOT = f'<div class="kit-status"></div><script src="../../{KIT_STATUS_FILE}"></script>'
+KIT_STATUS_TEXT = ('<b>Bộ kiểm trên máy này khác bản trên GitHub</b>, nên chưa tin được kết quả kiểm (nội dung SRS có thể không sai). '
+                   'Nhờ AI: "Cập nhật bộ kit", không tự sửa bộ kiểm.')
+
+
+def show_kit_status(differs):
+    """Turn the box on or off for this machine only."""
+    f = config.ROOT / KIT_STATUS_FILE
+    if not differs:
+        f.unlink(missing_ok=True)
+        return
+    box = "border:2px solid #d92d20;background:#fef3f2;color:#b42318;border-radius:8px;padding:8px 10px;margin:6px 0"
+    text = ("document.querySelectorAll('.kit-status').forEach(function(e){e.style.cssText=" + json.dumps(box) + ";e.innerHTML="
+            + json.dumps(KIT_STATUS_TEXT, ensure_ascii=False) + "});\n")
+    if not f.exists() or f.read_text(encoding="utf-8") != text:
+        f.write_text(text, encoding="utf-8", newline="\n")
 
 
 def split_srs_errors(errors):

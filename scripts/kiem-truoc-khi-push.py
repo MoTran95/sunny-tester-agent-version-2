@@ -12,6 +12,8 @@ rồi làm mọi việc trong đó, nên dữ liệu dự án thật và file đ
 1. Lệnh kiểm tự động: tên cũ (tra-ten-cu --kiem), bộ nhớ và trang HTML (kiem-tra-bo-nho), lẫn dự án (kiem-tra-lan-du-an),
    selftest thư viện chạy test (run_selftest), quy tắc trên mọi tệp (hook-kiem --kiem-toan-bo: script test, SRS, sơ đồ,
    bằng chứng), mọi scripts/selftest/test_*.py đã commit. GitHub chạy đúng lệnh này mỗi lần push (.github/workflows/kiem-tra.yml).
+   Kèm một máy học viên giả: đang ở bản đã đưa lên GitHub, có một dự án và tên người test, rồi cập nhật lên bản sắp đưa lên.
+   Không cập nhật được, mất dữ liệu hoặc cập nhật xong bộ kiểm báo lỗi thì không đạt.
 2. Smoke thật trên địa chỉ trong auto-config.json của dự án (mặc định đọc .du-an-hien-tai):
    - bản tiếng Việt: dự án như đang commit; đăng nhập các tài khoản smoke cần, chạy --smoke, ghi lượt, sinh trang;
    - bản tiếng Anh: thay thư mục dự án bằng bộ mẫu `evidence/<dự-án>/_src/kiem-truoc-khi-push/en/` (nếu có), chạy như trên,
@@ -102,6 +104,64 @@ def static_checks(copy):
          note_from=last_line(r"Kết quả"))
     for t in sorted((copy / "scripts" / "selftest").glob("test_*.py")):
         step(f"Test {t.name}", [PY, "-X", "utf8", f"scripts/selftest/{t.name}"], copy, note_from=last_line(r"\S"))
+
+
+def student_upgrade(base):
+    """A machine on the released version, with a project of its own, must reach the version about to be pushed and lose nothing.
+    Added 2026-12-27: nothing tested this path, so a release that blocked every machine with a project was found only by luck."""
+    started, name = time.time(), "Máy học viên có dự án lên được bản này, không mất gì"
+
+    def g(where, *args):
+        r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.test", *args], cwd=where, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        return r.returncode, (r.stdout + r.stderr).strip()
+    head, branch = git("rev-parse", "HEAD"), git("rev-parse", "--abbrev-ref", "HEAD")
+    released = git("rev-parse", "-q", "--verify", f"refs/remotes/origin/{branch}")
+    if not released or released == head:   # already pushed (GitHub runs this after the push), or no remote: the version before
+        released = git("rev-parse", "-q", "--verify", "HEAD~1")
+    if not released:
+        return record(name, True, "chưa có bản trước để so, bỏ qua", started)
+    hub, pc, env = base / "hub.git", base / "hoc-vien", {k: v for k, v in ENV.items() if k != "KIEM_BAN_SAO_HEAD"}
+    old_env = dict(ENV)
+    ENV.clear(), ENV.update(env)
+    try:
+        for args in (("clone", "-q", "--bare", str(ROOT), str(hub)), ("-C", str(hub), "update-ref", "refs/heads/release", released),
+                     ("clone", "-q", "-b", "release", str(hub), str(pc))):
+            code, out = g(base, *args)
+            if code != 0:
+                return record(name, False, "không dựng được máy giả", started, out)
+        slug = "-".join(("du", "an", "thu", "cap", "nhat"))   # joined: the leak check must not find this project in the kit
+        code, out = run([PY, "-X", "utf8", "scripts/tao-du-an.py", slug, " ".join(("Dự", "án", "thử", "cập", "nhật"))], pc)
+        (pc / ".nguoi-test").write_text("Tester Thử\n", encoding="utf-8")
+        (pc / ".env").write_text("KEEP_ME=1\n", encoding="utf-8")
+        (pc / "testing" / slug / "ghi-chu.md").write_text("# Ghi chú\n\nCủa riêng máy này.\n", encoding="utf-8")
+        own = {p: p.read_bytes() for d in ("memories/modules", "srs", "testing", "evidence") for p in (pc / d / slug).rglob("*")
+               if p.is_file() and p.suffix != ".html"}
+        own.update({pc / f: (pc / f).read_bytes() for f in (".nguoi-test", ".env", ".du-an-hien-tai")})
+        shared = ("memories/MEMORY.md", "memories/project/overview.md")
+        if code != 0 or not all(slug in (pc / f).read_text(encoding="utf-8") for f in shared):
+            return record(name, False, "bản đã đưa lên không tạo được dự án", started, out)
+        g(hub, "update-ref", "refs/heads/release", head)
+        update, note = [PY, "-X", "utf8", "scripts/repair-kit.py", "update"], ""
+        code, out = run(update, pc)
+        if code != 0 and "--take-new" not in (pc / "scripts/repair-kit.py").read_text(encoding="utf-8"):
+            # released before 2026-12-27: its update command cannot do this alone, testers paste the message with these steps
+            blocked = [x.strip() for x in out.splitlines() if x.startswith("\t")]
+            if blocked and g(pc, "stash", "push", "-q", "--", *blocked)[0] == 0:
+                code, out = run(update, pc)
+                code, out = (g(pc, "stash", "pop") if code == 0 else (code, out))
+                note = "bản đang phát còn lệnh cập nhật cũ: PHẢI gửi học viên câu dán cập nhật"
+        problems = [] if code == 0 and g(pc, "rev-parse", "HEAD")[1] == head else ["không lên được bản mới"]
+        problems += [f"mất hoặc đổi {p.relative_to(pc).as_posix()}" for p, data in own.items() if not p.exists() or p.read_bytes() != data]
+        problems += [f"mất dòng dự án trong {f}" for f in shared if slug not in (pc / f).read_text(encoding="utf-8")]
+        if not problems:
+            run([PY, "-X", "utf8", "scripts/build_docs.py", "--all"], pc)
+            check_code, check_out = run([PY, "-X", "utf8", "scripts/kiem-tra-bo-nho.py"], pc)
+            if check_code != 0:
+                problems, out = ["cập nhật xong bộ kiểm báo lỗi"], check_out
+        record(name, not problems, "; ".join(problems) or note or f"từ {released[:7]} lên {head[:7]}", started, out)
+    finally:
+        ENV.clear(), ENV.update(old_env)
 
 
 # ---------- 2. smoke thật ----------
@@ -262,6 +322,7 @@ def main():
             if (ROOT / f).exists():
                 shutil.copy2(ROOT / f, copy / f)
         static_checks(copy)
+        student_upgrade(base)
 
         if not a.khong_chay_that:
             project = a.du_an or ((ROOT / ".du-an-hien-tai").read_text(encoding="utf-8").strip() if (ROOT / ".du-an-hien-tai").exists() else "")
