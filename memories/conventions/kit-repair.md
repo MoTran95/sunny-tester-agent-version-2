@@ -30,11 +30,11 @@
 ## Không được
 - Nới, bỏ một luật kiểm để nội dung qua được. Bản sửa chỉ làm bộ kit đọc/kiểm **đúng hơn**.
 - Sửa thẳng tệp bộ kiểm, `.kit-repairs.json`, `result.json`.
-- Sửa phần khóa (hook, tệp khai hook, `pre-commit`, `repair-kit.py`): chỉ đổi qua `update`.
+- Sửa phần khóa (hook, tệp khai hook, `pre-commit`, `repair-kit.py`, `kit_source.py`): chỉ đổi qua `update`.
 
 ## Tệp ngoài bộ kiểm
 Script không nằm trong danh sách bộ kiểm (`danh_sach_bo_kiem`), skill, khuôn, tài liệu: sửa thẳng, chạy selftest liên quan, báo người dùng.
 
 ## Sau khi sửa
-- `check-srs` hiện nhắc "đang dùng bản sửa riêng": bình thường. Cập nhật bộ kit luôn bằng `update` (không `git pull` trần: sẽ vướng tệp đã sửa); lệnh tự bỏ bản sửa khi bản mới đã hết lỗi, và gộp lại phần dự án mà `tao-du-an.py` đã thêm vào `MEMORY.md`, `overview.md`. Lệnh báo hai bên cùng sửa một chỗ: chưa có gì đổi, hỏi người dùng rồi mới dùng `--take-new` (bản của họ cất ở `.kit-repair/update-backup/`).
+- `check-srs` hiện nhắc "đang dùng bản sửa riêng": bình thường. Cập nhật bộ kit luôn bằng `update` (không `git pull` trần: sẽ vướng tệp đã sửa, và báo "mới nhất" nhầm khi nhánh nối repo riêng của người dùng; `update` tự tìm repo bộ kit theo địa chỉ, `scripts/kit_source.py`); lệnh tự bỏ bản sửa khi bản mới đã hết lỗi, và gộp lại phần dự án mà `tao-du-an.py` đã thêm vào `MEMORY.md`, `overview.md`. Lệnh báo hai bên cùng sửa một chỗ: chưa có gì đổi, hỏi người dùng rồi mới dùng `--take-new` (bản của họ cất ở `.kit-repair/update-backup/`).
 - Bản sửa, bản nháp không commit, chỉ ở máy này.

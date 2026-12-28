@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import _venv  # noqa: E402
+import kit_source  # noqa: E402
 
 PY = "python" if sys.platform == "win32" else "python3"
 RECHECK = f"rồi chạy lại {PY} -X utf8 scripts/check-ready.py {{skill}} và chép kết quả cho mình xem."
@@ -98,16 +99,15 @@ def check_git_clone():
 
 
 def check_kit_up_to_date():
-    code, upstream = _git("rev-parse", "--abbrev-ref", "@{u}")
-    if code != 0:
+    remote, new = kit_source.find(_git, ROOT)
+    if not remote:
         return Item("warn", "Bản bộ kit mới nhất", "nhánh chưa nối với GitHub nên không so được",
                     "bản cũ có thể thiếu các bộ kiểm chặn lỗi", "")
-    remote = upstream.strip().split("/", 1)[0]
     fetched, out = _git("fetch", "--quiet", remote, timeout=40)
-    if fetched != 0:
+    if fetched != 0 or _git("rev-parse", "-q", "--verify", new)[0] != 0:
         return Item("warn", "Bản bộ kit mới nhất", "không tải được thông tin từ GitHub (mất mạng?), chưa so được",
                     "bản cũ có thể thiếu các bộ kiểm chặn lỗi", "")
-    _, behind = _git("rev-list", "--count", "HEAD..@{u}")
+    _, behind = _git("rev-list", "--count", f"HEAD..{new}")
     behind = int(behind.strip() or 0) if behind.strip().isdigit() else 0
     if behind:
         return Item("missing", "Bản bộ kit mới nhất", f"máy này cũ hơn bản trên GitHub {behind} lần cập nhật",
@@ -211,7 +211,7 @@ def check_hook():
             command = declared["command"].strip()
         except (OSError, ValueError, KeyError, IndexError, TypeError):
             return Item("missing", f"Bộ kiểm tự động ({app})", ".claude/settings.json không khai hook PreToolUse",
-                        "không có hook thì không gì chặn AI ghi sai", "Cập nhật bộ kit lên bản mới nhất bằng git pull, " + RECHECK)
+                        "không có hook thì không gì chặn AI ghi sai", "Cập nhật bộ kit lên bản mới nhất bằng scripts/repair-kit.py update, " + RECHECK)
         if command.startswith("sh "):   # sh scripts/hook-kiem.sh tries .venv python, python3, python, py
             sh = shutil.which("sh") or next((p for p in (r"C:\Program Files\Git\bin\sh.exe", r"C:\Program Files (x86)\Git\bin\sh.exe")
                                              if os.path.exists(p)), None)
@@ -227,13 +227,13 @@ def check_hook():
             if not _python_ok(interpreter):
                 return Item("missing", f"Bộ kiểm tự động ({app})", f"lệnh hook gọi `{interpreter}` nhưng máy không có Python 3.10+ tên đó",
                             "Claude Code coi hook lỗi là lỗi không chặn và để AI làm tiếp, nên lỗi lọt qua mà không ai biết",
-                            "Bộ kiểm tự động không chạy được trên máy mình. Cập nhật bộ kit lên bản mới nhất bằng git pull "
+                            "Bộ kiểm tự động không chạy được trên máy mình. Cập nhật bộ kit lên bản mới nhất bằng scripts/repair-kit.py update "
                             "(bản mới gọi hook qua sh và tự tìm Python), nếu vẫn thiếu thì cài Python theo "
                             "docs/cai-dat-may-moi.md (hỏi mình trước khi cài), " + RECHECK)
             if declared.get("onFailure") != "block":
                 return Item("warn", f"Bộ kiểm tự động ({app})",
                             "hook chưa đặt onFailure: block, nên nếu hook hỏng thì AI vẫn làm tiếp",
-                            "theo tài liệu Claude Code, hook lỗi mặc định không chặn", "Cập nhật bộ kit lên bản mới nhất bằng git pull, " + RECHECK)
+                            "theo tài liệu Claude Code, hook lỗi mặc định không chặn", "Cập nhật bộ kit lên bản mới nhất bằng scripts/repair-kit.py update, " + RECHECK)
     try:
         spec = importlib.util.spec_from_file_location("hook_kiem", ROOT / "scripts" / "hook-kiem.py")
         mod = importlib.util.module_from_spec(spec)

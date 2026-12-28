@@ -39,6 +39,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import kit_source  # noqa: E402
+
 NGAY_AP_DUNG = "2026-12-17"
 ID_DONG = re.compile(r"[A-Z][A-Z0-9]*-(?:S\d+-)?(?:AC|R|M)\d+")
 ID_MA = re.compile(r"^[A-Z][A-Z0-9]*-[A-Z0-9-]+$")
@@ -1052,7 +1055,7 @@ def kiem_bao_cao(src, thu_muc_anh, bat_buoc=True):
 
 
 BO_KIEM = ["scripts/kiem-bang-chung-srs.py", "scripts/tu-noi-so-do.txt", "scripts/su-that-srs.py", "scripts/chup-thao-tac.py", "scripts/check-ready.py",
-           "scripts/test_automation/results.py", "scripts/test_automation/runner.py", "scripts/test_automation/report.py",
+           "scripts/kit_source.py", "scripts/test_automation/results.py", "scripts/test_automation/runner.py", "scripts/test_automation/report.py",
            "scripts/test_automation/docs_pages.py"]
 
 
@@ -1072,8 +1075,8 @@ _TV = {}
 
 
 # Phần khóa: không nhận bản sửa riêng, chỉ đổi qua cập nhật bộ kit (cùng danh sách LOCKED của scripts/repair-kit.py).
-KHONG_NHAN_BAN_SUA = {"scripts/hook-kiem.py", "scripts/hook-kiem.sh", "scripts/repair-kit.py", ".claude/settings.json",
-                      ".agents/hooks.json", ".githooks/pre-commit"}
+KHONG_NHAN_BAN_SUA = {"scripts/hook-kiem.py", "scripts/hook-kiem.sh", "scripts/repair-kit.py", "scripts/kit_source.py",
+                      ".claude/settings.json", ".agents/hooks.json", ".githooks/pre-commit"}
 
 
 def approved_repairs():
@@ -1119,8 +1122,9 @@ def _toan_ven_cache(goc):
     if ten:
         kq.append("BỘ KIỂM ĐÃ BỊ SỬA so với bản đã tải (" + ", ".join(ten) + "): kết quả kiểm không còn tin được. "
                   "Trả lại bản gốc: git checkout -- " + " ".join(ten))
-    ma_u, nhanh = _git("rev-parse", "--abbrev-ref", "@{u}")
-    if ma_u != 0:
+    remote, new = kit_source.find(_git)
+    followed_code, followed = _git("rev-parse", "--abbrev-ref", "@{u}")
+    if not remote or followed_code != 0:
         kq.append("không so được bộ kiểm với bản trên GitHub (nhánh chưa nối với GitHub).")
     else:
         import subprocess
@@ -1129,17 +1133,24 @@ def _toan_ven_cache(goc):
         fh = Path(fh) if Path(fh).is_absolute() else ROOT / fh
         if not fh.exists() or time.time() - fh.stat().st_mtime > 600:   # tải lại tối đa 10 phút một lần (hook gọi nhiều)
             try:   # lấy bản mới nhất trên GitHub; học viên không có quyền đẩy nên bản đó là chuẩn
-                subprocess.run(["git", "-C", str(ROOT), "fetch", "--quiet", nhanh.split("/", 1)[0]], capture_output=True, timeout=25)
+                subprocess.run(["git", "-C", str(ROOT), "fetch", "--quiet", remote], capture_output=True, timeout=25)
             except Exception:
                 pass
         # sửa trên máy rồi commit (có trên máy, không có trên GitHub): lỗi. GitHub có bản mới hơn: chỉ nhắc cập nhật.
-        _, sua_rieng = _git("diff", "--name-only", "@{u}...HEAD", "--", *tep)
+        # Nhánh nối với repo riêng của người test (new khác followed): vừa cập nhật thì tệp mới của bộ kit chưa có ở repo riêng,
+        # đó không phải bị sửa. Chỉ tính tệp khác cả repo riêng lẫn bản bộ kit đã lấy về.
+        if _git("rev-parse", "-q", "--verify", new)[0] != 0:
+            new = followed
+        _, sua_rieng = _git("diff", "--name-only", f"{followed}...HEAD", "--", *tep)
         sua_rieng = [t for t in sua_rieng.splitlines() if t not in duyet]
+        if new != followed:
+            changed = set(_git("diff", "--name-only", f"{new}...HEAD", "--", *tep)[1].splitlines())
+            sua_rieng = [t for t in sua_rieng if t in changed]
         if sua_rieng:
             kq.append("BỘ KIỂM ĐÃ BỊ SỬA RỒI COMMIT trên máy này (" + ", ".join(sua_rieng) + "): khác bản gốc trên "
-                      "GitHub, kết quả kiểm không còn tin được. Trả lại bản gốc: git checkout @{u} -- "
+                      "GitHub, kết quả kiểm không còn tin được. Trả lại bản gốc: git checkout " + new + " -- "
                       + " ".join(sua_rieng))
-        _, moi_hon = _git("diff", "--name-only", "HEAD...@{u}", "--", *tep)
+        _, moi_hon = _git("diff", "--name-only", f"HEAD...{new}", "--", *tep)
         if moi_hon:
             kq.append("Toolkit trên GitHub đã có bản bộ kiểm mới hơn (" + ", ".join(moi_hon.splitlines()) + "). Nhờ AI: "
                       "\"Cập nhật toolkit lên bản mới nhất bằng scripts/repair-kit.py update.\"")

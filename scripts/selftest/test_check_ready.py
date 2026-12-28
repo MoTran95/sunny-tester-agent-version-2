@@ -33,7 +33,7 @@ AG_HOOKS = {"kiem-su-that": {"PreToolUse": [{"matcher": "write_file|edit_file|ru
 def make_repo(tmp, project=None, tester=None, url=None, settings=GOOD_HOOK, antigravity=False):
     repo = Path(tempfile.mkdtemp(dir=tmp))
     (repo / "scripts").mkdir()
-    for f in ("check-ready.py", "_venv.py", "hook-kiem.py", "hook-kiem.sh"):
+    for f in ("check-ready.py", "kit_source.py", "_venv.py", "hook-kiem.py", "hook-kiem.sh"):
         shutil.copy(ROOT / "scripts" / f, repo / "scripts" / f)
     if antigravity:   # Antigravity build: hooks in .agents/hooks.json, no .claude/
         (repo / ".agents").mkdir()

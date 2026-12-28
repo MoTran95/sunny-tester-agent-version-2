@@ -134,15 +134,16 @@ else:
         ok(f".env có {len(present)} khóa {prefix}… (không in giá trị)")
 
 print("5. Cấu hình Claude trong repo")
+UPDATE_HINT = "nhờ AI: \"Cập nhật bộ kit\" (scripts/repair-kit.py update)"
 for name in ("feature-exploration-report", "srs-from-website", "phan-tich-requirement", "tao-checklist-test-case", "tao-smoke-test", "de-xuat-regression", "lap-ke-hoach-retest", "tao-bug-report", "chay-test-tu-dong", "suggest-extra-tests"):
     p = os.path.join(ROOT, ".claude", "skills", name, "SKILL.md")
-    ok(f"skill {name}") if os.path.exists(p) else miss(f"thiếu skill {name}", "git pull lại repo")
+    ok(f"skill {name}") if os.path.exists(p) else miss(f"thiếu skill {name}", UPDATE_HINT)
 sp = os.path.join(ROOT, ".claude", "settings.json")
 try:
     n = len(json.load(io.open(sp, encoding="utf-8"))["permissions"]["allow"])
     ok(f".claude/settings.json hợp lệ, {n} quyền cho phép sẵn")
 except (OSError, ValueError, KeyError) as e:
-    miss(".claude/settings.json lỗi hoặc thiếu", f"git pull lại repo ({e})")
+    miss(".claude/settings.json lỗi hoặc thiếu", f"{UPDATE_HINT} ({e})")
 # Hook kiểm của Claude Code chạy bằng sh (Windows: Git Bash). Chạy thử như Claude Code gọi: thao tác vô hại phải được cho qua (mã 0)
 sh = shutil.which("sh") or next((p for p in (r"C:\Program Files\Git\bin\sh.exe", r"C:\Program Files (x86)\Git\bin\sh.exe")
                                  if os.path.exists(p)), None)

@@ -37,13 +37,16 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import kit_source  # noqa: E402
+
 DRAFTS = ROOT / ".kit-repair"
 RECORD = ROOT / ".kit-repairs.json"
 # The lock itself. Repairing these on a machine would let any later edit through, so they change only through git pull.
 # The reason is read by someone who has never coded: refuse code words, file names, function names.
 JARGON = re.compile(r"[<>{}\[\]=;`_]|\w\(\)|\.(py|js|json|css|html?|md)\b|\b(css|dom|html|javascript|script|overflow|element|function|"
                     r"regex|null|undefined|node|shadow root|bounding|parse|render|selector|exception|timeout|hook)\b", re.I)
-LOCKED = {"scripts/hook-kiem.py", "scripts/hook-kiem.sh", "scripts/repair-kit.py", ".claude/settings.json", ".agents/hooks.json",
+LOCKED = {"scripts/hook-kiem.py", "scripts/hook-kiem.sh", "scripts/repair-kit.py", "scripts/kit_source.py", ".claude/settings.json", ".agents/hooks.json",
           ".githooks/pre-commit"}
 # Shared lists where every project adds its own lines (tao-du-an.py): when both sides add lines at the same place, keep both.
 LISTS = {"memories/MEMORY.md", "memories/project/overview.md", ".env.example"}
@@ -110,10 +113,10 @@ def draft(rid):
 
 def upstream_changed(files):
     """Files among `files` that a newer version on GitHub already changes; None = could not ask GitHub."""
-    code, up = git("rev-parse", "--abbrev-ref", "@{u}")
-    if code != 0 or git("fetch", "--quiet", up.split("/", 1)[0])[0] != 0:
+    remote, new = kit_source.find(git)
+    if not remote or git("fetch", "--quiet", remote)[0] != 0 or git("rev-parse", "-q", "--verify", new)[0] != 0:
         return None
-    return [x for x in git("diff", "--name-only", "HEAD...@{u}", "--", *files)[1].splitlines() if x]
+    return [x for x in git("diff", "--name-only", f"HEAD...{new}", "--", *files)[1].splitlines() if x]
 
 
 # ---------------------------------------------------------------- start
@@ -383,29 +386,45 @@ def names(*args):
     return {x for x in git("-c", "core.quotepath=false", "diff", "--name-only", "-z", *args, raw=True)[1].decode("utf-8", "replace").split("\0") if x}
 
 
+def join_lists(files):
+    """The merge stopped only at the shared lists, where both sides added lines: keep both and finish the merge."""
+    if not files or not set(files) <= LISTS:
+        return False
+    for f in files:
+        (c1, base), (c2, mine), (c3, new) = (git("show", f":{n}:{f}", raw=True) for n in (1, 2, 3))
+        joined, ok = merge_text(base, new, mine, union=True) if c1 == c2 == c3 == 0 else (None, False)
+        if not ok:
+            return False
+        (ROOT / f).write_bytes(joined)
+    return git("add", "--", *files)[0] == 0 and git("commit", "--no-edit", "--quiet")[0] == 0
+
+
 def pull(take_new):
     """Bring in the new version without losing what the tester changed. Returns 0 = done, 1 = nothing was changed.
 
     A plain `git pull` refuses as soon as the new version touches a file the tester also has open changes in. That is the
     normal case, not a rare one: creating a project adds lines to the shared lists (LISTS). So: copy those files aside, take
     the new version, merge the tester's lines back. Anything that cannot be merged safely → put everything back and say which file."""
-    code, up = git("rev-parse", "--abbrev-ref", "@{u}")
-    if code != 0:
+    remote, new = kit_source.find(git)   # not @{u}: the branch may follow the tester's own repo
+    if not remote:
         print("Nhánh này chưa nối với GitHub nên không lấy bản mới được.")
         return 1
     if git("rev-parse", "-q", "--verify", "MERGE_HEAD")[0] == 0:
         print("Đang có một lần gộp (merge) làm dở từ trước. AI dừng, hỏi người dùng muốn làm nốt hay bỏ, rồi mới cập nhật.")
         return 1
-    code, out = git("fetch", "--quiet", up.split("/", 1)[0])
+    code, out = git("fetch", "--quiet", remote)
     if code != 0:
         print(f"Không tải được bản mới từ GitHub (mất mạng, hoặc chưa đăng nhập GitHub?): {out}")
         return 1
+    if git("rev-parse", "-q", "--verify", new)[0] != 0:
+        print(f"Không thấy bản mới của bộ kit ở {new}. AI chạy git remote -v, xem địa chỉ của bộ kit còn đúng không rồi báo người dùng.")
+        return 1
     old = git("rev-parse", "HEAD")[1]
-    if git("rev-list", "--count", "HEAD..@{u}")[1] == "0":
+    if git("rev-list", "--count", f"HEAD..{new}")[1] == "0":
         print("Bộ kit đang là bản mới nhất.")
         return 0
-    own_commits = git("rev-list", "--count", "@{u}..HEAD")[1] != "0"
-    both = sorted(names("HEAD") & names("HEAD...@{u}"))
+    own_commits = git("rev-list", "--count", f"{new}..HEAD")[1] != "0"
+    both = sorted(names("HEAD") & names(f"HEAD...{new}"))
     mine = {f: (ROOT / f).read_bytes() if (ROOT / f).is_file() else None for f in both}
     base = {f: git("show", f"HEAD:{f}", raw=True) for f in both}
     safe = DRAFTS / "update-backup" / datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -428,9 +447,9 @@ def pull(take_new):
             put_back()
             print(f"Chưa lấy bản mới, tệp của bạn còn nguyên: {out}")
             return 1
-    code, out = git("merge", "--no-edit" if own_commits else "--ff-only", "--quiet", "@{u}")
-    if code != 0:
-        clash = sorted(names("--diff-filter=U"))
+    code, out = git("merge", "--no-edit" if own_commits else "--ff-only", "--quiet", new)
+    clash = sorted(names("--diff-filter=U")) if code != 0 else []
+    if code != 0 and not join_lists(clash):
         git("merge", "--abort")
         put_back()
         print("Chưa lấy bản mới, mọi tệp trở lại như trước." + (f" Bạn đã lưu (commit) thay đổi trùng chỗ với bản mới ở: {', '.join(clash)}. "
@@ -460,7 +479,11 @@ def pull(take_new):
         return 1
     for f, data in merged.items():
         (ROOT / f).write_bytes(data)
-    print(f"Đã lấy bản mới ({git('rev-list', '--count', '--no-merges', old + '..@{u}')[1]} lần cập nhật).")
+    own_repo = git("rev-parse", "--abbrev-ref", "@{u}")
+    print(f"Đã lấy bản mới ({git('rev-list', '--count', '--no-merges', old + '..' + new)[1]} lần cập nhật).")
+    if own_repo[0] == 0 and own_repo[1] != new:
+        print(f"Bản mới lấy từ repo bộ kit ({new}) và đang nằm trên máy này; chưa đưa gì lên repo riêng của người dùng ({own_repo[1]}). "
+              "Người dùng nhờ thì mới đưa lên.")
     if merged:
         print("Giữ nguyên phần bạn đã thêm ở: " + ", ".join(merged))
     if clash:

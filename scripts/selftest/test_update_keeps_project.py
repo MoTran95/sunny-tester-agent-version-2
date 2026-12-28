@@ -62,7 +62,7 @@ def snapshot(kit):
 def machine(tmp, name, crlf="false"):
     """A tester's machine: version 1 of the kit, one project created, own name saved. Then the maker releases version 2."""
     maker, kit = tmp / name / "maker", tmp / name / "kit"
-    for f in ("repair-kit.py", "kiem-bang-chung-srs.py", "hook-kiem.py", "_venv.py"):
+    for f in ("repair-kit.py", "kit_source.py", "kiem-bang-chung-srs.py", "hook-kiem.py", "_venv.py"):
         (maker / "scripts").mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / "scripts" / f, maker / "scripts" / f)
     for f, s in START.items():

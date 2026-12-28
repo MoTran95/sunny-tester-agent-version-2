@@ -92,7 +92,7 @@ def main():
     tmp = Path(tempfile.mkdtemp(prefix="test-repair-kit-"))
     try:
         maker, kit = tmp / "maker", tmp / "kit"
-        for f in ("repair-kit.py", "kiem-bang-chung-srs.py", "hook-kiem.py", "_venv.py"):
+        for f in ("repair-kit.py", "kit_source.py", "kiem-bang-chung-srs.py", "hook-kiem.py", "_venv.py"):
             (maker / "scripts").mkdir(parents=True, exist_ok=True)
             shutil.copy(ROOT / "scripts" / f, maker / "scripts" / f)
         write(maker / TOOL, BUG)
