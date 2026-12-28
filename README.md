@@ -1,6 +1,6 @@
 # Chỗ làm việc của tester với Claude
 
-Repo này giúp tester làm trọn một vòng kiểm thử cùng Claude: phân tích requirement, hỏi BA, lập test plan, viết test case, chọn bộ smoke và regression, chạy test tự động bằng Playwright, viết bug, re-test, và làm báo cáo tổng kết để duyệt build. Mỗi việc là một **skill** (11 skill trong `.claude/skills/`). Bạn chỉ cần nói việc muốn làm bằng tiếng Việt, Claude tự chọn skill.
+Repo này giúp tester làm trọn một vòng kiểm thử cùng Claude: phân tích requirement, hỏi BA, lập test plan, viết test case, chọn bộ smoke và regression, chạy test tự động bằng Playwright, viết bug, re-test, và làm báo cáo tổng kết để duyệt build. Mỗi việc là một **skill** (12 skill trong `.claude/skills/`). Bạn chỉ cần nói việc muốn làm bằng tiếng Việt, Claude tự chọn skill.
 
 Một repo chứa **nhiều dự án** (mỗi dự án là một hệ thống đang test). Thông tin của dự án này không dùng cho dự án khác.
 
